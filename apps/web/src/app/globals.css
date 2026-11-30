@@ -257,6 +257,14 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
 .extraction-steps li { border-top: 3px solid var(--line); padding-top: .55rem; color: var(--muted); font-size: .78rem; font-weight: 650; }
 .extraction-steps li.complete { border-color: var(--success); color: var(--navy-deep); }
 .extraction-steps li.current { border-color: var(--gold); color: var(--navy-deep); }
+.file-origin { display: grid; gap: .45rem; margin: 0; border-bottom: 1px solid var(--line); padding: .9rem 1.1rem; font-size: .9rem; }
+.file-origin h3 { margin: 0; font-size: .95rem; color: var(--navy-deep); }
+.file-origin p { margin: 0; }
+.file-origin p span { color: var(--muted); }
+.file-origin-warning { border-left: 3px solid var(--gold); background: #fff8e6; padding: .6rem .8rem; color: var(--navy-deep); }
+.file-origin-warning ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+.file-origin-ok { color: var(--success); }
+.file-origin-note { color: var(--muted); font-size: .82rem; }
 .chunk-list { max-height: 620px; overflow: auto; }
 .chunk-list article { padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); }
 .chunk-list article:last-child { border-bottom: 0; }

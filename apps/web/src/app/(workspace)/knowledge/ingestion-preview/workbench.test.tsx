@@ -67,6 +67,57 @@ describe("ChunkPreviewWorkbench", () => {
     }));
   });
 
+  function previewWithOrigin(fileOrigin: Record<string, unknown>) {
+    return new Response(JSON.stringify({
+      data: {
+        documentLabel: "SIMULASI - Hasil pindaian", knowledgeType: "OTHER",
+        extractedText: "Isi hasil pembacaan berkas simulasi.", chunkCount: 1, totalWords: 5,
+        persisted: false, extraction: { format: "PDF", sizeBytes: 900,
+          checksum: "abcdef1234567890", pageCount: 1, paragraphCount: null, sheetCount: null,
+          status: "EXTRACTED", nextStep: "HUMAN_REVIEW", statusHistory: ["PENDING", "EXTRACTED"],
+          persisted: false, fileOrigin },
+        chunks: [{ index: 0, sectionLabel: "Bagian 1", content: "Isi hasil pembacaan berkas simulasi.",
+          wordCount: 5, contentHash: "abcdef1234567890" }],
+      }, meta: { dataLabel: "SIMULATED_DATA" },
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+
+  it("memperingatkan pemeriksa tentang jejak aplikasi pihak ketiga", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(previewWithOrigin({
+      application: "iLovePDF / CamScanner", madeWithOffice: false,
+      thirdPartyTools: ["iLovePDF", "CamScanner"], watermarks: ["Scanned with CamScanner"],
+      externalDomains: ["ilovepdf.com", "jdih.kemenkeu.go.id"], vendorDomains: ["ilovepdf.com"],
+      needsAttention: true,
+    }));
+
+    render(<ChunkPreviewWorkbench teams={[]} canSave={false} />);
+    const file = new File(["%PDF"], "SIMULASI-pindaian.pdf", { type: "application/pdf" });
+    fireEvent.change(screen.getByLabelText("Berkas simulasi"), { target: { files: [file] } });
+
+    const panel = await screen.findByRole("region", { name: "Asal berkas" });
+    expect(panel).toHaveTextContent("iLovePDF / CamScanner");
+    expect(screen.getByRole("note")).toHaveTextContent("Jejak aplikasi pihak ketiga: iLovePDF, CamScanner");
+    expect(screen.getByRole("note")).toHaveTextContent("Teks tanda air: “Scanned with CamScanner”");
+    expect(screen.getByRole("note")).toHaveTextContent("Tautan ke situs aplikasi pihak ketiga: ilovepdf.com");
+    expect(panel).toHaveTextContent("Tautan ke luar: jdih.kemenkeu.go.id");
+  });
+
+  it("tidak memberi peringatan untuk berkas Office tanpa jejak pihak ketiga", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(previewWithOrigin({
+      application: "Microsoft Office Word", madeWithOffice: true, thirdPartyTools: [],
+      watermarks: [], externalDomains: [], vendorDomains: [], needsAttention: false,
+    }));
+
+    render(<ChunkPreviewWorkbench teams={[]} canSave={false} />);
+    const file = new File(["isi"], "SIMULASI-word.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    fireEvent.change(screen.getByLabelText("Berkas simulasi"), { target: { files: [file] } });
+
+    const panel = await screen.findByRole("region", { name: "Asal berkas" });
+    expect(panel).toHaveTextContent("Microsoft Office Word");
+    expect(panel).toHaveTextContent("Tidak ditemukan jejak aplikasi pihak ketiga yang dikenal.");
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
+
   it("menjelaskan bahwa berkas yang ditolak tidak disimpan", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(JSON.stringify({
       code: "UNSAFE_SIMULATED_FILE", message: "Berkas mengandung isi yang tidak diizinkan",

@@ -20,6 +20,7 @@ from ..hermes.document_extraction import (
     ExtractionRejected,
     extract_simulated_document,
 )
+from ..hermes.file_origin import analyze_origin
 from ..hermes.scope_guard import is_instruction_like
 from ..hermes.text import terms
 from ..store.records import (
@@ -298,6 +299,7 @@ async def extract_preview(
         max_words=max_words,
     )
     result["extractedText"] = extracted.text
+    origin = analyze_origin(extracted.extension, payload, extracted.text)
     result["extraction"] = {
         "format": extracted.extension.removeprefix(".").upper(),
         "sizeBytes": extracted.size_bytes,
@@ -309,6 +311,7 @@ async def extract_preview(
         "nextStep": "HUMAN_REVIEW",
         "statusHistory": ["PENDING", "EXTRACTED"],
         "persisted": False,
+        "fileOrigin": origin.as_dict(),
     }
     ctx.store.audit(
         actor_user_id=principal.user_id,
@@ -320,6 +323,7 @@ async def extract_preview(
             "extractedCharacters": len(extracted.text),
             "chunkCount": result["chunkCount"],
             "extractionStatus": "EXTRACTED",
+            "thirdPartyTools": list(origin.third_party_tools),
         },
     )
     return envelope(result, previewMode=True)

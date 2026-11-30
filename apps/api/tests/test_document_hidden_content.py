@@ -203,7 +203,15 @@ def test_xls_hidden_sheet_is_quarantined() -> None:
 @pytest.mark.parametrize(
     "edit",
     [
-        lambda w: w.add_js("app.alert('x');"),
+        lambda w: w._root_object.__setitem__(
+            NameObject("/OpenAction"),
+            DictionaryObject(
+                {
+                    NameObject("/S"): NameObject("/JavaScript"),
+                    NameObject("/JS"): TextStringObject("app.alert('x');"),
+                }
+            ),
+        ),
         lambda w: w.add_attachment("lampiran.txt", b"isi sisipan"),
         lambda w: w._root_object.__setitem__(
             NameObject("/OpenAction"),
