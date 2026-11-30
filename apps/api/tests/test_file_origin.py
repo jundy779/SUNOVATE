@@ -9,6 +9,7 @@ from docx import Document
 from openpyxl import Workbook
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import Link
+from pypdf.generic import DecodedStreamObject, NameObject
 from test_document_extraction import _make_text_pdf
 
 from sunovate_api.hermes.file_origin import analyze_origin
@@ -76,6 +77,7 @@ def test_office_file_with_official_reference_link_needs_no_attention() -> None:
     origin = analyze_origin(".docx", payload, TEKS).as_dict()
     assert origin["application"] == "Microsoft Office Word"
     assert origin["madeWithOffice"] is True
+    assert origin["status"] == "OFFICE"
     assert origin["externalDomains"] == ["jdih.kemenkeu.go.id"]
     assert origin["vendorDomains"] == []
     assert origin["needsAttention"] is False
@@ -110,10 +112,73 @@ def test_author_and_other_person_names_are_never_read() -> None:
     assert origin["madeWithOffice"] is True
 
 
-def test_unreadable_metadata_never_breaks_extraction() -> None:
-    assert analyze_origin(".pdf", b"bukan pdf", TEKS).as_dict()["application"] is None
-    assert analyze_origin(".docx", b"bukan zip", TEKS).as_dict()["needsAttention"] is False
-    assert analyze_origin(".txt", b"teks", TEKS).as_dict()["externalDomains"] == []
+def test_unreadable_metadata_never_breaks_extraction_and_is_flagged_unknown() -> None:
+    for extension, payload in ((".pdf", b"bukan pdf"), (".docx", b"bukan zip")):
+        origin = analyze_origin(extension, payload, TEKS).as_dict()
+        assert origin["application"] is None
+        assert origin["status"] == "UNKNOWN"
+        assert origin["needsAttention"] is True
+
+
+def test_plain_text_has_no_creator_and_is_not_flagged() -> None:
+    origin = analyze_origin(".txt", b"teks", TEKS).as_dict()
+    assert origin["status"] == "NOT_APPLICABLE"
+    assert origin["needsAttention"] is False
+
+
+def test_adobe_scan_and_pdf_libraries_are_named_third_party() -> None:
+    for producer, expected in (
+        ("Adobe Scan for Android 23.11.0", "Adobe Scan"),
+        ("PDFium", "PDFium"),
+        ("Scanbot SDK", "Scanbot"),
+    ):
+        origin = analyze_origin(".pdf", _pdf(metadata={"/Producer": producer}), TEKS).as_dict()
+        assert origin["status"] == "THIRD_PARTY", producer
+        assert expected in origin["thirdPartyTools"], producer
+        assert origin["needsAttention"] is True
+
+
+def test_any_other_application_outside_the_list_is_still_flagged() -> None:
+    for producer in (
+        "Adobe Acrobat Pro (64-bit) 24.1",
+        "Microsoft: Print To PDF",
+        "Aplikasi Baru 1.0",
+    ):
+        origin = analyze_origin(".pdf", _pdf(metadata={"/Producer": producer}), TEKS).as_dict()
+        assert origin["status"] == "OTHER_APPLICATION", producer
+        assert origin["application"] == producer
+        assert origin["needsAttention"] is True
+
+
+def test_pdf_without_any_creator_is_flagged_unknown() -> None:
+    origin = analyze_origin(".pdf", _make_text_pdf([TEKS]), TEKS).as_dict()
+    assert origin["status"] == "UNKNOWN"
+    assert origin["needsAttention"] is True
+
+
+def test_creator_tool_written_only_in_xmp_is_detected_without_author() -> None:
+    xmp = (
+        b'<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>'
+        b'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF '
+        b'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+        b'<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" '
+        b'xmlns:dc="http://purl.org/dc/elements/1.1/">'
+        b"<xmp:CreatorTool>CamScanner</xmp:CreatorTool>"
+        b"<dc:creator><rdf:Seq><rdf:li>Budi Santoso</rdf:li></rdf:Seq></dc:creator>"
+        b'</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
+    )
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(_make_text_pdf([TEKS]))))
+    stream = DecodedStreamObject()
+    stream.set_data(xmp)
+    stream.update(
+        {NameObject("/Type"): NameObject("/Metadata"), NameObject("/Subtype"): NameObject("/XML")}
+    )
+    writer._root_object[NameObject("/Metadata")] = writer._add_object(stream)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    origin = analyze_origin(".pdf", buffer.getvalue(), TEKS).as_dict()
+    assert "CamScanner" in origin["thirdPartyTools"]
+    assert "Budi" not in repr(origin)
 
 
 def test_extract_preview_shows_origin_and_audits_tool_names_only() -> None:

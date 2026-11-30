@@ -84,7 +84,7 @@ describe("ChunkPreviewWorkbench", () => {
 
   it("memperingatkan pemeriksa tentang jejak aplikasi pihak ketiga", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(previewWithOrigin({
-      application: "iLovePDF / CamScanner", madeWithOffice: false,
+      status: "THIRD_PARTY", application: "iLovePDF / CamScanner", madeWithOffice: false,
       thirdPartyTools: ["iLovePDF", "CamScanner"], watermarks: ["Scanned with CamScanner"],
       externalDomains: ["ilovepdf.com", "jdih.kemenkeu.go.id"], vendorDomains: ["ilovepdf.com"],
       needsAttention: true,
@@ -104,7 +104,7 @@ describe("ChunkPreviewWorkbench", () => {
 
   it("tidak memberi peringatan untuk berkas Office tanpa jejak pihak ketiga", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(previewWithOrigin({
-      application: "Microsoft Office Word", madeWithOffice: true, thirdPartyTools: [],
+      status: "OFFICE", application: "Microsoft Office Word", madeWithOffice: true, thirdPartyTools: [],
       watermarks: [], externalDomains: [], vendorDomains: [], needsAttention: false,
     }));
 
@@ -116,6 +116,27 @@ describe("ChunkPreviewWorkbench", () => {
     expect(panel).toHaveTextContent("Microsoft Office Word");
     expect(panel).toHaveTextContent("Tidak ditemukan jejak aplikasi pihak ketiga yang dikenal.");
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
+
+  it("memperingatkan bila pembuat tidak tercatat atau bukan Microsoft Office", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(previewWithOrigin({
+      status: "UNKNOWN", application: null, madeWithOffice: false, thirdPartyTools: [],
+      watermarks: [], externalDomains: [], vendorDomains: [], needsAttention: true,
+    }));
+    render(<ChunkPreviewWorkbench teams={[]} canSave={false} />);
+    fireEvent.change(screen.getByLabelText("Berkas simulasi"), { target: { files: [new File(["%PDF"], "SIMULASI-a.pdf", { type: "application/pdf" })] } });
+    expect(await screen.findByRole("note")).toHaveTextContent("Aplikasi pembuat tidak tercatat.");
+    expect(screen.getByRole("region", { name: "Asal berkas" })).toHaveTextContent("Tidak tercatat di berkas");
+  });
+
+  it("menyebut aplikasi selain Microsoft Office", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(previewWithOrigin({
+      status: "OTHER_APPLICATION", application: "Adobe Acrobat Pro (64-bit) 24.1", madeWithOffice: false,
+      thirdPartyTools: [], watermarks: [], externalDomains: [], vendorDomains: [], needsAttention: true,
+    }));
+    render(<ChunkPreviewWorkbench teams={[]} canSave={false} />);
+    fireEvent.change(screen.getByLabelText("Berkas simulasi"), { target: { files: [new File(["%PDF"], "SIMULASI-b.pdf", { type: "application/pdf" })] } });
+    expect(await screen.findByRole("note")).toHaveTextContent("Dibuat dengan aplikasi selain Microsoft Office: Adobe Acrobat Pro (64-bit) 24.1");
   });
 
   it("menjelaskan bahwa berkas yang ditolak tidak disimpan", async () => {

@@ -1,6 +1,9 @@
 """Asal berkas: aplikasi pembuat, aplikasi pihak ketiga, tanda air, dan tautan ke luar.
 
-Hasilnya hanya informasi untuk pemeriksa, bukan dasar penolakan otomatis. Keterangan pembuat
+Logikanya terbalik dari daftar hitam: semua berkas yang tidak terbukti dibuat Microsoft Office
+diberi peringatan (aplikasi pihak ketiga yang dikenal, aplikasi lain, atau pembuat tidak tercatat),
+sehingga aplikasi yang tidak ada di daftar pun tetap terlihat. Hasilnya hanya informasi untuk
+pemeriksa, bukan dasar penolakan otomatis. Keterangan pembuat
 mudah dipalsukan dan dokumen resmi sering tidak dibuat dengan Microsoft Office (misalnya naskah
 dinas bertanda tangan elektronik), sehingga yang dilakukan adalah memperlihatkan jejak aplikasi
 lain agar pegawai dapat memutuskan.
@@ -64,7 +67,61 @@ THIRD_PARTY_TOOLS: tuple[tuple[str, str], ...] = (
     ("libreoffice", "LibreOffice"),
     ("openoffice", "OpenOffice"),
     ("itext", "iText"),
-    ("quartz pdfcontext", "macOS (Quartz)"),
+    ("quartz pdfcontext", "macOS atau iOS (Quartz)"),
+    # Aplikasi pemindai lain
+    ("scanbot", "Scanbot"),
+    ("swiftscan", "SwiftScan"),
+    ("turboscan", "TurboScan"),
+    ("jotnot", "JotNot"),
+    ("scannable", "Evernote Scannable"),
+    ("evernote", "Evernote"),
+    ("dropbox", "Dropbox"),
+    ("naps2", "NAPS2"),
+    ("vuescan", "VueScan"),
+    ("simple scan", "Simple Scan"),
+    ("fast scanner", "Fast Scanner"),
+    ("smart doc scanner", "Smart Doc Scanner"),
+    ("pdf scanner", "PDF Scanner"),
+    ("samsung notes", "Samsung Notes"),
+    ("readdle", "Readdle"),
+    ("pdf expert", "PDF Expert"),
+    ("xodo", "Xodo"),
+    ("kdan", "Kdan PDF"),
+    # Pengonversi daring lain
+    ("lightpdf", "LightPDF"),
+    ("hipdf", "HiPDF"),
+    ("pdf2go", "PDF2Go"),
+    ("freepdfconvert", "FreePDFConvert"),
+    ("pdfcandy", "PDF Candy"),
+    ("pdf candy", "PDF Candy"),
+    ("docfly", "DocFly"),
+    ("pdf-xchange", "PDF-XChange"),
+    ("primopdf", "PrimoPDF"),
+    ("cutepdf", "CutePDF"),
+    ("pdfcreator", "PDFCreator"),
+    ("bullzip", "Bullzip PDF"),
+    ("dopdf", "doPDF"),
+    ("novapdf", "novaPDF"),
+    # Pustaka pembuat PDF yang dipakai banyak aplikasi pemindai dan pengonversi
+    ("pdfium", "PDFium"),
+    ("pdfsharp", "PDFsharp"),
+    ("podofo", "PoDoFo"),
+    ("pdfbox", "Apache PDFBox"),
+    ("ghostscript", "Ghostscript"),
+    ("pspdfkit", "PSPDFKit"),
+    ("nutrient", "Nutrient (PSPDFKit)"),
+    ("pdftron", "PDFTron"),
+    ("apryse", "Apryse"),
+    ("aspose", "Aspose"),
+    ("syncfusion", "Syncfusion"),
+    ("mupdf", "MuPDF"),
+    ("reportlab", "ReportLab"),
+    ("tcpdf", "TCPDF"),
+    ("fpdf", "FPDF"),
+    ("dompdf", "Dompdf"),
+    ("wkhtmltopdf", "wkhtmltopdf"),
+    ("pypdf", "pypdf"),
+    ("android", "Android"),
 )
 _OFFICE = re.compile(
     r"microsoft(?:®)?\s*(?:office\s*)?(?:word|excel|office|powerpoint)", re.IGNORECASE
@@ -84,8 +141,12 @@ _EXTERNAL_HYPERLINK = re.compile(
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
 
+# Status asal: OFFICE, THIRD_PARTY (aplikasi pihak ketiga yang dikenal), OTHER_APPLICATION
+# (aplikasi selain Office yang tidak ada di daftar), UNKNOWN (pembuat tidak tercatat atau tidak
+# terbaca), NOT_APPLICABLE (teks biasa tidak memiliki keterangan pembuat).
 @dataclass(frozen=True, slots=True)
 class FileOrigin:
+    status: str = "UNKNOWN"
     application: str | None = None
     made_with_office: bool = False
     third_party_tools: tuple[str, ...] = ()
@@ -95,15 +156,15 @@ class FileOrigin:
 
     def as_dict(self) -> dict[str, object]:
         return {
+            "status": self.status,
             "application": self.application,
             "madeWithOffice": self.made_with_office,
             "thirdPartyTools": list(self.third_party_tools),
             "watermarks": list(self.watermarks),
             "externalDomains": list(self.external_domains),
             "vendorDomains": list(self.vendor_domains),
-            "needsAttention": bool(
-                self.third_party_tools or self.watermarks or self.vendor_domains
-            ),
+            "needsAttention": self.status not in {"OFFICE", "NOT_APPLICABLE"}
+            or bool(self.watermarks or self.vendor_domains),
         }
 
 
@@ -134,6 +195,12 @@ def _pdf(payload: bytes) -> tuple[list[str], list[str]]:
         for key in ("/Producer", "/Creator")
         if meta is not None and (label := _label(meta.get(key, "")))
     ]
+    # XMP: hanya alat pembuat dan producer. dc:creator berisi nama penulis, sengaja tidak dibaca.
+    xmp = reader.xmp_metadata
+    if xmp is not None:
+        for value in (xmp.xmp_creator_tool, xmp.pdf_producer):
+            if value and (label := _label(value)):
+                apps.append(label)
     urls: list[str] = []
     for page in reader.pages:
         for annot in page.get("/Annots") or []:
@@ -180,6 +247,17 @@ def _snippet(line: str, start: int) -> str:
 
 def analyze_origin(extension: str, payload: bytes, text: str) -> FileOrigin:
     """Kumpulkan jejak asal berkas. Kegagalan membaca metadata tidak menggagalkan ekstraksi."""
+    if extension in {".txt", ".md"}:
+        return FileOrigin(
+            status="NOT_APPLICABLE",
+            watermarks=_unique(
+                [
+                    _snippet(line, m.start())
+                    for line in text.splitlines()
+                    if (m := _WATERMARK.search(line))
+                ]
+            ),
+        )
     apps: list[str] = []
     urls: list[str] = []
     try:
@@ -200,9 +278,19 @@ def analyze_origin(extension: str, payload: bytes, text: str) -> FileOrigin:
     )
     tools = _unique(_tools_in(application or "") + [t for d in vendor for t in _tools_in(d)])
     tools = _unique([*tools, *[t for w in watermarks for t in _tools_in(w)]])
+    office = bool(application and _OFFICE.search(application)) and not tools
+    if office:
+        status = "OFFICE"
+    elif tools:
+        status = "THIRD_PARTY"
+    elif application:
+        status = "OTHER_APPLICATION"
+    else:
+        status = "UNKNOWN"
     return FileOrigin(
+        status=status,
         application=application,
-        made_with_office=bool(application and _OFFICE.search(application)) and not tools,
+        made_with_office=office,
         third_party_tools=tools,
         watermarks=watermarks,
         external_domains=domains,

@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 interface ChunkItem { index: number; sectionLabel: string; content: string; wordCount: number; contentHash: string; }
-interface FileOrigin { application: string | null; madeWithOffice: boolean; thirdPartyTools: string[]; watermarks: string[]; externalDomains: string[]; vendorDomains: string[]; needsAttention: boolean; }
+interface FileOrigin { status: "OFFICE" | "THIRD_PARTY" | "OTHER_APPLICATION" | "UNKNOWN" | "NOT_APPLICABLE"; application: string | null; madeWithOffice: boolean; thirdPartyTools: string[]; watermarks: string[]; externalDomains: string[]; vendorDomains: string[]; needsAttention: boolean; }
 interface ExtractionInfo { format: string; sizeBytes: number; checksum: string; pageCount: number | null; paragraphCount: number | null; sheetCount: number | null; status: "EXTRACTED"; nextStep: "HUMAN_REVIEW"; statusHistory: ["PENDING", "EXTRACTED"]; persisted: false; fileOrigin?: FileOrigin; }
 interface PreviewData { documentLabel: string; knowledgeType: string; chunkCount: number; totalWords: number; persisted: false; extractedText?: string; extraction?: ExtractionInfo; chunks: ChunkItem[]; }
 interface TeamOption { id: string; code: string; name: string; }
@@ -130,11 +130,15 @@ function FileOriginPanel({ origin }: { origin: FileOrigin }) {
           <strong>Perlu diperhatikan sebelum disetujui</strong>
           <ul>
             {origin.thirdPartyTools.length ? <li>Jejak aplikasi pihak ketiga: {origin.thirdPartyTools.join(", ")}</li> : null}
+            {origin.status === "OTHER_APPLICATION" ? <li>Dibuat dengan aplikasi selain Microsoft Office: {origin.application}</li> : null}
+            {origin.status === "UNKNOWN" ? <li>Aplikasi pembuat tidak tercatat. Keterangan ini sering dihapus oleh aplikasi pemindai atau pengonversi.</li> : null}
             {origin.watermarks.map((mark) => <li key={mark}>Teks tanda air: “{mark}”</li>)}
             {origin.vendorDomains.length ? <li>Tautan ke situs aplikasi pihak ketiga: {origin.vendorDomains.join(", ")}</li> : null}
           </ul>
         </div>
-      ) : <p className="file-origin-ok">Tidak ditemukan jejak aplikasi pihak ketiga yang dikenal.</p>}
+      ) : origin.status === "NOT_APPLICABLE"
+        ? <p className="file-origin-ok">Berkas teks biasa tidak memiliki keterangan aplikasi pembuat.</p>
+        : <p className="file-origin-ok">Dibuat dengan Microsoft Office. Tidak ditemukan jejak aplikasi pihak ketiga yang dikenal.</p>}
       {otherDomains.length ? <p>Tautan ke luar: {otherDomains.join(", ")}</p> : null}
       <p className="file-origin-note">Keterangan pembuat berkas dapat diubah oleh siapa pun, sehingga tidak dipakai untuk menolak berkas secara otomatis. Keputusan ada pada pemeriksa.</p>
     </section>
