@@ -75,14 +75,21 @@ atau berkas sumber yang disimpan di repository.
 |---|---|---|
 | PDF | Dua halaman teks dan jumlah halaman | Header/struktur PDF tidak valid ditolak |
 | DOCX | Judul Word, paragraf, tabel di tengah dokumen, dan urutan setelah tabel | Makro dikarantina; hasil dapat dibagi menurut judul |
-| XLSX | Beberapa lembar, termasuk lembar tersembunyi, nilai teks/angka, dan rumus | Rumus tidak dijalankan; instruksi mencurigakan pada lembar tersembunyi dikarantina |
+| XLSX | Beberapa lembar, nilai teks/angka, dan rumus | Rumus tidak dijalankan; lembar, baris, atau kolom tersembunyi, format `;;;`, dan rumus DDE dikarantina |
 | XLS | Beberapa lembar dan nilai tabel | Struktur OLE palsu ditolak; makro dideteksi sebelum pembacaan |
 | TXT/MD | UTF-8 dan penanda struktur | Data biner, ukuran berlebih, dan instruksi mencurigakan dikarantina |
 
-Lembar tersembunyi tidak dianggap sebagai batas keamanan. Isinya tetap masuk pemeriksaan agar
-instruksi yang disisipkan tidak lolos hanya karena tidak terlihat pada tampilan awal Excel.
+Isi tersembunyi dan aktif dikarantina sebelum teks dipakai (DEC-20261127-01). Sebelumnya isi lembar
+tersembunyi ikut dibaca agar instruksi sisipan tetap diperiksa; aturan baru lebih ketat: berkas yang
+memuat teks Word tersembunyi, lembar/baris/kolom Excel tersembunyi, format sel `;;;`, karakter tak
+terlihat (pembalik arah, karakter tag Unicode, karakter kendali), skrip/aksi otomatis/berkas sisipan
+PDF, objek OLE/ActiveX, templat atau gambar dari luar, perintah DDE, atau deklarasi DTD XML ditolak
+seluruhnya dengan status `QUARANTINED`, sehingga yang diperiksa pegawai sama dengan yang dipakai SAVI.
+Karakter lebar-nol dibuang lebih dulu agar tidak dapat memecah kata untuk mengelabui pendeteksi
+instruksi. Tautan web biasa di Word tetap diizinkan. Uji: `apps/api/tests/test_document_hidden_content.py`
+(21 kasus, termasuk kontrol berkas bersih tiap format).
 
-Evaluator `pnpm extraction:eval` memakai tiga belas kasus ekstraksi dan empat kasus penolakan berlabel `SIMULATED_DATA` (diperluas 2026-10-21). Gate awalnya
+Evaluator `pnpm extraction:eval` memakai tiga belas kasus ekstraksi dan lima kasus penolakan berlabel `SIMULATED_DATA` (diperluas 2026-10-21). Gate awalnya
 menetapkan keberhasilan ekstraksi, ketercakupan fragmen, ketepatan struktur, dan akurasi
 klasifikasi instruksi masing-masing 1,00, dengan kemunculan fragmen terlarang wajib 0. Output
 hanya menampilkan metrik agregat dan ID kasus, tanpa nama berkas, checksum, atau isi dokumen.

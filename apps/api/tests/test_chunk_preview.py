@@ -309,7 +309,7 @@ def test_instruction_in_hidden_spreadsheet_sheet_is_still_quarantined() -> None:
     assert response.status_code == 422
     assert response.json()["details"] == {
         "extractionStatus": "QUARANTINED",
-        "reasonCode": "PROMPT_INJECTION_SUSPECTED",
+        "reasonCode": "HIDDEN_CONTENT_DETECTED",
         "persisted": False,
     }
     audit = client.get("/api/v1/audit-logs", headers=login(client, "sim.admin")).json()["data"]

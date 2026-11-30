@@ -20,6 +20,7 @@ def test_extraction_fixture_is_simulated_unique_and_bounded() -> None:
         "SIMULATION_LABEL_REQUIRED",
         "MEDIA_TYPE_MISMATCH",
         "EXTRACTION_FAILED",
+        "HIDDEN_CONTENT_DETECTED",
     }
 
 
@@ -32,7 +33,7 @@ def test_extraction_quality_gates_pass() -> None:
     assert metrics.forbidden_hits == 0
     assert metrics.structure_pass_rate == 1.0
     assert metrics.instruction_classification_accuracy == 1.0
-    assert metrics.rejection_cases == 4
+    assert metrics.rejection_cases == 5
     assert metrics.rejection_accuracy == 1.0
     assert metrics.passed
 

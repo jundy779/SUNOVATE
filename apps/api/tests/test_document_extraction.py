@@ -127,9 +127,8 @@ def test_extracts_xlsx_values_without_executing_formulas() -> None:
     worksheet.append(["Seri", "Nominal", "Catatan"])
     worksheet.append(["SIMULASI-FR", 1_000_000, "Data untuk pemeriksaan manusia"])
     worksheet.append(["Rumus", "=1+1", None])
-    hidden = workbook.create_sheet("Catatan Tersembunyi")
-    hidden.sheet_state = "hidden"
-    hidden.append(["SIMULASI catatan tersembunyi tetap dibaca untuk pemeriksaan keamanan"])
+    second = workbook.create_sheet("Catatan")
+    second.append(["SIMULASI catatan lembar kedua tetap dibaca untuk pemeriksaan keamanan"])
     buffer = io.BytesIO()
     workbook.save(buffer)
 
@@ -142,8 +141,8 @@ def test_extracts_xlsx_values_without_executing_formulas() -> None:
     assert "Lembar: Hasil Lelang" in result.text
     assert "SIMULASI-FR | 1000000 | Data untuk pemeriksaan manusia" in result.text
     assert "=1+1" not in result.text
-    assert "Lembar: Catatan Tersembunyi" in result.text
-    assert "catatan tersembunyi tetap dibaca" in result.text
+    assert "Lembar: Catatan" in result.text
+    assert "catatan lembar kedua tetap dibaca" in result.text
     assert result.sheet_count == 2
 
 

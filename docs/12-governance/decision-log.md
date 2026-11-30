@@ -352,6 +352,18 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** Tidak ada
 - **Tindak lanjut:** Tidak ada
 
+### DEC-20261127-01
+
+- **Open question:** Tidak ada (keamanan berkas unggahan)
+- **Tanggal jawaban:** 2026-11-27
+- **Sumber:** Arahan project lead dalam sesi kerja 2026-11-27 agar isi tersembunyi pada PDF, Word, dan dokumen lain diantisipasi sehingga berkas benar-benar bersih.
+- **Jawaban:** Isi tersembunyi atau aktif dalam berkas unggahan tidak boleh lolos dalam bentuk apa pun.
+- **Keputusan:** Berkas yang memuat teks Word tersembunyi, lembar/baris/kolom Excel tersembunyi, format sel `;;;`, karakter pembalik arah, karakter tag Unicode, atau karakter kendali, JavaScript/aksi otomatis/berkas sisipan PDF, objek OLE/ActiveX, templat atau gambar dari luar (tautan web biasa tetap boleh), perintah DDE, atau deklarasi DTD XML dikarantina seluruhnya. Karakter lebar-nol dibuang. Ini menggantikan perilaku sebelumnya yang tetap membaca isi lembar tersembunyi agar diperiksa pendeteksi instruksi; tujuan itu tetap terpenuhi karena isi tersembunyi kini tidak dapat masuk sama sekali.
+- **Status:** CONFIRMED (project lead)
+- **Dampak:** `hermes/document_extraction.py`, `ingestion-pipeline.md`, `backend-testing.md`, `security-testing.md`, `acceptance-criteria.md`, fixture evaluasi ekstraksi
+- **ADR/BR terkait:** Tidak ada
+- **Tindak lanjut:** Dikonfirmasikan kepada mentor bersama ringkasan perubahan; pemeriksaan berlaku juga untuk ekstraksi produksi bila kelak dirancang.
+
 ## Related Documents
 
 - [architecture-decisions](../03-architecture/architecture-decisions.md)
