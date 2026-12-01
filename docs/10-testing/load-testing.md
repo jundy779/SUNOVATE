@@ -78,6 +78,8 @@ Komputer mentor PR342-1 (Intel Core i5-6500 4 inti, RAM 7,9 GB, Windows 10 Pro 1
 
 Total 810 permintaan (391 per menit), P95 halaman biasa 82 ms, gagal 0,25%, tidak ada 429: layak untuk beban ini. Jenis dua kegagalan tidak tercatat karena versi skrip saat itu belum menyimpan rincian galat; versi sesudahnya mencatatnya. SAVI menjawab satu per satu karena Ollama memproses satu permintaan pada satu waktu di komputer tanpa GPU, sehingga tiga pertanyaan bersamaan menghasilkan waktu tunggu 31 sampai 40 detik; untuk banyak penanya bersamaan diperlukan keputusan perangkat server bersama mentor dan TIK.
 
+Uji ulang pada hari yang sama tanpa penanya SAVI (`--savi 0`, skrip versi baru yang mencatat jenis galat), dengan CPU dan RAM dipantau setiap detik: 844 permintaan (410 per menit), P95 halaman biasa 29 ms, waktu terlama 70 ms, 0 gagal, 0 ditolak 429; CPU tertinggi 77% dan RAM tertinggi 63% dari 7,9 GB. Karena lonjakan sampai 2,5 detik dan dua kegagalan hanya muncul saat model AI sedang menjawab, keduanya kemungkinan besar disebabkan model yang memakai CPU penuh, bukan aplikasi. Angka CPU sedikit lebih tinggi daripada pemakaian nyata karena program penguji berjalan di komputer yang sama, sedangkan pegawai membuka SUNOVATE dari komputer masing-masing.
+
 ## Skenario host aktual yang masih wajib
 
 1. Smoke: 1 pengguna, 10 request.
