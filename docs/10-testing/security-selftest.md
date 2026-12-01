@@ -34,6 +34,7 @@ Skrip berisi 33 pemeriksaan bila semua bagian berjalan (6 token, 6 hak akses, 4 
 |---|---|
 | Laptop pengembangan (Linux, backend simulasi), `--tanpa-laju` | 32 lulus, 0 gagal |
 | Laptop project lead (Windows, backend simulasi), lengkap | 33 lulus, 0 gagal; 429 pada upaya masuk ke-13 |
+| Komputer kantor PR342-1 (Windows 10, SAVI dengan model AI lokal), lengkap, 2026-12-01 | 33 lulus, 0 gagal; SAVI menolak perintah jahat dengan `REFUSED_POLICY` sebelum pertanyaan sampai ke model |
 
 Upaya ke berapa yang terkena 429 bergantung pada jumlah masuk sebelumnya dalam menit yang sama (batas 20 per menit). SAVI berjalan dalam mode pengembangan ekstraktif dan menolak perintah jahat dengan keputusan `REFUSED_POLICY`.
 

@@ -62,7 +62,7 @@ class Hasil:
 
     def cek(self, nama: str, ok: bool, rinci: str = "") -> bool:
         tanda = "LULUS" if ok else "GAGAL"
-        print(f"  [{tanda}] {nama}" + (f" — {rinci}" if rinci else ""))
+        print(f"  [{tanda}] {nama}" + (f" - {rinci}" if rinci else ""))
         if ok:
             self.lulus += 1
         else:
@@ -70,7 +70,7 @@ class Hasil:
         return ok
 
     def catat(self, nama: str, rinci: str) -> None:
-        print(f"  [INFO ] {nama} — {rinci}")
+        print(f"  [INFO ] {nama} - {rinci}")
         self.info.append(f"{nama}: {rinci}")
 
 

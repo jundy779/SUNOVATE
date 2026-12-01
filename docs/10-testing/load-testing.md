@@ -49,7 +49,7 @@ Hasil ini hanya memvalidasi alat probe dan baseline API pada mesin pengembangan.
 
 ## Uji alur kerja (`pnpm demo:workload`, 2026-11-26)
 
-`scripts/validation/demo_workload_test.py` melengkapi probe di atas dengan skenario steady pada nomor 3: setiap pengguna virtual masuk dengan akun simulasi (lima akun dipakai bergiliran), lalu berulang kali membuka Ringkasan, Basis Pengetahuan, Pencarian, dan Monitoring Kerja dengan jeda acak (bawaan 2 sampai 5 detik); sebagian pengguna bertanya satu kali ke SAVI AI. Skrip mencetak median, P95, dan maksimum per aksi, jumlah gagal, jumlah ditolak hak akses, dan jumlah ditolak pembatas laju (429), lalu menyimpan laporan JSON (bawaan di Desktop). Target dibatasi seperti probe: loopback secara bawaan, IP privat hanya dengan `--izinkan-ip-privat`. Kriteria layak: P95 halaman biasa paling lama 1.500 ms, gagal kurang dari 1%, dan tidak ada 429.
+`scripts/validation/demo_workload_test.py` melengkapi probe di atas dengan skenario steady pada nomor 3: setiap pengguna virtual masuk dengan akun simulasi (lima akun dipakai bergiliran), lalu berulang kali membuka Ringkasan, Basis Pengetahuan, Pencarian, dan Monitoring Kerja dengan jeda acak (bawaan 2 sampai 5 detik); sebagian pengguna bertanya satu kali ke SAVI AI. Skrip mencetak median, P95, dan maksimum per aksi, jumlah gagal, jumlah ditolak hak akses, dan jumlah ditolak pembatas laju (429), lalu menyimpan laporan JSON (bawaan di Desktop). Target dibatasi seperti probe: loopback secara bawaan, IP privat hanya dengan `--izinkan-ip-privat`. Kriteria layak: P95 halaman biasa paling lama 1.500 ms, gagal kurang dari 1%, dan tidak ada 429. Setiap kegagalan dicatat jenisnya (misalnya `HTTP 500 INTERNAL_ERROR`, `ReadTimeout`, atau `ConnectError`) di baris "Rincian gagal" dan di kolom `rincian_gagal` laporan JSON.
 
 ```bash
 pnpm demo:workload --pengguna 25 --durasi 120
@@ -63,6 +63,20 @@ Permintaan sengaja dikirim dari satu komputer, karena di server kantor semua peg
 | 25 pengguna, jeda 0,5 sampai 1,5 detik | 1.434 | 8 ms | 0 | 449 dari 986 (45%) |
 
 API sendiri cepat; penolakan pada skenario kedua seluruhnya berasal dari batas gabungan `API_GLOBAL_RATE_LIMIT` (bawaan 600 per menit per alamat IP), yang dibagi seluruh pegawai karena semuanya terbaca sebagai alamat server web. Lihat KL-29. Angka di komputer kantor masih harus diukur.
+
+## Hasil komputer kantor (2026-12-01)
+
+Komputer mentor PR342-1 (Intel Core i5-6500 4 inti, RAM 7,9 GB, Windows 10 Pro 1909), backend simulasi, SAVI terhubung ke model AI lokal lewat Ollama, `pnpm demo:workload --pengguna 25 --durasi 120`:
+
+| Aksi | Jumlah | Gagal | Median | P95 | Maks |
+|---|---:|---:|---:|---:|---:|
+| Ringkasan | 189 | 0 | 14 ms | 69 ms | 1.151 ms |
+| Basis Pengetahuan | 218 | 0 | 14 ms | 125 ms | 2.362 ms |
+| Pencarian | 187 | 1 | 14 ms | 47 ms | 2.544 ms |
+| Monitoring Kerja | 213 | 1 | 13 ms | 64 ms | 2.270 ms |
+| SAVI AI (3 bersamaan) | 3 | 0 | 30.710 ms | 39.556 ms | 39.556 ms |
+
+Total 810 permintaan (391 per menit), P95 halaman biasa 82 ms, gagal 0,25%, tidak ada 429: layak untuk beban ini. Jenis dua kegagalan tidak tercatat karena versi skrip saat itu belum menyimpan rincian galat; versi sesudahnya mencatatnya. SAVI menjawab satu per satu karena Ollama memproses satu permintaan pada satu waktu di komputer tanpa GPU, sehingga tiga pertanyaan bersamaan menghasilkan waktu tunggu 31 sampai 40 detik; untuk banyak penanya bersamaan diperlukan keputusan perangkat server bersama mentor dan TIK.
 
 ## Skenario host aktual yang masih wajib
 

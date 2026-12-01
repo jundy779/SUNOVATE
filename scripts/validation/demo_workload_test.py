@@ -27,7 +27,7 @@ import os
 import random
 import statistics
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -63,8 +63,13 @@ class Catatan:
     gagal: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     dibatasi: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     ditolak_akses: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    # Jenis galat per aksi, misalnya "HTTP 500 INTERNAL_ERROR" atau "ReadTimeout", agar
+    # kegagalan dapat ditelusuri tanpa membuka log server.
+    rincian_gagal: dict[str, Counter[str]] = field(default_factory=lambda: defaultdict(Counter))
 
-    def simpan(self, aksi: str, mulai: float, status: int | None) -> None:
+    def simpan(
+        self, aksi: str, mulai: float, status: int | None, jenis: str | None = None
+    ) -> None:
         self.durasi_ms[aksi].append((time.perf_counter() - mulai) * 1000)
         if status == 429:
             self.dibatasi[aksi] += 1
@@ -72,6 +77,7 @@ class Catatan:
             self.ditolak_akses[aksi] += 1
         elif status is None or status >= 400:
             self.gagal[aksi] += 1
+            self.rincian_gagal[aksi][jenis or f"HTTP {status}"] += 1
 
 
 def persentil(nilai: list[float], p: float) -> float:
@@ -88,9 +94,16 @@ async def kirim(
     mulai = time.perf_counter()
     try:
         respons = await client.request(metode, jalur, **kw)  # type: ignore[arg-type]
-        catatan.simpan(aksi, mulai, respons.status_code)
-    except httpx.HTTPError:
-        catatan.simpan(aksi, mulai, None)
+        jenis = None
+        if respons.status_code >= 400 and respons.status_code not in (401, 403, 429):
+            try:
+                kode = respons.json().get("code")
+            except ValueError:
+                kode = None
+            jenis = f"HTTP {respons.status_code}" + (f" {kode}" if kode else "")
+        catatan.simpan(aksi, mulai, respons.status_code, jenis)
+    except httpx.HTTPError as exc:
+        catatan.simpan(aksi, mulai, None, type(exc).__name__)
 
 
 async def pengguna(
@@ -188,6 +201,7 @@ async def jalankan(args: argparse.Namespace) -> int:
             "median_ms": round(statistics.median(d)),
             "p95_ms": round(persentil(d, 95)),
             "maks_ms": round(max(d)),
+            "rincian_gagal": dict(catatan.rincian_gagal[aksi]),
         }
         ringkasan[aksi] = baris
         print(
@@ -202,6 +216,13 @@ async def jalankan(args: argparse.Namespace) -> int:
     persen_gagal = 100 * gagal / total if total else 0.0
     layak = p95_biasa <= BATAS_P95_MS and persen_gagal < BATAS_GAGAL_PERSEN and dibatasi == 0
     print()
+    rincian = [
+        f"{aksi}: " + ", ".join(f"{jenis} x{n}" for jenis, n in jenis_n.items())
+        for aksi, jenis_n in catatan.rincian_gagal.items()
+        if jenis_n
+    ]
+    if rincian:
+        print("Rincian gagal: " + "; ".join(rincian))
     print(f"Total {total} permintaan dalam {lama:.0f} detik ({total / lama * 60:.0f} per menit).")
     print(
         f"Halaman biasa: P95 {p95_biasa:.0f} ms (batas {BATAS_P95_MS} ms); "
