@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { GuideWelcome } from "@/components/guide-welcome";
 import { welcomeCookieName } from "@/lib/guide-welcome-keys";
 import type { DashboardSummary, Principal } from "@sunovate/contracts";
-import { DeadlineTag, EmptyState } from "@/components/page-elements";
+import { DeadlineTag, EmptyState, TablePagination, pageFromParam } from "@/components/page-elements";
 import { TaskStatusChart } from "@/components/task-status-chart";
 import { UiIcon } from "@/components/ui-icons";
 import { apiGet } from "@/lib/api";
@@ -15,11 +15,17 @@ export const metadata: Metadata = { title: "Ringkasan" };
 
 type Tone = "plain" | "attention" | "done";
 
-export default async function DashboardPage() {
+/** Rows per page in "Perlu ditindaklanjuti"; the summary carries at most the ten most urgent items. */
+const ATTENTION_PAGE_SIZE = 5;
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ halaman?: string }> }) {
   const [{ data }, { data: principal }] = await Promise.all([
     apiGet<DashboardSummary>("/dashboard/summary"),
     apiGet<Principal>("/auth/me"),
   ]);
+  const attentionPages = Math.max(1, Math.ceil(data.attention.length / ATTENTION_PAGE_SIZE));
+  const attentionPage = Math.min(pageFromParam((await searchParams).halaman), attentionPages);
+  const attentionRows = data.attention.slice((attentionPage - 1) * ATTENTION_PAGE_SIZE, attentionPage * ATTENTION_PAGE_SIZE);
   const welcomeDismissed = (await cookies()).get(welcomeCookieName(principal.id))?.value === "1";
   const scope = data.scope.allTeams ? "Seluruh tim Direktorat SUN" : data.scope.teamCodes.join(", ");
   const ledger: { label: string; value: number; detail: string; tone: Tone }[] = [
@@ -85,24 +91,30 @@ export default async function DashboardPage() {
             </div>
           </header>
           {data.attention.length ? (
-            <div className="table-wrap db-table">
-              <table>
-                <thead>
-                  <tr><th>Uraian</th><th>Penanggung jawab</th><th>Batas waktu</th><th>Status tenggat</th><th><span className="sr-only">Tindakan</span></th></tr>
-                </thead>
-                <tbody>
-                  {data.attention.slice(0, 6).map((item) => (
-                    <tr key={`${item.type}-${item.id}`}>
-                      <td><strong>{item.title}</strong><small>{item.category}, {item.ownerTeamCode ?? "tim belum ditetapkan"}</small></td>
-                      <td>{item.assigneeName ?? "Belum ditetapkan"}</td>
-                      <td>{formatDate(item.dueDate)}</td>
-                      <td><DeadlineTag state={item.deadlineState} /></td>
-                      <td><Link className="table-action" href="/work-monitoring" aria-label={`Lihat ${item.title}`}>Lihat</Link></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <div className="table-wrap db-table">
+                <table>
+                  <thead>
+                    <tr><th>Uraian</th><th>Penanggung jawab</th><th>Batas waktu</th><th>Status tenggat</th><th><span className="sr-only">Tindakan</span></th></tr>
+                  </thead>
+                  <tbody>
+                    {attentionRows.map((item) => (
+                      <tr key={`${item.type}-${item.id}`}>
+                        <td><strong>{item.title}</strong><small>{item.category}, {item.ownerTeamCode ?? "tim belum ditetapkan"}</small></td>
+                        <td>{item.assigneeName ?? "Belum ditetapkan"}</td>
+                        <td>{formatDate(item.dueDate)}</td>
+                        <td><DeadlineTag state={item.deadlineState} /></td>
+                        <td><Link className="table-action" href="/work-monitoring" aria-label={`Lihat ${item.title}`}>Lihat</Link></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <TablePagination pathname="/dashboard" page={attentionPage} pageSize={ATTENTION_PAGE_SIZE} total={data.attention.length} />
+              {data.metrics.attentionCount > data.attention.length ? (
+                <p className="table-supporting-text">Menampilkan {data.attention.length} pekerjaan paling mendesak dari {data.metrics.attentionCount}. Daftar lengkap ada di Monitoring Kerja atau berkas Excel.</p>
+              ) : null}
+            </>
           ) : (
             <EmptyState title="Tidak ada pekerjaan yang mendesak" description="Tidak ada tenggat terlambat, hari ini, atau dalam waktu dekat pada cakupan Anda." />
           )}

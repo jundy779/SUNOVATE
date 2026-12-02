@@ -107,11 +107,29 @@ th { color: var(--navy-deep); font-size: .74rem; }
 .login-motto::before { top: 0; bottom: 0; width: 6px; border-radius: 4px 0 0 4px; }
 .login-teams { display: grid; gap: .5rem; }
 .login-teams ul { gap: .35rem 0; }
-.login-teams li, .login-teams li:first-child { padding: 0; border-left: 0; font-size: .86rem; letter-spacing: .08em; text-transform: uppercase; }
-.login-teams li:not(:last-child)::after { content: "|"; margin: 0 .6rem; color: rgb(255 255 255 / 55%); }
+/* Pemisah garis tegak hanya di antara nama tim: pemisah di awal setiap baris terpotong oleh
+   .login-teams, jadi tidak pernah ada garis menggantung di ujung atau awal baris. */
+.login-teams { overflow: hidden; }
+.login-teams ul { margin-left: -1.3rem; }
+.login-teams li, .login-teams li:first-child { position: relative; margin-left: 1.3rem; padding: 0; border-left: 0; font-size: .86rem; letter-spacing: .06em; text-transform: uppercase; }
+.login-teams li::before { content: ""; position: absolute; top: .2em; bottom: .2em; left: -.65rem; width: 1px; background: rgb(255 255 255 / 55%); }
 .login-teams p { justify-self: end; margin: 0; color: var(--line); font-size: .74rem; font-style: italic; }
 .login-back { min-height: 40px; }
 .login-panel-inner > .login-back { display: flex; width: fit-content; margin-inline: auto; }
+
+/* Penomoran halaman tabel seperti wireframe */
+.table-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .75rem 1rem; border-top: 1px solid var(--line); background: var(--white); color: var(--muted); font-size: .8rem; }
+.table-pagination p { margin: 0; }
+.table-pagination > div { display: flex; align-items: center; gap: .55rem; }
+.table-pagination [aria-current="page"] { color: var(--navy); font-weight: 700; }
+.pagination-step { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--white); color: var(--navy); }
+.pagination-step svg { width: 18px; height: 18px; }
+.pagination-prev svg { transform: rotate(90deg); }
+.pagination-next svg { transform: rotate(-90deg); }
+a.pagination-step:hover { border-color: var(--navy); background: var(--paper); }
+.pagination-step[aria-disabled="true"] { border-color: var(--line); color: var(--line); cursor: not-allowed; }
+.db-block-wide .table-pagination { margin: 0 -1.5rem -1.5rem; padding-inline: 1.5rem; }
+.db-block-wide .table-supporting-text { margin-top: 1.9rem; }
 
 @media (max-width: 1100px) {
   .login-context { min-height: 0; }
@@ -127,13 +145,16 @@ th { color: var(--navy-deep); font-size: .74rem; }
 @media (max-width: 767px) {
   .brand-wordmark { font-size: 1.35rem; }
   .sidebar nav a[aria-current="page"] { box-shadow: none; }
-  .db-block-wide .db-table { margin-inline: -1rem; }
 }
 
 @media (max-width: 560px) {
   .db-ledger { grid-template-columns: minmax(0, 1fr); }
   .db-ledger-item:nth-child(n) { border-left: 1px solid var(--line); }
   .login-context-card { gap: 1.5rem; padding: 1.5rem; }
+  .db-block-wide .db-table { margin-inline: -1.25rem; }
+  .db-table th:first-child, .db-table td:first-child { padding-left: 1.25rem; }
+  .db-table td:last-child, .db-table th:last-child { padding-right: 1.25rem; }
+  .db-block-wide .table-pagination { margin: 0 -1.25rem -1.25rem; padding-inline: 1.25rem; }
 }
 
 @media print {

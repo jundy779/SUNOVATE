@@ -162,6 +162,28 @@ test("dashboard downloads the full list of urgent work as Excel", async ({ page 
   expect(download.suggestedFilename()).toMatch(/^SUNOVATE-perlu-ditindaklanjuti-\d{8}\.xlsx$/);
 });
 
+test("urgent work and knowledge tables page through results like the wireframe", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.coordinator@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+
+  // The coordinator sees more urgent items than fit on one page of five.
+  const section = page.locator("section[aria-labelledby='priority-heading']");
+  const pager = section.getByRole("navigation", { name: "Halaman tabel" });
+  await expect(pager).toContainText("Menampilkan 1–5 dari");
+  await expect(section.locator("tbody tr")).toHaveCount(5);
+  await pager.getByRole("link", { name: "Halaman berikutnya" }).click();
+  await page.waitForURL(/\/dashboard\?halaman=2$/);
+  await expect(section.getByRole("navigation", { name: "Halaman tabel" })).toContainText("Halaman 2 dari");
+
+  // A page number past the end of the knowledge list goes back to the last page and keeps the filter.
+  await page.goto("/knowledge?q=SIMULASI&halaman=99");
+  await page.waitForURL(/\/knowledge\?q=SIMULASI$/);
+  await expect(page.getByRole("navigation", { name: "Halaman tabel" })).toContainText("Halaman 1 dari 1");
+});
+
 test("new users find the quick guide and can dismiss the welcome note", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { KnowledgeEntry, Principal } from "@sunovate/contracts";
 import { KNOWLEDGE_STATUSES } from "@sunovate/shared-types";
 import {
@@ -8,6 +9,8 @@ import {
   PageHeader,
   SimulatedLabel,
   StatusTag,
+  TablePagination,
+  pageFromParam,
 } from "@/components/page-elements";
 import { apiGet } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
@@ -15,17 +18,30 @@ import { knowledgeStatusLabel, knowledgeTypeLabel } from "@/lib/ui-labels";
 
 export const metadata: Metadata = { title: "Basis Pengetahuan" };
 
-type SearchParams = Promise<{ q?: string; status?: string }>;
+type SearchParams = Promise<{ q?: string; status?: string; halaman?: string }>;
+
+const PAGE_SIZE = 10;
 
 export default async function KnowledgePage({ searchParams }: { searchParams: SearchParams }) {
-  const { q = "", status = "" } = await searchParams;
-  const params = new URLSearchParams({ pageSize: "50" });
+  const { q = "", status: rawStatus = "", halaman } = await searchParams;
+  const status = (KNOWLEDGE_STATUSES as readonly string[]).includes(rawStatus) ? rawStatus : "";
+  const page = pageFromParam(halaman);
+  const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
   if (q) params.set("q", q);
-  if ((KNOWLEDGE_STATUSES as readonly string[]).includes(status)) params.set("status", status);
+  if (status) params.set("status", status);
   const [{ data, meta }, { data: me }] = await Promise.all([
     apiGet<KnowledgeEntry[]>(`/knowledge?${params.toString()}`),
     apiGet<Principal>("/auth/me"),
   ]);
+
+  const total = meta.total ?? data.length;
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (page > lastPage) {
+    // A page number past the end (an old link or a typed URL) goes to the last page instead.
+    const back = new URLSearchParams(Object.entries({ q, status }).filter(([, value]) => value));
+    if (lastPage > 1) back.set("halaman", String(lastPage));
+    redirect(back.size ? `/knowledge?${back.toString()}` : "/knowledge");
+  }
 
   return (
     <>
@@ -61,44 +77,47 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
         <button className="button" type="submit">
           Terapkan
         </button>
-        <span className="muted">{meta.total ?? data.length} entri</span>
+        <span className="muted">{total} entri</span>
       </form>
       {data.length ? (
-        <div className="table-wrap panel">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Judul</th>
-                <th scope="col">Jenis</th>
-                <th scope="col">Tim</th>
-                <th scope="col">Status</th>
-                <th scope="col">Klasifikasi</th>
-                <th scope="col">Diperbarui</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((entry) => (
-                <tr key={entry.id}>
-                  <td>
-                    <Link className="action-link" href={`/knowledge/${entry.id}`}>
-                      {entry.title}
-                    </Link>
-                  </td>
-                  <td>{knowledgeTypeLabel(entry.knowledgeType)}</td>
-                  <td>{entry.ownerTeamCode ?? "-"}</td>
-                  <td>
-                    <StatusTag tone={entry.lifecycleStatus === "PUBLISHED" ? "success" : "neutral"}>
-                      {knowledgeStatusLabel(entry.lifecycleStatus)}
-                    </StatusTag>
-                  </td>
-                  <td>
-                    <ClassificationTag code={entry.classificationCode} />
-                  </td>
-                  <td>{formatDateTime(entry.updatedAt)}</td>
+        <div className="panel">
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Judul</th>
+                  <th scope="col">Jenis</th>
+                  <th scope="col">Tim</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Klasifikasi</th>
+                  <th scope="col">Diperbarui</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.map((entry) => (
+                  <tr key={entry.id}>
+                    <td>
+                      <Link className="action-link" href={`/knowledge/${entry.id}`}>
+                        {entry.title}
+                      </Link>
+                    </td>
+                    <td>{knowledgeTypeLabel(entry.knowledgeType)}</td>
+                    <td>{entry.ownerTeamCode ?? "-"}</td>
+                    <td>
+                      <StatusTag tone={entry.lifecycleStatus === "PUBLISHED" ? "success" : "neutral"}>
+                        {knowledgeStatusLabel(entry.lifecycleStatus)}
+                      </StatusTag>
+                    </td>
+                    <td>
+                      <ClassificationTag code={entry.classificationCode} />
+                    </td>
+                    <td>{formatDateTime(entry.updatedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <TablePagination pathname="/knowledge" query={{ q, status }} page={page} pageSize={PAGE_SIZE} total={total} />
         </div>
       ) : (
         <EmptyState

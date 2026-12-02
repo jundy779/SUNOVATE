@@ -98,7 +98,7 @@ Label teks status ditampilkan dalam Bahasa Indonesia; pemetaan istilah ada di [G
 - **CONFIRMED (DEC-20261202-01):** Tata letak wireframe Figma WEB-SUN (halaman WIREFRAME) digabungkan lewat `apps/web/src/app/wireframe.css`, dimuat paling akhir. Unsur yang diambil: wordmark SUNOVATE emas dan menu aktif berlatar putih di menu samping, ikon di kolom cari, label halaman berbentuk pil emas, banner panduan berlatar navy, kartu angka ringkasan dengan garis bawah berwarna, kepala tabel abu dengan tombol Unduh Excel dan Lihat semua, penanda status bertitik (risiko berlatar crimson, klasifikasi berlatar navy), angka Fokus saat ini dalam lingkaran, kepala navy pada Pengetahuan terbaru, dan foto gedung DJPPR di halaman masuk.
 - **CONFIRMED:** Warna teal dan gradasi pada wireframe tidak dipakai; semua warna tetap dari token terkunci.
 - **CONFIRMED:** Foto gedung (`public/brand/gedung-djppr.jpg`, 729 x 796 px, sekitar 78 KB) diambil dari aset wireframe dalam versi hitam putih yang sudah dikaburkan, tanpa metadata kamera, dan selalu tertutup kartu navy 90%.
-- **PROPOSED:** Paginasi tabel seperti wireframe ditambahkan bila data contoh melebihi satu halaman.
+- **CONFIRMED (2026-12-02):** Penomoran halaman tabel seperti wireframe memakai komponen `TablePagination` (parameter URL `halaman`): 5 baris per halaman di "Perlu ditindaklanjuti" Ringkasan dan 10 baris per halaman di Basis Pengetahuan.
 
 ## Keputusan terbuka
 

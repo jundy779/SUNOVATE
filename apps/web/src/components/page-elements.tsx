@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useId } from "react";
 import { DEADLINE_LABELS, type DeadlineState } from "@sunovate/shared-types";
+import { UiIcon } from "@/components/ui-icons";
 import { classificationLabel } from "@/lib/ui-labels";
 
 export function PageHeader({
@@ -92,5 +94,62 @@ export function Panel({
       </div>
       {children}
     </section>
+  );
+}
+
+/** Read a 1-based page number from the URL; anything invalid falls back to the first page. */
+export function pageFromParam(value: string | undefined): number {
+  const page = Number.parseInt(value ?? "", 10);
+  return Number.isFinite(page) && page > 0 ? page : 1;
+}
+
+/**
+ * Table footer from the wireframe: "Menampilkan 1-10 dari 24" with previous and next page links.
+ * Page changes are plain links that keep the other filters, so it works without client scripts.
+ */
+export function TablePagination({
+  pathname,
+  query = {},
+  page,
+  pageSize,
+  total,
+  paramName = "halaman",
+}: {
+  pathname: string;
+  query?: Record<string, string>;
+  page: number;
+  pageSize: number;
+  total: number;
+  paramName?: string;
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(Math.max(1, page), pages);
+  const first = total ? (current - 1) * pageSize + 1 : 0;
+  const last = Math.min(current * pageSize, total);
+  const href = (target: number) => {
+    const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value));
+    if (target > 1) params.set(paramName, String(target));
+    const search = params.toString();
+    return search ? `${pathname}?${search}` : pathname;
+  };
+  const step = (target: number, label: string, direction: "prev" | "next") =>
+    target >= 1 && target <= pages && target !== current ? (
+      <Link className={`pagination-step pagination-${direction}`} href={href(target)} aria-label={label} title={label}>
+        <UiIcon name="chevron" />
+      </Link>
+    ) : (
+      <span className={`pagination-step pagination-${direction}`} aria-disabled="true" title={label}>
+        <UiIcon name="chevron" />
+      </span>
+    );
+  return (
+    <nav className="table-pagination" aria-label="Halaman tabel">
+      <p>Menampilkan {first}–{last} dari {total}</p>
+      <div>
+        {step(current - 1, "Halaman sebelumnya", "prev")}
+        <span aria-current="page">Halaman {current} dari {pages}</span>
+        {step(current + 1, "Halaman berikutnya", "next")}
+      </div>
+    </nav>
   );
 }
