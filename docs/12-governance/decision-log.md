@@ -363,6 +363,18 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **Dampak:** `hermes/document_extraction.py`, `ingestion-pipeline.md`, `backend-testing.md`, `security-testing.md`, `acceptance-criteria.md`, fixture evaluasi ekstraksi
 - **ADR/BR terkait:** Tidak ada
 - **Tindak lanjut:** Dikonfirmasikan kepada mentor bersama ringkasan perubahan; pemeriksaan berlaku juga untuk ekstraksi produksi bila kelak dirancang.
+### DEC-20261202-01
+
+- **Open question:** Tidak ada (tampilan web)
+- **Tanggal jawaban:** 2026-12-02
+- **Sumber:** Arahan project lead dalam sesi kerja 2026-12-02 agar wireframe Figma WEB-SUN digabungkan ke frontend tanpa merombak penuh, termasuk foto gedung DJPPR; pilihan warna dijawab project lead pada sesi yang sama.
+- **Jawaban:** Tata letak wireframe dipakai, warna tetap memakai token terkunci.
+- **Keputusan:** Unsur tata letak wireframe diterapkan sebagai lapisan gaya `wireframe.css` di atas tampilan yang ada, dengan perubahan markup kecil (wordmark, ikon cari, label pil, tombol kepala tabel, kartu konteks halaman masuk). Warna teal dan gradasi wireframe diganti navy, emas, putih, dan abu; aturan tanpa gradasi tetap berlaku. Foto gedung DJPPR dari aset wireframe dipakai sebagai latar halaman masuk dalam versi hitam putih yang sudah dikaburkan, tertutup kartu navy 90%.
+- **Status:** CONFIRMED (project lead)
+- **Dampak:** `apps/web/src/app/wireframe.css`, `layout.tsx`, `page.tsx`, `login/page.tsx`, `dashboard/page.tsx`, `components/app-shell.tsx`, `public/brand/gedung-djppr.jpg`, `design-system.md`
+- **ADR/BR terkait:** Tidak ada
+- **Tindak lanjut:** Penggunaan teal (warna logo DSUN) sebagai token baru hanya bila disetujui mentor; paginasi tabel mengikuti wireframe bila jumlah data contoh bertambah.
+
 
 ## Related Documents
 

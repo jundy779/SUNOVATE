@@ -18,7 +18,7 @@ export function AppShell({ principal, children }: { principal: Principal; childr
         <div className="sidebar-inner">
           <Link className="brand" href="/dashboard">
             <Image src="/brand/logo-dsun.png" alt="Direktorat Surat Utang Negara" width={142} height={63} loading="eager" />
-            <span>SUNOVATE</span>
+            <span className="brand-wordmark">SUNOVATE</span>
           </Link>
           <WorkspaceNav permissions={principal.permissions} />
           <div className="sidebar-note">
@@ -32,6 +32,7 @@ export function AppShell({ principal, children }: { principal: Principal; childr
         <header className="topbar">
           <form className="global-search" role="search" action="/search">
             <label className="sr-only" htmlFor="global-search">Cari pengetahuan</label>
+            <UiIcon className="global-search-icon" name="search" />
             <input id="global-search" name="q" type="search" minLength={2} maxLength={200}
               placeholder="Cari dokumen, informasi, atau topik" />
           </form>

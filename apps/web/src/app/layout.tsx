@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import "./globals.css";
 import "./editorial.css";
 import "./motion.css";
+import "./wireframe.css";
 
 export const metadata: Metadata = {
   title: { default: "SUNOVATE", template: "%s | SUNOVATE" },

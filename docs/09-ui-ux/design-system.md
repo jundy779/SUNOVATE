@@ -93,6 +93,13 @@ Label teks status ditampilkan dalam Bahasa Indonesia; pemetaan istilah ada di [G
 - **PROPOSED:** Satu momen gerak per halaman: grafik siklus pengetahuan di landing, garis emas tagline di halaman masuk, dan batang grafik status tugas di dashboard. Semuanya dimatikan bila `prefers-reduced-motion: reduce`.
 - **PROPOSED:** Label tanpa huruf kapital penuh, tanpa panah karakter pada tautan, dan angka ringkasan disajikan sebagai satu baris ledger bergaris, bukan kartu terpisah.
 
+## Lapisan wireframe (Figma WEB-SUN)
+
+- **CONFIRMED (DEC-20261202-01):** Tata letak wireframe Figma WEB-SUN (halaman WIREFRAME) digabungkan lewat `apps/web/src/app/wireframe.css`, dimuat paling akhir. Unsur yang diambil: wordmark SUNOVATE emas dan menu aktif berlatar putih di menu samping, ikon di kolom cari, label halaman berbentuk pil emas, banner panduan berlatar navy, kartu angka ringkasan dengan garis bawah berwarna, kepala tabel abu dengan tombol Unduh Excel dan Lihat semua, penanda status bertitik (risiko berlatar crimson, klasifikasi berlatar navy), angka Fokus saat ini dalam lingkaran, kepala navy pada Pengetahuan terbaru, dan foto gedung DJPPR di halaman masuk.
+- **CONFIRMED:** Warna teal dan gradasi pada wireframe tidak dipakai; semua warna tetap dari token terkunci.
+- **CONFIRMED:** Foto gedung (`public/brand/gedung-djppr.jpg`, 729 x 796 px, sekitar 78 KB) diambil dari aset wireframe dalam versi hitam putih yang sudah dikaburkan, tanpa metadata kamera, dan selalu tertutup kartu navy 90%.
+- **PROPOSED:** Paginasi tabel seperti wireframe ditambahkan bila data contoh melebihi satu halaman.
+
 ## Keputusan terbuka
 
 - **PROPOSED:** shadcn/ui hanya dipertimbangkan bila ada kebutuhan konkret, misalnya dialog atau combobox yang aksesibel, dan wajib memakai token yang sama.

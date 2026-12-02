@@ -39,7 +39,7 @@ export default async function DashboardPage() {
     <div className="db">
       <header className="db-masthead">
         <div>
-          <p className="kicker">Ruang kerja</p>
+          <p className="kicker page-pill">Ruang kerja</p>
           <h1>Ringkasan kerja</h1>
           <p className="db-standfirst">Pekerjaan yang perlu ditindaklanjuti, pengetahuan terbaru, dan akses ke SAVI AI sesuai kewenangan Anda.</p>
         </div>
@@ -79,9 +79,9 @@ export default async function DashboardPage() {
             </div>
             <div className="db-head-actions">
               {data.attention.length ? (
-                <a className="text-link" href="/api/exports/attention" download title="Unduh seluruh pekerjaan mendesak dalam cakupan Anda">Unduh Excel</a>
+                <a className="button secondary button-small" href="/api/exports/attention" download title="Unduh seluruh pekerjaan mendesak dalam cakupan Anda">Unduh Excel</a>
               ) : null}
-              <Link className="text-link" href="/work-monitoring">Lihat semua</Link>
+              <Link className="button button-small" href="/work-monitoring">Lihat semua</Link>
             </div>
           </header>
           {data.attention.length ? (
@@ -135,7 +135,7 @@ export default async function DashboardPage() {
           <p className="ed-source">Sumber: data contoh SUNOVATE</p>
         </section>
 
-        <section className="db-block" aria-labelledby="knowledge-heading">
+        <section className="db-block db-block-knowledge" aria-labelledby="knowledge-heading">
           <header className="ed-head ed-head-split">
             <div>
               <h2 id="knowledge-heading">Pengetahuan terbaru</h2>

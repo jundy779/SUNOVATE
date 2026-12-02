@@ -1,0 +1,141 @@
+/*
+ * SUNOVATE wireframe layer (Figma WEB-SUN, halaman WIREFRAME, Desember 2026).
+ * Mengambil tata letak wireframe ke tampilan yang sudah ada, tanpa merombak struktur halaman:
+ * wordmark emas di menu samping, menu aktif berlatar, label halaman berbentuk pil, tombol pada
+ * kepala tabel, penanda status berwarna, banner panduan berlatar navy, dan foto gedung DJPPR di
+ * halaman masuk. Warna wireframe (teal dan gradasi) diganti token terkunci: hanya navy, emas,
+ * putih, abu, emerald, dan crimson; tanpa gradasi (DEC-20261202-01).
+ * Dimuat paling akhir, jadi aturan di sini menimpa globals.css dan editorial.css.
+ */
+
+/* Menu samping: wordmark emas dan menu aktif berlatar */
+.brand { gap: .55rem; }
+.brand img { width: 118px; margin-bottom: .2rem; }
+.brand-wordmark { color: var(--gold); font: 700 1.9rem/1 var(--font-heading); letter-spacing: .02em; }
+.sidebar nav { gap: .35rem; padding: 1.25rem .85rem; }
+.sidebar nav a { min-height: 48px; padding: .7rem .8rem; font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.sidebar nav a[aria-current="page"] { background: var(--white); color: var(--navy); transform: none; box-shadow: 0 6px 16px rgb(9 31 66 / 28%); }
+.sidebar nav a[aria-current="page"] .nav-icon { color: var(--navy); }
+.sidebar nav a[aria-current="page"] .nav-marker { background: var(--gold); }
+
+/* Bilah atas: kolom cari dengan ikon */
+.global-search { position: relative; }
+.global-search-icon { position: absolute; top: 50%; left: .8rem; width: 18px; height: 18px; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+.global-search input { padding-left: 2.4rem; border-color: var(--muted); }
+
+/* Label halaman berbentuk pil emas, seperti "Ruang Kerja" dan "Basis Pengetahuan" di wireframe */
+.page-pill, .page-header .eyebrow, .sv-head .eyebrow {
+  display: inline-flex; align-items: center; width: fit-content; min-height: 28px; margin-bottom: .35rem;
+  padding: .2rem .8rem; border-radius: 999px; background: var(--gold); color: var(--navy);
+  font-size: .78rem; font-weight: 700; letter-spacing: 0;
+}
+
+/* Tombol kecil di kepala bagian (Unduh Excel, Lihat semua) */
+.button-small { min-height: 34px; padding: .4rem .85rem; font-size: .78rem; }
+.db-head-actions { align-items: center; gap: .6rem; }
+
+/* Banner panduan: berlatar navy seperti wireframe, tanpa gradasi */
+.guide-welcome { border: 0; border-left: 4px solid var(--gold); border-radius: var(--radius); background: var(--navy); }
+.guide-welcome h2 { color: var(--white); }
+.guide-welcome p { color: var(--line); }
+.guide-welcome .button { border-color: var(--white); background: transparent; color: var(--white); }
+.guide-welcome .button:hover { background: rgb(255 255 255 / 10%); }
+.guide-welcome .text-button { min-height: 40px; padding: .55rem 1rem; border-radius: var(--radius); background: var(--white); color: var(--navy); font-size: .85rem; text-decoration: none; }
+.guide-welcome :focus-visible { outline-color: var(--gold); }
+
+/* Kotak cakupan dan angka ringkasan: kartu putih bergaris, garis bawah berwarna seperti tab */
+.db-context { margin: 0; padding: .9rem 1.25rem; border: 1px solid var(--line); background: var(--white); }
+.db-ledger { gap: 1rem; border: 0; background: transparent; }
+.db-ledger-item { border: 1px solid var(--line); border-bottom: 3px solid var(--navy); background: var(--white); }
+.db-ledger-item + .db-ledger-item { border-left: 1px solid var(--line); }
+.db-ledger-item::before { display: none; }
+.db-tone-attention { border-bottom-color: var(--risk); }
+.db-tone-done { border-bottom-color: var(--success); }
+
+/* Tabel: kepala berlatar abu seperti wireframe */
+.db-table th { padding-left: .9rem; background: var(--paper); border-bottom: 1px solid var(--line); color: var(--navy-deep); }
+.db-table td { padding-left: .9rem; }
+.db-block-wide .db-table { margin-inline: -1.5rem; }
+.db-block-wide .db-table table { width: calc(100% - 1px); }
+.db-table td:last-child, .db-table th:last-child { padding-right: 1.5rem; }
+.db-table th:first-child, .db-table td:first-child { padding-left: 1.5rem; }
+
+/* Penanda status: titik di depan teks; risiko dan klasifikasi berlatar penuh */
+.status::before { content: ""; width: 6px; height: 6px; margin-right: .4rem; border-radius: 50%; background: currentColor; }
+.status-risk, .status.risk { background: var(--risk); color: var(--white); }
+.status-warning { background: var(--gold); color: var(--navy-deep); }
+.classification { border-color: var(--navy); background: var(--navy); color: var(--white); }
+
+/* Fokus saat ini: angka dalam lingkaran */
+.db-focus a { grid-template-columns: 2rem minmax(0, 1fr) 18px; }
+.db-focus strong { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: var(--white); font: 700 .8rem/1 var(--font-body); }
+.db-focus .db-focus-risk { background: var(--risk); color: var(--white); }
+
+/* Pengetahuan terbaru: kepala berlatar navy, isi berlatar abu */
+.db-block-knowledge { padding: 0; background: var(--paper); }
+.db-block-knowledge > .ed-head { margin: 0; padding: 1.2rem 1.5rem; background: var(--navy); }
+.db-block-knowledge > .ed-head::before { left: 1.5rem; }
+.db-block-knowledge > .ed-head h2 { color: var(--white); }
+.db-block-knowledge > .ed-head p { color: var(--line); }
+.db-block-knowledge > .ed-head a { color: var(--white); }
+.db-block-knowledge .db-headlines, .db-block-knowledge .empty-state { margin: 0 1.5rem 1.5rem; }
+.db-block-knowledge .db-headlines li:first-child { border-top: 0; }
+
+/* Tanya SAVI AI dan Indikator SUN */
+.db-savi { border-radius: var(--radius); }
+.db-savi-input { border-radius: var(--radius); }
+.db-indicators { padding: 1.4rem 1.5rem 1.5rem; border: 1px solid var(--line); background: var(--white); }
+.db-indicators dd { padding: .6rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+
+/* Panel penyaring dan tabel halaman lain */
+th { color: var(--navy-deep); font-size: .74rem; }
+.toolbar { border-radius: var(--radius); }
+.panel { box-shadow: none; }
+
+/* Halaman masuk: foto gedung DJPPR di belakang kartu navy */
+.login-context {
+  position: relative; display: grid; place-items: center; padding: clamp(1.5rem, 3vw, 3rem);
+  background: var(--navy) url("/brand/gedung-djppr.jpg") center / cover no-repeat;
+}
+.login-context-card {
+  width: min(100%, 630px); min-height: min(100%, 640px); display: flex; flex-direction: column; justify-content: center; gap: 2.2rem;
+  padding: clamp(2rem, 4.5vw, 4rem); border-radius: 10px; background: rgb(13 46 94 / 90%); color: var(--white);
+}
+.login-wordmark { color: var(--gold); font-size: clamp(2.6rem, 4.5vw, 3.8rem); letter-spacing: .02em; }
+.login-expansion { max-width: 28ch; color: var(--white); font-size: clamp(1.05rem, 1.5vw, 1.35rem); font-style: italic; line-height: 1.35; }
+.login-motto { padding: 1.2rem 1.4rem 1.2rem 1.8rem; border-radius: 4px; background: rgb(255 255 255 / 8%); font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 400; }
+.login-motto::before { top: 0; bottom: 0; width: 6px; border-radius: 4px 0 0 4px; }
+.login-teams { display: grid; gap: .5rem; }
+.login-teams ul { gap: .35rem 0; }
+.login-teams li, .login-teams li:first-child { padding: 0; border-left: 0; font-size: .86rem; letter-spacing: .08em; text-transform: uppercase; }
+.login-teams li:not(:last-child)::after { content: "|"; margin: 0 .6rem; color: rgb(255 255 255 / 55%); }
+.login-teams p { justify-self: end; margin: 0; color: var(--line); font-size: .74rem; font-style: italic; }
+.login-back { min-height: 40px; }
+.login-panel-inner > .login-back { display: flex; width: fit-content; margin-inline: auto; }
+
+@media (max-width: 1100px) {
+  .login-context { min-height: 0; }
+  .login-context-card { min-height: 0; }
+}
+
+@media (max-width: 900px) {
+  .db-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .db-ledger-item:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .db-ledger-item:nth-child(3) { border-left: 1px solid var(--line); }
+}
+
+@media (max-width: 767px) {
+  .brand-wordmark { font-size: 1.35rem; }
+  .sidebar nav a[aria-current="page"] { box-shadow: none; }
+  .db-block-wide .db-table { margin-inline: -1rem; }
+}
+
+@media (max-width: 560px) {
+  .db-ledger { grid-template-columns: minmax(0, 1fr); }
+  .db-ledger-item:nth-child(n) { border-left: 1px solid var(--line); }
+  .login-context-card { gap: 1.5rem; padding: 1.5rem; }
+}
+
+@media print {
+  .login-context { background: none; }
+}

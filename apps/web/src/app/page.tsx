@@ -30,7 +30,7 @@ export default function Home() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-text">
-          <p className="kicker">Direktorat Surat Utang Negara · DJPPR</p>
+          <p className="kicker page-pill">Direktorat Surat Utang Negara · DJPPR</p>
           <h1 id="hero-title">
             SUNOVATE{" "}
             <span className="hero-title-expansion">(SUN Organizational Values and Transformation through Experience)</span>
@@ -42,7 +42,7 @@ export default function Home() {
           </p>
           <div className="hero-actions">
             <Link className="button" href="/login">Akses SUNOVATE</Link>
-            <a className="text-link" href="#siklus">Lihat cara kerjanya</a>
+            <a className="button secondary" href="#siklus">Lihat cara kerjanya</a>
           </div>
         </div>
         <div className="hero-figure" id="siklus">

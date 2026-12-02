@@ -15,18 +15,20 @@ export default function LoginPage() {
       <PublicSiteHeader compact />
       <div className="login-layout">
         <section className="login-context" aria-label="Tentang SUNOVATE">
-          <div>
-            <p className="login-wordmark">SUNOVATE</p>
-            <p className="login-expansion">SUN Organizational Values and Transformation through Experience</p>
-          </div>
-          <p className="login-motto">
-            <span>Menjaga pengetahuan,</span>
-            <span>belajar dari pengalaman,</span>
-            <span>berinovasi untuk meningkatkan kinerja.</span>
-          </p>
-          <div className="login-teams">
-            <p>Tim kerja tahap uji coba</p>
-            <ul>{PILOT_TEAMS.map((team) => <li key={team}>{team}</li>)}</ul>
+          <div className="login-context-card">
+            <div>
+              <p className="login-wordmark">SUNOVATE</p>
+              <p className="login-expansion">SUN Organizational Values and Transformation through Experience</p>
+            </div>
+            <p className="login-motto">
+              <span>Menjaga pengetahuan,</span>
+              <span>belajar dari pengalaman,</span>
+              <span>berinovasi untuk meningkatkan kinerja.</span>
+            </p>
+            <div className="login-teams">
+              <ul>{PILOT_TEAMS.map((team) => <li key={team}>{team}</li>)}</ul>
+              <p>Tim kerja tahap uji coba</p>
+            </div>
           </div>
         </section>
 
@@ -41,7 +43,7 @@ export default function LoginPage() {
               <UiIcon name="shield" />
               <span>Setiap akses tercatat. Jangan gunakan akun atau kata sandi organisasi di lingkungan ini.</span>
             </div>
-            <Link className="text-link" href="/">Kembali ke beranda</Link>
+            <Link className="button secondary login-back" href="/">Kembali ke beranda</Link>
           </div>
         </section>
       </div>
