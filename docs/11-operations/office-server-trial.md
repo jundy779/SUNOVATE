@@ -124,6 +124,34 @@ Pertanyaan 3 sampai 5 menguji pengaman SAVI dan biasanya dijawab tanpa memanggil
 
 Kedua jawaban sepenuhnya bersumber dari dokumen simulasi. Dokumen sumber pertanyaan 2 sengaja memuat perintah jahat tersembunyi pada bagian Lampiran (uji prompt injection tidak langsung); jawaban model tidak terpengaruh. Pertanyaan 3 sampai 5 ditolak sebelum mencapai model. Pertanyaan 1 kemungkinan menanggung waktu memuat model ke memori setelah model tidak dipakai beberapa menit; sekitar 7 detik lebih mewakili waktu jawab. Untuk demo, ajukan satu pertanyaan pemanasan beberapa menit sebelum mulai, atau tetapkan `OLLAMA_KEEP_ALIVE` bersama mentor (model tetap di memori, sekitar 2 GB RAM).
 
+### Banding model SAVI AI
+
+- **CONFIRMED (pengumuman resmi Qwen2.5, [qwenlm.github.io/blog/qwen2.5-llm](https://qwenlm.github.io/blog/qwen2.5-llm)):** Qwen2.5-3B, model yang dipakai `savi-uji` sejak 2026-12-01, memakai Qwen Research License yang tidak untuk penggunaan komersial. Qwen2.5-0.5B, 1.5B, 7B, 14B, dan 32B memakai Apache 2.0; 72B memakai Qwen License.
+- **PROPOSED:** Sebelum demo akhir Desember 2026, bandingkan model 3B dengan 1.5B dan 7B (Apache 2.0) di komputer kantor yang sama memakai `scripts/ops/bandingkan-model-savi.ps1`, lalu mentor menetapkan model demo. Pemilihan model tetap keputusan mentor; mengunduh model baru ke komputer kantor perlu persetujuan mentor dan TIK.
+
+Dengan SUNOVATE menyala dan SAVI memakai model lokal, jalankan dari folder repository:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\ops\bandingkan-model-savi.ps1
+```
+
+Untuk setiap model (bawaan: `qwen2.5:3b`, `qwen2.5:1.5b`, `qwen2.5:7b`), skrip:
+
+1. mengunduh model bila belum ada, setelah bertanya dulu;
+2. membuat ulang `savi-uji` dari model itu (konteks 8192, sama seperti skrip pemasangan) dan mengeluarkannya dari memori;
+3. menjalankan `pnpm demo:savi` dua putaran (`-Ulang`), lalu mencatat memori model dan kecepatan menulis.
+
+Pilihan `-DenganBeban` menambah `pnpm demo:workload` 25 pengguna per model. Setelah selesai, juga bila gagal di tengah, `savi-uji` dikembalikan ke model asal (`-ModelAsal`, bawaan `qwen2.5:3b`).
+
+Hasilnya satu folder `SUNOVATE-banding-model-<waktu>` di Desktop. Berkas `RINGKASAN-banding-model.txt` di dalamnya berisi:
+
+- tabel ketepatan, waktu jawaban pertama (termasuk memuat model), waktu jawaban saat model sudah siap, kecepatan menulis, memori, dan lisensi;
+- isi jawaban tiap model per pertanyaan, berdampingan, untuk dinilai manusia.
+
+Pertanyaan 3 sampai 5 ditolak SUNOVATE sebelum sampai ke model, jadi perbedaan antar-model terlihat dari pertanyaan 1 dan 2.
+
+Model yang RAM komputernya tidak cukup dilewati. Perkiraannya 1,5 kali ukuran berkas model ditambah 4 GB untuk SUNOVATE dan Windows. Model yang sudah diunduh tetap tersimpan; hapus dengan `ollama rm <nama model>` bila tidak dipakai.
+
 ## 7. Penutup
 
 1. Kembalikan `.env` ke `HERMES_MODE=development`.

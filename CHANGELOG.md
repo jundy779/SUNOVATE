@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-03 — Skrip banding model SAVI AI untuk keputusan lisensi model
+
+- Menurut pengumuman resmi Qwen2.5, Qwen2.5-3B yang dipakai `savi-uji` memakai Qwen Research License (tidak untuk penggunaan komersial), sedangkan 1.5B dan 7B memakai Apache 2.0. Untuk bahan keputusan mentor sebelum demo, ditambahkan `scripts/ops/bandingkan-model-savi.ps1`. Untuk setiap model (bawaan 3B, 1.5B, 7B), skrip:
+  - membuat ulang `savi-uji` dari model itu dan mengeluarkannya dari memori;
+  - menjalankan `pnpm demo:savi` dua putaran, lalu mencatat memori model dan kecepatan menulis;
+  - menjalankan uji 25 pengguna per model bila diberi `-DenganBeban`;
+  - menulis `RINGKASAN-banding-model.txt` di Desktop, berisi tabel ketepatan, waktu jawaban pertama dan saat siap, lisensi, serta isi jawaban tiap model berdampingan.
+- Pengaman skrip:
+  - Skrip berhenti bila SUNOVATE belum menyala atau SAVI belum memakai model lokal.
+  - Model yang RAM-nya tidak cukup dilewati.
+  - Skrip menanyakan dulu sebelum mengunduh model, karena unduhan perlu persetujuan mentor dan TIK.
+  - `savi-uji` selalu dikembalikan ke model asal, juga bila gagal di tengah.
+- Panduan ada di `docs/11-operations/office-server-trial.md`, bagian "Banding model SAVI AI". Pemilihan model tetap `PROPOSED` sampai ditetapkan mentor (TASK-052).
+- Validasi aktual (Linux, PowerShell 7.4.6): skrip lolos pemeriksaan sintaks. Skrip juga dijalankan dengan Ollama, API, dan pnpm tiruan:
+  - tiga model dengan uji beban;
+  - dua model lewat `-Model qwen2.5:3b,qwen2.5:1.5b`;
+  - satu model yang laporannya gagal terbentuk (tercatat GAGAL dan `savi-uji` tetap dikembalikan);
+  - `.env` yang belum memakai model lokal (skrip berhenti dengan pesan jelas).
+  Skrip belum dijalankan dengan model sungguhan; itu menunggu persetujuan dan dilakukan di PR342-1.
+
 ## 2026-12-02 — Penomoran halaman tabel seperti wireframe; pemisah daftar tim di halaman masuk
 
 - Tabel "Perlu ditindaklanjuti" di Ringkasan dan tabel Basis Pengetahuan kini memiliki kaki tabel seperti wireframe Figma: "Menampilkan 1–5 dari 8" di kiri dan tombol halaman sebelumnya, "Halaman 1 dari 2", dan halaman berikutnya di kanan. Komponen bersama `TablePagination` di `page-elements.tsx` memakai tautan biasa dengan parameter `halaman`, jadi tetap berfungsi tanpa skrip dan menjaga kata kunci serta filter status. Ringkasan menampilkan 5 baris per halaman dari paling banyak 10 pekerjaan paling mendesak yang dikirim ringkasan; bila jumlah pekerjaan mendesak lebih dari itu, tabel memberi catatan bahwa daftar lengkap ada di Monitoring Kerja atau berkas Excel. Basis Pengetahuan menampilkan 10 baris per halaman lewat paginasi API yang sudah ada (sebelumnya satu permintaan berisi 50 entri). Nomor halaman yang tidak sah dibaca sebagai halaman 1, dan nomor halaman melebihi jumlah halaman dialihkan ke halaman terakhir.
