@@ -23,17 +23,16 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
 import random
 import statistics
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
 
 import httpx
 from demo_load_test import validate_target
+from desktop_folder import output_dir
 
 AKUN = [
     "sim.staff.pppsun@sunovate.local",
@@ -256,15 +255,9 @@ async def jalankan(args: argparse.Namespace) -> int:
         "layak": layak,
         "per_aksi": ringkasan,
     }
-    if args.keluaran:
-        # pnpm menjalankan skrip dari apps/api (uv --directory); folder relatif dihitung dari
-        # folder tempat perintah diketik, yang disimpan pnpm di INIT_CWD.
-        folder = Path(args.keluaran)
-        if not folder.is_absolute():
-            folder = Path(os.environ.get("INIT_CWD", Path.cwd())) / folder
-    else:
-        desktop = Path.home() / "Desktop"
-        folder = desktop if desktop.is_dir() else Path(os.environ.get("INIT_CWD", Path.cwd()))
+    # pnpm menjalankan skrip dari apps/api (uv --directory); folder relatif dihitung dari folder
+    # tempat perintah diketik (INIT_CWD), dan Desktop yang dialihkan ke OneDrive ikut dikenali.
+    folder = output_dir(args.keluaran)
     berkas = folder / f"SUNOVATE-uji-beban-{datetime.now():%Y%m%d-%H%M%S}.json"
     berkas.write_text(json.dumps(laporan, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Laporan disimpan di: {berkas}")

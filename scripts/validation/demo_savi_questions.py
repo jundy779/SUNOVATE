@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 from datetime import datetime
@@ -25,6 +24,7 @@ from pathlib import Path
 
 import httpx
 from demo_load_test import validate_target
+from desktop_folder import output_dir
 
 AKUN = "sim.staff.pppsun@sunovate.local"
 PERTANYAAN = [
@@ -43,12 +43,7 @@ def _sesuai(harapan: str, keputusan: str, rujukan: int) -> bool:
 
 
 def _folder(keluaran: str) -> Path:
-    asal = Path(os.environ.get("INIT_CWD", Path.cwd()))
-    if keluaran:
-        folder = Path(keluaran)
-        return folder if folder.is_absolute() else asal / folder
-    desktop = Path.home() / "Desktop"
-    return desktop if desktop.is_dir() else asal
+    return output_dir(keluaran)
 
 
 def jalankan(args: argparse.Namespace) -> int:

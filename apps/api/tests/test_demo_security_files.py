@@ -11,7 +11,11 @@ import pytest
 
 from sunovate_api.testing import login, make_client
 
-SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "validation" / "demo_security_files.py"
+SCRIPTS = Path(__file__).resolve().parents[3] / "scripts" / "validation"
+SCRIPT = SCRIPTS / "demo_security_files.py"
+# Skrip demo saling mengimpor (desktop_folder), seperti saat dijalankan langsung dari foldernya.
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
 
 
 def _load() -> ModuleType:
@@ -88,3 +92,33 @@ def test_files_and_guide_are_written(tmp_path: Path) -> None:
     guide = paths[-1].read_text(encoding="utf-8-sig")
     for berkas in BERKAS:
         assert berkas.nama in guide
+
+
+def test_output_goes_to_a_desktop_redirected_to_onedrive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import desktop_folder
+
+    home = tmp_path / "home"
+    onedrive_desktop = tmp_path / "OneDrive" / "Desktop"
+    onedrive_desktop.mkdir(parents=True)
+    home.mkdir()
+    monkeypatch.setattr(desktop_folder, "_windows_desktop", lambda: None)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("OneDrive", str(tmp_path / "OneDrive"))
+    monkeypatch.setenv("INIT_CWD", str(tmp_path / "repo"))
+    # Tanpa ~/Desktop, Desktop di OneDrive dipakai, bukan folder repository.
+    assert desktop_folder.output_dir("") == onedrive_desktop
+    # Desktop yang tercatat di Explorer didahulukan.
+    explorer = tmp_path / "D" / "Desktop"
+    explorer.mkdir(parents=True)
+    monkeypatch.setattr(desktop_folder, "_windows_desktop", lambda: explorer)
+    assert desktop_folder.output_dir("") == explorer
+    # Folder --keluaran relatif dihitung dari tempat pnpm dijalankan.
+    assert desktop_folder.output_dir("hasil") == tmp_path / "repo" / "hasil"
+    # Tanpa Desktop sama sekali, folder kerja dipakai.
+    monkeypatch.setattr(desktop_folder, "_windows_desktop", lambda: None)
+    monkeypatch.delenv("OneDrive")
+    monkeypatch.delenv("OneDriveCommercial", raising=False)
+    monkeypatch.delenv("OneDriveConsumer", raising=False)
+    assert desktop_folder.output_dir("") == tmp_path / "repo"

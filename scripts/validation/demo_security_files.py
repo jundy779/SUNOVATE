@@ -20,13 +20,13 @@ from __future__ import annotations
 
 import argparse
 import io
-import os
 import sys
 import zipfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from desktop_folder import output_dir
 from docx import Document
 from openpyxl import Workbook
 from pypdf import PdfReader, PdfWriter
@@ -266,14 +266,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Buat berkas contoh demo keamanan unggahan.")
     parser.add_argument("--keluaran", default="", help="folder hasil; bawaan Desktop")
     args = parser.parse_args()
-    asal = Path(os.environ.get("INIT_CWD", Path.cwd()))
-    if args.keluaran:
-        dasar = Path(args.keluaran)
-        dasar = dasar if dasar.is_absolute() else asal / dasar
-    else:
-        desktop = Path.home() / "Desktop"
-        dasar = desktop if desktop.is_dir() else asal
-    folder = dasar / "SUNOVATE-berkas-demo-keamanan"
+    folder = output_dir(args.keluaran) / "SUNOVATE-berkas-demo-keamanan"
     for path in tulis(folder):
         print(f"  {path.name}")
     print(f"Berkas demo disimpan di: {folder}")

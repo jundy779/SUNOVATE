@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-03 — Laporan dan berkas demo ikut Desktop yang dialihkan ke OneDrive
+
+- Validasi Windows patch 0061 menemukan bahwa `pnpm demo:berkas` tanpa `--keluaran` menaruh folder di root repository. Penyebabnya, Desktop laptop dialihkan ke OneDrive (`C:\Users\<nama>\OneDrive\Desktop`) dan `~/Desktop` tidak ada. Pola yang sama juga ada di `pnpm demo:savi` dan `pnpm demo:workload`.
+- Ketiga skrip kini memakai `scripts/validation/desktop_folder.py`. Folder hasil dicari dengan urutan berikut:
+  1. `--keluaran`, relatif dari tempat pnpm dijalankan;
+  2. lokasi Desktop yang tercatat di Explorer Windows (registri "User Shell Folders"), yang ikut berubah saat Desktop dialihkan;
+  3. `~/Desktop`;
+  4. Desktop di folder OneDrive;
+  5. folder kerja.
+- Validasi aktual (Linux): 1 test baru (Desktop OneDrive dipakai saat `~/Desktop` tidak ada, Desktop Explorer didahulukan, `--keluaran` relatif, cadangan ke folder kerja); Ruff; backend 556 lulus, 40 dilewati; `pnpm demo:berkas --keluaran` dan `--help` ketiga skrip berjalan.
+
 ## 2026-12-03 — Berkas demo pemeriksaan unggahan; pustaka pembuat berkas Office dikenali sebagai pihak ketiga
 
 - `pnpm demo:berkas` (`scripts/validation/demo_security_files.py`) membuat folder `SUNOVATE-berkas-demo-keamanan` di Desktop. Isinya lima berkas SIMULASI untuk memperagakan pemeriksaan unggahan di Periksa isi dokumen, ditambah `PANDUAN-DEMO.txt` berisi urutan demo dan pesan untuk penonton:
