@@ -121,6 +121,22 @@ THIRD_PARTY_TOOLS: tuple[tuple[str, str], ...] = (
     ("dompdf", "Dompdf"),
     ("wkhtmltopdf", "wkhtmltopdf"),
     ("pypdf", "pypdf"),
+    # Pustaka dan layanan pembuat berkas Excel atau Word. Pustaka seperti openpyxl menulis nama
+    # aplikasi "Microsoft Excel Compatible / Openpyxl", jadi harus dikenali sebelum pola Office.
+    ("openpyxl", "openpyxl"),
+    ("xlsxwriter", "XlsxWriter"),
+    ("python-docx", "python-docx"),
+    ("apache poi", "Apache POI"),
+    ("npoi", "NPOI"),
+    ("epplus", "EPPlus"),
+    ("closedxml", "ClosedXML"),
+    ("phpspreadsheet", "PhpSpreadsheet"),
+    ("phpexcel", "PHPExcel"),
+    ("phpword", "PHPWord"),
+    ("sheetjs", "SheetJS"),
+    ("onlyoffice", "ONLYOFFICE"),
+    ("google sheets", "Google Sheets"),
+    ("zoho", "Zoho"),
     ("android", "Android"),
 )
 _OFFICE = re.compile(

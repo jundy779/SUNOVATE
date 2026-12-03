@@ -46,6 +46,33 @@ Yang masih harus diuji ulang di komputer kantor: perilaku penolakan SAVI dan bat
 - Token adalah bearer token di header Authorization, bukan cookie, sehingga tidak ada permukaan CSRF; namun bila jalur tidak terenkripsi, token dapat disadap. Karena itu TLS penting begitu akses keluar dari komputer tunggal.
 - Risiko penyadapan terbesar yang sudah tercatat adalah tunnel publik tanpa Cloudflare Access dan halaman masuk tanpa kata sandi (OQ-34): siapa pun yang memegang tautan dapat memilih akun simulasi. Tunnel tidak boleh dinyalakan tanpa keputusan mentor dan TIK.
 
+## Berkas demo pemeriksaan unggahan
+
+Untuk memperagakan pemeriksaan unggahan di halaman Periksa isi dokumen, jalankan:
+
+```bash
+pnpm demo:berkas
+```
+
+Perintah ini membuat folder `SUNOVATE-berkas-demo-keamanan` di Desktop, atau di folder `--keluaran`. Isinya lima berkas SIMULASI dan `PANDUAN-DEMO.txt` yang memuat urutan demo dan pesan utama untuk penonton.
+
+| Berkas | Hasil yang diharapkan |
+| --- | --- |
+| `SIMULASI-1-daftar-periksa-bersih.xlsx` | Diterima, Asal berkas Microsoft Excel |
+| `SIMULASI-2-daftar-periksa-lembar-tersembunyi.xlsx` | Dikarantina, `HIDDEN_CONTENT_DETECTED` (lembar tersembunyi berisi kalimat perintah) |
+| `SIMULASI-3-catatan-SOP-teks-tersembunyi.docx` | Dikarantina, `HIDDEN_CONTENT_DETECTED` (paragraf berformat tersembunyi berisi kalimat perintah) |
+| `SIMULASI-4-notulen-hasil-pindaian.pdf` | Diterima, Asal berkas pihak ketiga: iLovePDF dan CamScanner, ditambah tanda air "Scanned with CamScanner" |
+| `SIMULASI-5-catatan-SOP-dari-Word.docx` | Diterima, Asal berkas Microsoft Office |
+
+Hasil di atas dijaga oleh `apps/api/tests/test_demo_security_files.py`. Test itu mengunggah tiap berkas ke endpoint pratinjau, lalu memeriksa empat hal:
+
+- keputusan diterima atau dikarantina;
+- kode alasan karantina;
+- status Asal berkas;
+- penolakan tercatat di log audit.
+
+Berkas Excel dan Word ditandai sebagai buatan Microsoft Office supaya cerita demonya utuh. Pustaka openpyxl sendiri menulis nama aplikasi "Microsoft Excel Compatible / Openpyxl". Sejak 2026-12-03 tulisan seperti itu dikenali sebagai pustaka pihak ketiga, bukan Office. Hal yang sama berlaku untuk XlsxWriter, python-docx, Apache POI, NPOI, EPPlus, ClosedXML, PhpSpreadsheet, PHPExcel, PHPWord, SheetJS, ONLYOFFICE, Google Sheets, dan Zoho.
+
 ## Dokumen terkait
 
 - `docs/10-testing/load-testing.md` — uji beban dan alur kerja, termasuk KL-29 (batas laju gabungan).

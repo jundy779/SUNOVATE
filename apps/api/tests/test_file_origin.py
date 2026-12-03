@@ -89,6 +89,19 @@ def test_docx_saved_by_third_party_editor_is_reported() -> None:
     assert origin["madeWithOffice"] is False
 
 
+def test_excel_written_by_a_library_is_not_counted_as_office() -> None:
+    # openpyxl menulis "Microsoft Excel Compatible / Openpyxl"; tidak boleh lolos sebagai Office.
+    workbook = Workbook()
+    workbook.active.append([TEKS])
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    origin = analyze_origin(".xlsx", buffer.getvalue(), TEKS).as_dict()
+    assert origin["status"] == "THIRD_PARTY"
+    assert origin["thirdPartyTools"] == ["openpyxl"]
+    assert origin["madeWithOffice"] is False
+    assert origin["needsAttention"] is True
+
+
 def test_xlsx_application_is_read() -> None:
     workbook = Workbook()
     workbook.active.append([TEKS])

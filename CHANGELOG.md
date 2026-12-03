@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-03 — Berkas demo pemeriksaan unggahan; pustaka pembuat berkas Office dikenali sebagai pihak ketiga
+
+- `pnpm demo:berkas` (`scripts/validation/demo_security_files.py`) membuat folder `SUNOVATE-berkas-demo-keamanan` di Desktop. Isinya lima berkas SIMULASI untuk memperagakan pemeriksaan unggahan di Periksa isi dokumen, ditambah `PANDUAN-DEMO.txt` berisi urutan demo dan pesan untuk penonton:
+  - Excel bersih: diterima.
+  - Excel dengan lembar tersembunyi berisi kalimat perintah: dikarantina.
+  - Word dengan paragraf tersembunyi berisi kalimat perintah: dikarantina.
+  - PDF dengan jejak iLovePDF dan CamScanner serta tanda air: diterima dengan tanda pihak ketiga.
+  - Word dari Microsoft Word: diterima, Asal berkas Office.
+- `tests/test_demo_security_files.py` (7 test) mengunggah tiap berkas ke endpoint pratinjau, lalu memastikan keputusan, kode alasan, status Asal berkas, dan bahwa penolakan tercatat di log audit sesuai panduan. Kalimat perintah dipastikan tidak muncul di teks berkas yang diterima.
+- Temuan saat membuat berkas demo: openpyxl menulis nama aplikasi "Microsoft Excel Compatible / Openpyxl", sehingga berkas Excel buatan program lolos sebagai Office. `file_origin.py` kini mengenali pustaka dan layanan pembuat berkas Office sebagai pihak ketiga: openpyxl, XlsxWriter, python-docx, Apache POI, NPOI, EPPlus, ClosedXML, PhpSpreadsheet, PHPExcel, PHPWord, SheetJS, ONLYOFFICE, Google Sheets, dan Zoho. Pengenalan ini dijaga oleh test baru di `test_file_origin.py`.
+- Panduan ada di `docs/10-testing/security-selftest.md`, bagian "Berkas demo pemeriksaan unggahan".
+- Validasi aktual (Linux): Ruff (termasuk format), mypy strict (74 berkas), dan backend 555 lulus, 40 dilewati (sebelumnya 547). `pnpm demo:berkas --keluaran` membuat kelima berkas dan panduan.
+
 ## 2026-12-03 — Skrip banding model SAVI AI untuk keputusan lisensi model
 
 - Menurut pengumuman resmi Qwen2.5, Qwen2.5-3B yang dipakai `savi-uji` memakai Qwen Research License (tidak untuk penggunaan komersial), sedangkan 1.5B dan 7B memakai Apache 2.0. Untuk bahan keputusan mentor sebelum demo, ditambahkan `scripts/ops/bandingkan-model-savi.ps1`. Untuk setiap model (bawaan 3B, 1.5B, 7B), skrip:
