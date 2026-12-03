@@ -19,6 +19,7 @@
   - satu model yang laporannya gagal terbentuk (tercatat GAGAL dan `savi-uji` tetap dikembalikan);
   - `.env` yang belum memakai model lokal (skrip berhenti dengan pesan jelas).
   Skrip belum dijalankan dengan model sungguhan; itu menunggu persetujuan dan dilakukan di PR342-1.
+- Validasi aktual (Windows 11, 2026-12-03): `git am` patch 0060 bersih di atas `015fd8c` sebagai `4f407e8` (4 berkas). `scripts/ops/bandingkan-model-savi.ps1` tersimpan sebagai UTF-8 dengan BOM dan CRLF (260 baris CRLF, 0 baris LF saja, 15.861 byte). Pemeriksaan sintaks dengan `Parser::ParseFile` menghasilkan `PARSE OK` di Windows PowerShell 5.1 dan di PowerShell 7; skripnya tidak dijalankan. `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 59 test frontend (15 berkas), backend 546 lulus dan 41 dilewati, serta build produksi (33 halaman).
 
 ## 2026-12-02 — Penomoran halaman tabel seperti wireframe; pemisah daftar tim di halaman masuk
 
