@@ -10,6 +10,10 @@
   4. Desktop di folder OneDrive;
   5. folder kerja.
 - Validasi aktual (Linux): 1 test baru (Desktop OneDrive dipakai saat `~/Desktop` tidak ada, Desktop Explorer didahulukan, `--keluaran` relatif, cadangan ke folder kerja); Ruff; backend 556 lulus, 40 dilewati; `pnpm demo:berkas --keluaran` dan `--help` ketiga skrip berjalan.
+- Validasi aktual (Windows 11, 2026-12-03):
+  - `git am` patch 0062 bersih di atas `2aa56a3`, menjadi `1d50d07` (6 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 59 test frontend (15 berkas), backend 555 lulus dan 41 dilewati, serta build produksi (33 halaman).
+  - `pnpm demo:berkas` tanpa `--keluaran` menyimpan folder `SUNOVATE-berkas-demo-keamanan` di `C:\Users\<pengguna>\OneDrive\Desktop` (Desktop yang dialihkan ke OneDrive). Folder itu berisi 5 berkas dan `PANDUAN-DEMO.txt`, menimpa hasil uji sebelumnya. Tidak ada folder demo di root repository, dan `git status` bersih.
 
 ## 2026-12-03 — Berkas demo pemeriksaan unggahan; pustaka pembuat berkas Office dikenali sebagai pihak ketiga
 
