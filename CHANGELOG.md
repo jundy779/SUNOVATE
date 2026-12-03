@@ -12,6 +12,16 @@
 - Temuan saat membuat berkas demo: openpyxl menulis nama aplikasi "Microsoft Excel Compatible / Openpyxl", sehingga berkas Excel buatan program lolos sebagai Office. `file_origin.py` kini mengenali pustaka dan layanan pembuat berkas Office sebagai pihak ketiga: openpyxl, XlsxWriter, python-docx, Apache POI, NPOI, EPPlus, ClosedXML, PhpSpreadsheet, PHPExcel, PHPWord, SheetJS, ONLYOFFICE, Google Sheets, dan Zoho. Pengenalan ini dijaga oleh test baru di `test_file_origin.py`.
 - Panduan ada di `docs/10-testing/security-selftest.md`, bagian "Berkas demo pemeriksaan unggahan".
 - Validasi aktual (Linux): Ruff (termasuk format), mypy strict (74 berkas), dan backend 555 lulus, 40 dilewati (sebelumnya 547). `pnpm demo:berkas --keluaran` membuat kelima berkas dan panduan.
+- Validasi aktual (Windows 11, 2026-12-03):
+  - `git am` patch 0061 bersih di atas `131145a`, menjadi `d06ebf0` (8 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 59 test frontend (15 berkas), backend 554 lulus dan 41 dilewati, serta build produksi (33 halaman).
+  - `pnpm demo:berkas` tanpa `--keluaran` menulis ke folder repository, bukan ke Desktop. Penyebabnya, Desktop di laptop ini dialihkan ke OneDrive (`C:\Users\<pengguna>\OneDrive\Desktop`), sehingga `Path.home() / "Desktop"` tidak ada dan skrip memakai cadangan folder kerja. Folder itu dihapus dan tidak di-commit. Dengan `--keluaran` ke Desktop OneDrive, folder `SUNOVATE-berkas-demo-keamanan` berisi 5 berkas dan `PANDUAN-DEMO.txt`.
+  - Unggah di Periksa isi dokumen sebagai `sim.coordinator@sunovate.local`:
+    - Berkas 1 (Excel bersih): diterima, Asal berkas "Dibuat dengan Microsoft Excel", tanpa jejak pihak ketiga.
+    - Berkas 2 (Excel dengan lembar tersembunyi): dikarantina (422, `QUARANTINED`, `HIDDEN_CONTENT_DETECTED`, tidak disimpan).
+    - Berkas 3 (Word dengan teks tersembunyi): dikarantina (422, `QUARANTINED`, `HIDDEN_CONTENT_DETECTED`, tidak disimpan).
+    - Berkas 4 (PDF hasil pindaian): diterima, Asal berkas "Dibuat dengan iLovePDF / CamScanner" dengan tanda "Perlu diperhatikan sebelum disetujui", jejak pihak ketiga iLovePDF dan CamScanner, serta tanda air "Scanned with CamScanner".
+    - Berkas 5 (Word dari Microsoft Word): diterima, Asal berkas "Dibuat dengan Microsoft Office Word", tanpa jejak pihak ketiga.
 
 ## 2026-12-03 — Skrip banding model SAVI AI untuk keputusan lisensi model
 
