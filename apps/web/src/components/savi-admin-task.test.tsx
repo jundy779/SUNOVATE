@@ -49,3 +49,60 @@ describe("SaviAdminTask", () => {
     expect(JSON.stringify(review)).not.toContain("Teks yang diubah");
   });
 });
+
+describe("SaviAdminTask, tasks from the mentor directive", () => {
+  function mockDraft(kind: string, text: string, sources: unknown[] = []) {
+    const calls: { url: string; body?: unknown }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+        return new Response(JSON.stringify({ data: { ...DRAFT, kind, text, sources } }), { status: 201 });
+      }),
+    );
+    return calls;
+  }
+
+  it("turns typed meeting notes into a draft and sends only the filled fields", async () => {
+    const calls = mockDraft("MEETING_NOTES", "Draf notulen rapat: Koordinasi SOP");
+    render(<SaviAdminTask />);
+    fireEvent.click(screen.getByRole("button", { name: "Notulen rapat" }));
+    expect(screen.getByRole("button", { name: "Notulen rapat" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.change(screen.getByLabelText("Judul rapat"), { target: { value: "Koordinasi SOP" } });
+    fireEvent.change(screen.getByLabelText("Tanggal rapat"), { target: { value: "2026-12-07" } });
+    fireEvent.change(screen.getByLabelText("Catatan rapat"), {
+      target: { value: "Keputusan: SOP diperbarui\nTL: Lengkapi metadata; PIC: Staf" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Susun draf" }));
+    const editor = await screen.findByLabelText("Periksa dan ubah draf sebelum disetujui");
+    expect((editor as HTMLTextAreaElement).value).toContain("Koordinasi SOP");
+    expect(screen.getByText(/Disusun dari isian Anda/)).toBeInTheDocument();
+    expect(calls[0]).toEqual({
+      url: "/api/savi/tasks/meeting-notes",
+      body: {
+        title: "Koordinasi SOP",
+        meetingDate: "2026-12-07",
+        notes: "Keputusan: SOP diperbarui\nTL: Lengkapi metadata; PIC: Staf",
+      },
+    });
+  });
+
+  it("summarises only a document from the readable list", async () => {
+    const doc = { type: "KNOWLEDGE", id: "22222222-2222-4222-8222-222222222222", title: "SIMULASI - SOP" };
+    const calls = mockDraft("DOCUMENT_SUMMARY", "Draf ringkasan dokumen: SIMULASI - SOP", [doc]);
+    render(<SaviAdminTask documents={[{ id: doc.id, title: doc.title, published: true }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ringkasan dokumen" }));
+    expect(screen.getByLabelText("Dokumen")).toHaveValue(doc.id);
+    fireEvent.click(screen.getByRole("button", { name: "Susun draf" }));
+    await screen.findByLabelText("Periksa dan ubah draf sebelum disetujui");
+    expect(screen.getByText(/Disusun dari dokumen “SIMULASI - SOP”/)).toBeInTheDocument();
+    expect(calls[0]).toEqual({ url: "/api/savi/tasks/document-summary", body: { knowledgeId: doc.id } });
+  });
+
+  it("explains when there is no readable document to summarise", () => {
+    render(<SaviAdminTask documents={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ringkasan dokumen" }));
+    expect(screen.getByText("Belum ada dokumen yang boleh Anda baca untuk diringkas.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Susun draf" })).toBeDisabled();
+  });
+});

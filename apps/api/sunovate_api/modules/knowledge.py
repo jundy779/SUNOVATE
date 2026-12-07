@@ -329,6 +329,37 @@ async def extract_preview(
     return envelope(result, previewMode=True)
 
 
+def _reject_duplicate_content(ctx: AppContext, principal: Principal, checksum: str) -> None:
+    """Stop the same text from being registered twice (meeting 2026-10-06: bulk uploads must not
+    create redundant entries). Archived entries do not count. The existing title is named only
+    when the caller may read it, so the refusal never reveals a document above their access.
+    """
+    entries = {e.id: e for e in ctx.store.list_governed(KnowledgeEntry)}
+    for doc in ctx.store.list_governed(DocumentReference, where={"deleted_at": None}):
+        entry = entries.get(doc.knowledge_entry_id) if doc.knowledge_entry_id else None
+        if entry is None or entry.lifecycle_status == "ARCHIVED" or entry.deleted_at is not None:
+            continue
+        if not any(v.checksum_sha256 == checksum for v in ctx.store.versions_of(doc.id)):
+            continue
+        readable = ctx.authz.can_read(principal, entry)
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="KNOWLEDGE_DRAFT_DUPLICATE",
+            entity_type="knowledge_entry",
+            entity_id=entry.id if readable else None,
+            detail={"readable": readable},
+        )
+        raise ApiError(
+            409,
+            "DUPLICATE_CONTENT",
+            f'Isi yang sama sudah terdaftar sebagai "{entry.title}". Perbarui entri itu '
+            "daripada membuat entri baru."
+            if readable
+            else "Isi yang sama sudah terdaftar di SUNOVATE. Hubungi pengelola pengetahuan.",
+            {"existingId": str(entry.id)} if readable else None,
+        )
+
+
 @router.post("/chunk-drafts", status_code=201)
 def create_chunk_draft(
     body: ChunkDraftCreate,
@@ -375,6 +406,7 @@ def create_chunk_draft(
         max_words=body.max_words,
     )
     checksum = sha256(body.extracted_text.encode("utf-8")).hexdigest()
+    _reject_duplicate_content(ctx, principal, checksum)
     entry = KnowledgeEntry(
         title=body.document_label,
         knowledge_type=body.knowledge_type,
@@ -536,11 +568,7 @@ def search_drafts(
         detail={"queryLength": len(q or ""), "resultCount": len(hits)},
     )
     page, meta = paginated(hits, pagination)
-    mode = (
-        "draft_postgres_fts"
-        if q and ctx.data_backend == "postgres"
-        else "draft_lexical"
-    )
+    mode = "draft_postgres_fts" if q and ctx.data_backend == "postgres" else "draft_lexical"
     return envelope(page, **meta, mode=mode)
 
 

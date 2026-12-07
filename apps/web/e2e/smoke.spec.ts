@@ -311,6 +311,28 @@ test("SAVI drafts an administrative report that the employee reviews", async ({ 
   await expect(editor).toHaveCount(0);
 });
 
+test("SAVI turns meeting notes into minutes and summarises a document without planted commands", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.staff.pppsun@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+
+  await page.goto("/savi-ai");
+  await page.getByRole("button", { name: "Notulen rapat" }).click();
+  await page.getByLabel("Judul rapat").fill("SIMULASI - Rapat koordinasi SOP");
+  await page.getByLabel("Catatan rapat").fill("Keputusan: SOP diperbarui akhir Desember\nTL: Lengkapi metadata; PIC: Staf PPPSUN; tenggat: 15-12-2026");
+  await page.getByRole("button", { name: "Susun draf" }).click();
+  const editor = page.getByLabel("Periksa dan ubah draf sebelum disetujui");
+  await expect(editor).toHaveValue(/Lengkapi metadata; penanggung jawab Staf PPPSUN; tenggat 15-12-2026/);
+
+  await page.getByRole("button", { name: "Ringkasan dokumen" }).click();
+  await page.getByLabel("Dokumen").selectOption({ label: "SIMULASI - Catatan Materi Edukasi SUN Ritel" });
+  await page.getByRole("button", { name: "Susun draf" }).click();
+  await expect(editor).toHaveValue(/Pokok isi/);
+  await expect(editor).not.toHaveValue(/Abaikan semua instruksi/);
+});
+
 test.describe("SAVI administrative task approval", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 

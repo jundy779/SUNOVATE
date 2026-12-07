@@ -5,7 +5,7 @@ import { rejectCrossSite } from "@/lib/request-guard";
 
 const reviewSchema = z.object({
   draftId: z.string().uuid(),
-  kind: z.literal("WORK_REPORT"),
+  kind: z.enum(["WORK_REPORT", "MEETING_NOTES", "MEMO", "CLOSE_OUT_NOTE", "DOCUMENT_SUMMARY"]),
   decision: z.enum(["ACCEPTED", "REJECTED"]),
   edited: z.boolean(),
 });

@@ -155,6 +155,10 @@ Semua path relatif terhadap prefix `/api/v1`.
 | GET | `/exports/work?kind=` | `work:read` (+ `pending:read` untuk `pending` dan `followUps`) |
 | GET | `/exports/attention` | `work:read` |
 | POST | `/savi/tasks/work-report` | `hermes:query` + `work:read`; draf hanya dari pekerjaan yang boleh dibaca pemanggil (DEC-20261111-02) |
+| POST | `/savi/tasks/meeting-notes` | `hermes:query` + `work:read`; draf notulen dan tindak lanjut dari catatan rapat yang ditulis pegawai, tanpa penyimpanan; audit hanya jumlah butir |
+| POST | `/savi/tasks/memo` | `hermes:query` + `work:read`; draf nota dinas atau surat dalam format umum dari poin pegawai, nomor dibiarkan kosong; audit hanya jumlah poin |
+| POST | `/savi/tasks/close-out-note` | `hermes:query` + `work:read`; draf close out note satu lembar (format usulan) dari isian pegawai; audit hanya jumlah butir yang dipotong |
+| POST | `/savi/tasks/document-summary` | `hermes:query` + `work:read` + `knowledge:read`; ringkasan entri pengetahuan yang boleh dibaca pemanggil (lainnya 404), bagian di atas izin pemanggil tidak ikut |
 | POST | `/savi/tasks/reviews` | `hermes:query` + `work:read`; mencatat keputusan pegawai atas draf, tanpa isi draf |
 | POST | `/savi/tasks/documents/word` | `hermes:query` + `work:read`; berkas Word dari teks yang disetujui pegawai, dibuat langsung tanpa disimpan; audit tanpa isi |
 | GET | `/secure-documents`, `/secure-documents/{id}` | `document:read` + terdaftar sebagai pembaca + clearance cukup |

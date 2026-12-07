@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { Principal } from "@sunovate/contracts";
 import { HermesChat } from "@/components/hermes-chat";
-import { SaviAdminTask } from "@/components/savi-admin-task";
+import { SaviAdminTask, type SummaryDocument } from "@/components/savi-admin-task";
 import { PageHeader, Panel, SimulatedLabel } from "@/components/page-elements";
 import { UiIcon } from "@/components/ui-icons";
 import { apiGet } from "@/lib/api";
@@ -13,6 +13,14 @@ export default async function SaviAiPage() {
   // UX shortcut only; the API rejects queries without hermes:query regardless.
   const { data: me } = await apiGet<Principal>("/auth/me");
   if (!me.permissions.includes("hermes:query")) redirect("/unauthorized");
+  // Documents for "Ringkasan dokumen": only what this employee may read, as the API decides.
+  let documents: SummaryDocument[] = [];
+  if (me.permissions.includes("work:read") && me.permissions.includes("knowledge:read")) {
+    const { data } = await apiGet<{ id: string; title: string; lifecycleStatus: string }[]>("/knowledge?pageSize=100");
+    documents = data
+      .map((entry) => ({ id: entry.id, title: entry.title, published: entry.lifecycleStatus === "PUBLISHED" }))
+      .sort((a, b) => Number(b.published) - Number(a.published) || a.title.localeCompare(b.title, "id"));
+  }
   return (
     <>
       <PageHeader
@@ -35,7 +43,7 @@ export default async function SaviAiPage() {
       </Panel>
       {me.permissions.includes("work:read") ? (
         <Panel title="Tugas administratif">
-          <SaviAdminTask />
+          <SaviAdminTask documents={documents} />
         </Panel>
       ) : null}
     </>

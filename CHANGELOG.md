@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-07 — Tugas administratif SAVI lengkap; permintaan rapat 6 Oktober: cegah unggahan ganda dan jenis pengetahuan baru
+
+- Halaman SAVI AI kini punya pemilih lima tugas administratif (DEC-20261111-02, DEC-20261207-01). Semua draf memakai alur yang sama dengan laporan pekerjaan: pegawai memeriksa dan mengubah draf, menyetujui atau menolak, lalu bisa mengunduh Word. Draf tidak disimpan, dan audit hanya mencatat jenis dan jumlah butir.
+  - **Laporan pekerjaan:** tetap seperti sebelumnya.
+  - **Notulen rapat** (`POST /savi/tasks/meeting-notes`): catatan pegawai disusun menjadi pokok bahasan, keputusan (baris "Keputusan:"), dan tindak lanjut (baris "TL:"). "PIC" dan "tenggat" diambil bila ditulis; tanggal yang tidak sah ditulis "belum ditentukan".
+  - **Nota dinas atau surat** (`POST /savi/tasks/memo`): format umum dengan Yth., Dari, Nomor dikosongkan, Sifat, Lampiran, Hal, dan tanggal, lalu poin bernomor dan penutup. Berkas Word-nya tidak mengubah baris penutup menjadi judul.
+  - **Close out note** (`POST /savi/tasks/close-out-note`): satu lembar berisi ringkasan hasil, yang berjalan baik, kendala, pelajaran, dan rekomendasi, paling banyak lima butir per bagian. Formatnya usulan.
+  - **Ringkasan dokumen** (`POST /savi/tasks/document-summary`): identitas, ringkasan, dan pokok isi tiap bagian dari entri yang boleh dibaca. Entri lain dijawab 404, dan bagian di atas izin pemanggil tidak ikut.
+- Temuan saat menguji ringkasan: dokumen contoh "Catatan Materi Edukasi SUN Ritel" sengaja berisi bagian dengan kalimat perintah jahat, dan versi awal ringkasan menyalinnya. Kini bagian yang berbunyi seperti perintah ke AI disaring, sama seperti jawaban SAVI, dan draf mencatat jumlah bagian yang dilewati.
+- Permintaan rapat 2026-10-06:
+  - Simpan draf pengetahuan ditolak (409 `DUPLICATE_CONTENT`) bila teks yang sama persis sudah terdaftar di entri yang belum diarsipkan. Judul entri lama hanya disebut bila boleh dibaca pemanggil.
+  - Periksa isi dokumen kini menawarkan jenis Close out note, Catatan keputusan, dan Pengetahuan narasumber.
+- Validasi aktual (Linux):
+  - 8 test backend baru: notulen, naskah dinas dan surat, close out note, ringkasan termasuk penyaringan perintah dan 404, Word per jenis, izin, serta unggahan ganda termasuk judul yang disembunyikan.
+  - 3 test komponen baru dan 1 skenario e2e baru.
+  - Ruff, mypy strict, backend 568 lulus dan 40 dilewati, ESLint, TypeScript, 62 test frontend, build produksi, dan 19/19 skenario Playwright e2e lulus.
+  - Tangkapan layar 1440 px dan iPhone 13, tanpa gulir menyamping.
+
 ## 2026-12-03 — Laporan dan berkas demo ikut Desktop yang dialihkan ke OneDrive
 
 - Validasi Windows patch 0061 menemukan bahwa `pnpm demo:berkas` tanpa `--keluaran` menaruh folder di root repository. Penyebabnya, Desktop laptop dialihkan ke OneDrive (`C:\Users\<nama>\OneDrive\Desktop`) dan `~/Desktop` tidak ada. Pola yang sama juga ada di `pnpm demo:savi` dan `pnpm demo:workload`.

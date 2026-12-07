@@ -354,4 +354,18 @@
 .savi-task-review textarea { width: 100%; font: .88rem/1.6 var(--font-body); }
 .savi-task-sources { margin: 0; color: var(--muted); font-size: .78rem; }
 .savi-task-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-@media (max-width: 760px) { .savi-task-intro { flex-direction: column; } }
+.savi-task-picker { display: flex; flex-wrap: wrap; gap: .5rem; }
+.savi-task-choice { min-height: 36px; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--navy); font: 600 .82rem/1.2 var(--font-body); cursor: pointer; }
+.savi-task-choice:hover { border-color: var(--navy); }
+.savi-task-choice[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: var(--white); }
+.savi-task-choice:disabled { cursor: not-allowed; opacity: .6; }
+.savi-task-form { display: grid; gap: 1rem; }
+.savi-task-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
+.savi-task-field { display: grid; align-content: start; gap: .3rem; }
+.savi-task-field label { color: var(--navy); font-size: .84rem; font-weight: 700; }
+.savi-task-fields small { color: var(--muted); font-size: .76rem; font-weight: 400; }
+.savi-task-fields input, .savi-task-fields select, .savi-task-fields textarea { width: 100%; font: .88rem/1.5 var(--font-body); }
+.savi-task-wide { grid-column: 1 / -1; }
+.savi-task-fields > .savi-task-wide:last-child:not(.savi-task-field) { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.savi-task-fields > .savi-task-wide:last-child:not(.savi-task-field) .notice { margin: 0; }
+@media (max-width: 760px) { .savi-task-intro { flex-direction: column; } .savi-task-fields { grid-template-columns: minmax(0, 1fr); } }

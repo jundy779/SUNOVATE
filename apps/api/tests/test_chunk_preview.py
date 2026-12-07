@@ -2,8 +2,10 @@
 
 import io
 
+import pytest
 from openpyxl import Workbook
 
+from sunovate_api.authz.service import AuthorizationService
 from sunovate_api.store.dataset import sid
 from sunovate_api.testing import login, make_client
 
@@ -27,14 +29,10 @@ def _payload() -> dict[str, object]:
 def test_reviewer_can_preview_without_persisting() -> None:
     client = make_client()
     headers = login(client, "sim.coordinator")
-    before_response = client.get(
-        "/api/v1/knowledge", params={"pageSize": 100}, headers=headers
-    )
+    before_response = client.get("/api/v1/knowledge", params={"pageSize": 100}, headers=headers)
     before = before_response.json()["meta"]["total"]
     response = client.post(API, json=_payload(), headers=headers)
-    after_response = client.get(
-        "/api/v1/knowledge", params={"pageSize": 100}, headers=headers
-    )
+    after_response = client.get("/api/v1/knowledge", params={"pageSize": 100}, headers=headers)
     after = after_response.json()["meta"]["total"]
 
     assert response.status_code == 200, response.text
@@ -341,3 +339,42 @@ def test_manual_injection_text_cannot_bypass_draft_gate() -> None:
         "extractionStatus": "QUARANTINED",
         "reasonCode": "PROMPT_INJECTION_SUSPECTED",
     }
+
+
+def test_same_content_cannot_be_saved_twice_and_hidden_titles_stay_hidden() -> None:
+    """Meeting 2026-10-06: bulk uploads must not create redundant entries."""
+    client = make_client()
+    lead = login(client, "sim.lead.psun")
+    payload = {
+        **_payload(),
+        "summary": "Ringkasan simulasi hasil pemeriksaan pembagian dokumen.",
+        "classificationCode": "RESTRICTED",
+        "sharingScope": "TEAM",
+        "ownerTeamId": str(sid("team:PSUN")),
+    }
+    first = client.post(DRAFT_API, json=payload, headers=lead)
+    assert first.status_code == 201, first.text
+
+    again = client.post(
+        DRAFT_API, json={**payload, "documentLabel": "SIMULASI - Salinan"}, headers=lead
+    )
+    assert again.status_code == 409
+    assert again.json()["code"] == "DUPLICATE_CONTENT"
+    assert "SIMULASI - PMK Lelang SUN" in again.json()["message"]
+    assert again.json()["details"]["existingId"] == first.json()["data"]["id"]
+
+    # Someone who may not read the existing draft learns only that the text exists.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(AuthorizationService, "can_read", lambda self, principal, record: False)
+        hidden = client.post(
+            DRAFT_API, json={**payload, "documentLabel": "SIMULASI - Lain"}, headers=lead
+        )
+    assert hidden.status_code == 409
+    assert "PMK Lelang" not in hidden.text
+    assert first.json()["data"]["id"] not in hidden.text
+
+    changed = {
+        **payload,
+        "extractedText": payload["extractedText"] + "\n\nPasal 3\nKetentuan baru.",
+    }
+    assert client.post(DRAFT_API, json=changed, headers=lead).status_code == 201

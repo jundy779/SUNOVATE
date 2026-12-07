@@ -1,18 +1,21 @@
 """SAVI administrative tasks: SAVI prepares a draft, the employee reviews it (DEC-20261111-02).
 
-The first task, a work report, is assembled from Monitoring Kerja data the caller may already
-read; it needs no language model, so it runs today. Nothing is stored or sent: the draft is
-returned to the employee, who edits and then accepts or rejects it. Only the decision is audited,
-never the text, so the audit trail cannot leak report content.
+Mentor directive 2026-11-11: work recap, meeting notes with follow-ups, official memo or letter,
+and document summary. A one-page close out note follows the 2026-10-06 meeting request for a
+standard close out format. Every draft is assembled by rules from data the caller may already
+read (Monitoring Kerja, a readable knowledge entry) or from notes the employee typed; none needs
+a language model, so all run today. Nothing is stored or sent: the draft is returned to the
+employee, who edits and then accepts or rejects it. Only the decision and counts are audited,
+never the text, so the audit trail cannot leak content.
 """
 
 from __future__ import annotations
 
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 from io import BytesIO
 from typing import Annotated, Any, Final, Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from docx import Document
 from docx.shared import Pt, RGBColor
@@ -24,15 +27,52 @@ from ..authz.dependencies import Ctx, require
 from ..authz.principal import Principal
 from ..core.responses import ApiModel, envelope
 from ..domain import CLOSED_STATUSES
-from ..store.records import Task
+from ..hermes.scope_guard import is_instruction_like
+from ..store.records import KnowledgeEntry, Task
+from ._common import readable_or_404
 from .dashboard import attention_items
 from .exports import _DEADLINE
+from .knowledge import _detail_view
 from .work import task_view
 
 router = APIRouter(tags=["savi-tasks"])
 
 MAX_ATTENTION_LINES: Final = 15
-TaskKind = Literal["WORK_REPORT"]
+TaskKind = Literal["WORK_REPORT", "MEETING_NOTES", "MEMO", "CLOSE_OUT_NOTE", "DOCUMENT_SUMMARY"]
+_FILENAMES: Final[dict[str, str]] = {
+    "WORK_REPORT": "draf-laporan-pekerjaan",
+    "MEETING_NOTES": "draf-notulen-rapat",
+    "MEMO": "draf-naskah-dinas",
+    "CLOSE_OUT_NOTE": "draf-close-out-note",
+    "DOCUMENT_SUMMARY": "draf-ringkasan-dokumen",
+}
+_DAYS: Final = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+_MONTHS: Final = (
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+)  # fmt: skip
+_CLASSIFICATION: Final = {
+    "PUBLIC": "Terbuka",
+    "INTERNAL": "Internal",
+    "RESTRICTED": "Terbatas",
+    "CONFIDENTIAL": "Rahasia",
+}
+_KNOWLEDGE_TYPE: Final = {
+    "REGULATION": "Peraturan",
+    "POLICY": "Kebijakan",
+    "STUDY": "Kajian",
+    "SOP": "Prosedur kerja",
+    "PLAYBOOK": "Panduan kerja",
+    "REPORT": "Laporan",
+    "MEETING_MATERIAL": "Bahan rapat",
+    "CLOSE_OUT_NOTE": "Close out note",
+    "LESSON_LEARNED": "Catatan pembelajaran",
+    "TACIT_KNOWLEDGE": "Pengetahuan narasumber",
+    "DECISION_RECORD": "Catatan keputusan",
+    "ARCHIVE": "Arsip",
+    "REFERENCE": "Bahan rujukan",
+    "OTHER": "Pengetahuan lainnya",
+}
 
 
 def _format_date(value: object) -> str:
@@ -174,6 +214,361 @@ def review_task(
     )
 
 
+# --- Drafts from the employee's own notes and from readable knowledge -------------------------
+
+MAX_ITEMS: Final = 20
+_LINE: Final = 400
+_DECISION = re.compile(r"^\s*(?:keputusan|putusan|disepakati)\s*[:\-]\s*", re.IGNORECASE)
+_FOLLOW_UP = re.compile(r"^\s*(?:tl|tindak\s+lanjut)\s*[:\-]\s*", re.IGNORECASE)
+_PIC = re.compile(r"\b(?:pic|penanggung\s+jawab)\s*:?\s*([^;|]+)", re.IGNORECASE)
+_DUE = re.compile(
+    r"\btenggat\s*:?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})", re.IGNORECASE
+)
+
+
+def _clean(text: str) -> str:
+    return _XML_UNSAFE.sub("", text).replace("\r\n", "\n").strip()
+
+
+def _items(text: str) -> list[str]:
+    """Non-empty lines without bullet marks, each trimmed to one readable line."""
+    items = []
+    for raw in _clean(text).split("\n"):
+        line = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", raw).strip()
+        if line:
+            items.append(line[:_LINE])
+    return items[:MAX_ITEMS]
+
+
+def _lower_first(text: str) -> str:
+    """ "Penyampaian draf" -> "penyampaian draf", but "SOP baru" stays "SOP baru"."""
+    if len(text) > 1 and text[0].isupper() and text[1].islower():
+        return text[0].lower() + text[1:]
+    return text
+
+
+def _long_date(value: date) -> str:
+    return f"{value.day} {_MONTHS[value.month - 1]} {value.year}"
+
+
+def _parse_due(text: str) -> str | None:
+    found = _DUE.search(text)
+    if not found:
+        return None
+    raw = found.group(1)
+    try:
+        if "-" in raw and len(raw.split("-")[0]) == 4:
+            parsed = date.fromisoformat(raw)
+        else:
+            day, month, year = re.split(r"[-/.]", raw)
+            parsed = date(int(year), int(month), int(day))
+    except ValueError:
+        return None
+    return f"{parsed:%d-%m-%Y}"
+
+
+def _draft(kind: str, title: str, lines: list[str], **extra: Any) -> dict[str, Any]:
+    return {
+        "draftId": str(uuid4()),
+        "kind": kind,
+        "title": title,
+        "text": "\n".join(lines),
+        "sources": extra.pop("sources", []),
+        "counts": extra.pop("counts", {}),
+        "status": "AWAITING_REVIEW",
+        **extra,
+    }
+
+
+class MeetingNotesInput(ApiModel):
+    title: str = Field(min_length=3, max_length=200)
+    meeting_date: date
+    place: str | None = Field(default=None, max_length=200)
+    participants: str | None = Field(default=None, max_length=2000)
+    notes: str = Field(min_length=10, max_length=8000)
+
+
+def build_meeting_notes(body: MeetingNotesInput) -> dict[str, Any]:
+    """Notes typed by the employee, sorted into discussion, decisions and follow-ups.
+
+    Lines starting with "Keputusan:" become decisions; lines starting with "TL:" or
+    "Tindak lanjut:" become follow-ups, with "PIC" and "tenggat" picked out when written.
+    """
+    discussion: list[str] = []
+    decisions: list[str] = []
+    follow_ups: list[str] = []
+    for line in _items(body.notes):
+        if _DECISION.match(line):
+            decisions.append(_DECISION.sub("", line))
+        elif _FOLLOW_UP.match(line):
+            item = _FOLLOW_UP.sub("", line)
+            pic = _PIC.search(item)
+            due = _parse_due(item)
+            what = re.split(
+                r"[;|]|\b(?:pic|penanggung\s+jawab|tenggat)\b",
+                item,
+                maxsplit=1,
+                flags=re.IGNORECASE,
+            )[0].strip(" ,;-")
+            follow_ups.append(
+                f"{what or item}; penanggung jawab "
+                f"{pic.group(1).strip(' ,;') if pic else 'belum ditentukan'}; "
+                f"tenggat {due or 'belum ditentukan'}"
+            )
+        else:
+            discussion.append(line)
+    day = _DAYS[body.meeting_date.weekday()]
+    people = ", ".join(_items((body.participants or "").replace(",", "\n")))
+    lines = [
+        f"Draf notulen rapat: {_clean(body.title)}",
+        f"Hari, tanggal: {day}, {_long_date(body.meeting_date)}",
+        f"Tempat: {_clean(body.place or '') or 'belum diisi'}",
+        f"Peserta: {people or 'belum diisi'}",
+        "",
+        "Pokok bahasan",
+        *([f"- {line}" for line in discussion] or ["- Belum ada pokok bahasan yang dicatat."]),
+        "",
+        "Keputusan",
+        *([f"- {line}" for line in decisions] or ["- Belum ada keputusan yang dicatat."]),
+        "",
+        "Tindak lanjut",
+        *([f"- {line}" for line in follow_ups] or ["- Belum ada tindak lanjut yang dicatat."]),
+        "",
+        "Catatan: draf disusun SAVI dari catatan rapat yang Anda tulis, tanpa menambah isi. "
+        "Periksa kebenarannya sebelum diedarkan, dan catat tindak lanjut di Monitoring Kerja.",
+    ]
+    return _draft(
+        "MEETING_NOTES",
+        "Draf notulen dan tindak lanjut",
+        lines,
+        counts={
+            "discussion": len(discussion),
+            "decisions": len(decisions),
+            "followUps": len(follow_ups),
+        },
+    )
+
+
+class MemoInput(ApiModel):
+    letter_type: Literal["NOTA_DINAS", "SURAT"]
+    recipient: str = Field(min_length=3, max_length=300)
+    sender: str = Field(min_length=3, max_length=300)
+    subject: str = Field(min_length=3, max_length=300)
+    nature: Literal["Biasa", "Segera", "Sangat Segera"] = "Biasa"
+    attachment: str | None = Field(default=None, max_length=200)
+    points: str = Field(min_length=10, max_length=6000)
+
+
+def build_memo(body: MemoInput, today: date) -> dict[str, Any]:
+    """Official memo or letter in a common layout; numbering is left for the records unit."""
+    points = _items(body.points)
+    subject = _clean(body.subject)
+    sender = _clean(body.sender)
+    header = [
+        "Nomor: (diisi sesuai penomoran naskah dinas)",
+        f"Sifat: {body.nature}",
+        f"Lampiran: {_clean(body.attachment or '') or '-'}",
+        f"Hal: {subject}",
+        f"Tanggal: {_long_date(today)}",
+    ]
+    if body.letter_type == "NOTA_DINAS":
+        lines = [
+            "NOTA DINAS",
+            f"Yth.: {_clean(body.recipient)}",
+            f"Dari: {sender}",
+            *header,
+        ]
+        closing = ["", "Demikian disampaikan. Atas perhatian Bapak/Ibu, kami ucapkan terima kasih."]
+    else:
+        lines = ["SURAT", *header, "", f"Yth. {_clean(body.recipient)}", "di tempat"]
+        closing = [
+            "",
+            "Demikian disampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.",
+            "",
+            "Hormat kami,",
+        ]
+    lines += [
+        "",
+        f"Sehubungan dengan {_lower_first(subject)}, dengan hormat kami sampaikan "
+        "hal-hal sebagai berikut.",
+        *[f"{number}. {point}" for number, point in enumerate(points, start=1)],
+        *closing,
+        "",
+        sender,
+        "",
+        "Catatan SAVI: format umum naskah dinas. Sesuaikan dengan ketentuan tata naskah dinas "
+        "Kementerian Keuangan yang berlaku dan periksa isinya sebelum ditandatangani.",
+    ]
+    title = "Draf nota dinas" if body.letter_type == "NOTA_DINAS" else "Draf surat"
+    return _draft("MEMO", title, lines, counts={"points": len(points)})
+
+
+class CloseOutNoteInput(ApiModel):
+    activity: str = Field(min_length=3, max_length=200)
+    period: str = Field(min_length=3, max_length=100)
+    result: str = Field(min_length=10, max_length=1500)
+    went_well: str | None = Field(default=None, max_length=2000)
+    obstacles: str | None = Field(default=None, max_length=2000)
+    lessons: str = Field(min_length=5, max_length=2000)
+    recommendations: str | None = Field(default=None, max_length=2000)
+
+
+CLOSE_OUT_ITEMS: Final = 5  # five points per part keeps the note to one page
+
+
+def build_close_out_note(body: CloseOutNoteInput, ctx: Ctx, principal: Principal) -> dict[str, Any]:
+    """One-page close out note; the layout is a proposal until the mentor sets the standard."""
+    team = (
+        "Lintas tim"
+        if principal.all_teams
+        else ", ".join(sorted(filter(None, (ctx.store.team_code(t) for t in principal.team_ids))))
+    )
+    parts = [
+        ("Yang berjalan baik", body.went_well),
+        ("Kendala", body.obstacles),
+        ("Pelajaran", body.lessons),
+        ("Rekomendasi untuk kegiatan berikutnya", body.recommendations),
+    ]
+    lines = [
+        f"Close out note: {_clean(body.activity)}",
+        f"Periode: {_clean(body.period)}",
+        f"Tim: {team or 'belum ditentukan'}",
+        f"Disusun: {_long_date(ctx.clock())}",
+        "",
+        "Ringkasan hasil",
+        _clean(body.result)[: _LINE * 3],
+    ]
+    trimmed = 0
+    for heading, text in parts:
+        items = _items(text or "")
+        trimmed += max(0, len(items) - CLOSE_OUT_ITEMS)
+        lines += ["", heading, *([f"- {i}" for i in items[:CLOSE_OUT_ITEMS]] or ["- Belum diisi."])]
+    lines += [
+        "",
+        "Catatan SAVI: format satu lembar ini usulan dan menunggu penetapan format baku. "
+        + (f"{trimmed} butir dipotong agar muat satu lembar. " if trimmed else "")
+        + "Periksa sebelum diajukan ke Basis Pengetahuan.",
+    ]
+    return _draft("CLOSE_OUT_NOTE", "Draf close out note", lines, counts={"trimmed": trimmed})
+
+
+class DocumentSummaryInput(ApiModel):
+    knowledge_id: UUID
+
+
+SUMMARY_SECTIONS: Final = 8
+
+
+def _first_sentence(text: str, limit: int = 240) -> str:
+    flat = " ".join(text.split())
+    end = re.search(r"(?<=[.!?])\s", flat)
+    sentence = flat[: end.start()] if end else flat
+    return sentence if len(sentence) <= limit else sentence[: limit - 1].rstrip() + "…"
+
+
+def build_document_summary(
+    body: DocumentSummaryInput, ctx: Ctx, principal: Principal
+) -> dict[str, Any]:
+    """Summary of a knowledge entry the caller may read, quoting its own sections only.
+
+    Unreadable entries answer 404, and sections above the caller's clearance never appear,
+    exactly as on the knowledge page (BR-20, AUD-02).
+    """
+    entry = readable_or_404(ctx, principal, KnowledgeEntry, body.knowledge_id, "Knowledge")
+    view = _detail_view(ctx, principal, entry)
+    # A section that reads like an instruction to an AI is left out, as SAVI's answers do:
+    # a summary must not carry a planted command into a memo or report.
+    sections = [s for s in view["sections"] if not is_instruction_like(s["content"])]
+    withheld = len(view["sections"]) - len(sections)
+    shown = sections[:SUMMARY_SECTIONS]
+    lines = [
+        f"Draf ringkasan dokumen: {entry.title}",
+        f"Jenis: {_KNOWLEDGE_TYPE.get(entry.knowledge_type, entry.knowledge_type)}",
+        f"Tim pemilik: {ctx.store.team_code(entry.owner_team_id) or '-'}",
+        f"Tingkat informasi: {_CLASSIFICATION.get(entry.classification_code, '-')}",
+        f"Diperbarui: {_long_date(entry.updated_at.date())}",
+        "",
+        "Ringkasan",
+        _clean(entry.summary) or "Dokumen belum memiliki ringkasan.",
+        "",
+        "Pokok isi",
+    ]
+    for section in shown:
+        label = (section["sectionLabel"] or f"Bagian {section['index'] + 1}").strip()
+        lines.append(f"- {label}: {_first_sentence(section['content'])}")
+    if not shown:
+        lines.append("- Isi dokumen belum tersedia untuk diringkas.")
+    elif len(sections) > len(shown):
+        lines.append(f"- dan {len(sections) - len(shown)} bagian lain di dokumen sumber")
+    if withheld:
+        lines.append(
+            f"- {withheld} bagian tidak diringkas karena berisi kalimat perintah "
+            "yang mencurigakan; "
+            "laporkan ke pemilik dokumen"
+        )
+    lines += [
+        "",
+        "Catatan: ringkasan disusun SAVI dari isi dokumen sumber yang boleh Anda baca, tanpa "
+        "menambah informasi. Rujuk dokumen sumber sebelum dipakai.",
+    ]
+    return _draft(
+        "DOCUMENT_SUMMARY",
+        "Draf ringkasan dokumen",
+        lines,
+        sources=[{"type": "KNOWLEDGE", "id": str(entry.id), "title": entry.title}],
+        counts={"sections": len(sections), "sectionsShown": len(shown), "withheld": withheld},
+    )
+
+
+_TaskPrincipal = Annotated[
+    Principal, Depends(require("hermes:query", "work:read", resource="savi_task"))
+]
+
+
+def _audited(ctx: Ctx, principal: Principal, draft: dict[str, Any]) -> dict[str, Any]:
+    with ctx.store.transaction():
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="SAVI_TASK_DRAFTED",
+            entity_type="savi_task",
+            detail={"kind": draft["kind"], "draftId": draft["draftId"], **draft["counts"]},
+        )
+    return envelope(draft)
+
+
+@router.post("/savi/tasks/meeting-notes", status_code=201, summary="Draft meeting notes")
+def create_meeting_notes(
+    body: MeetingNotesInput, ctx: Ctx, principal: _TaskPrincipal
+) -> dict[str, Any]:
+    return _audited(ctx, principal, build_meeting_notes(body))
+
+
+@router.post("/savi/tasks/memo", status_code=201, summary="Draft an official memo or letter")
+def create_memo(body: MemoInput, ctx: Ctx, principal: _TaskPrincipal) -> dict[str, Any]:
+    return _audited(ctx, principal, build_memo(body, ctx.clock()))
+
+
+@router.post("/savi/tasks/close-out-note", status_code=201, summary="Draft a close out note")
+def create_close_out_note(
+    body: CloseOutNoteInput, ctx: Ctx, principal: _TaskPrincipal
+) -> dict[str, Any]:
+    return _audited(ctx, principal, build_close_out_note(body, ctx, principal))
+
+
+@router.post(
+    "/savi/tasks/document-summary", status_code=201, summary="Draft a summary of a document"
+)
+def create_document_summary(
+    body: DocumentSummaryInput,
+    ctx: Ctx,
+    principal: Annotated[
+        Principal,
+        Depends(require("hermes:query", "work:read", "knowledge:read", resource="savi_task")),
+    ],
+) -> dict[str, Any]:
+    return _audited(ctx, principal, build_document_summary(body, ctx, principal))
+
+
 DOCX_MEDIA_TYPE: Final = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 MAX_EXPORT_CHARS: Final = 20_000
 # Characters Word's XML cannot hold (control characters other than tab and line breaks).
@@ -186,9 +581,12 @@ class WordExport(ApiModel):
     text: str = Field(min_length=1, max_length=MAX_EXPORT_CHARS)
 
 
-def render_docx(text: str) -> bytes:
+def render_docx(text: str, *, headings: bool = True) -> bytes:
     """Word file from the employee-approved text: first line as title, "- " lines as bullets,
-    short lines without a colon as section headings, everything else as plain paragraphs."""
+    short lines without a colon as section headings, everything else as plain paragraphs.
+
+    Letters (headings=False) keep every line after the title as a paragraph, so a closing such
+    as "Hormat kami," or the sender's name is not turned into a heading."""
     lines = [_XML_UNSAFE.sub("", line).rstrip() for line in text.replace("\r\n", "\n").split("\n")]
     document = Document()
     normal = document.styles["Normal"]
@@ -209,7 +607,7 @@ def render_docx(text: str) -> bytes:
             first = False
         elif line.lstrip().startswith("- "):
             document.add_paragraph(line.lstrip()[2:], style="List Bullet")
-        elif len(line) <= 60 and ":" not in line:
+        elif headings and len(line) <= 60 and ":" not in line:
             document.add_heading(line.strip(), level=2)
         else:
             document.add_paragraph(line.strip())
@@ -227,7 +625,7 @@ def export_word(
     ],
 ) -> Response:
     """Built on the fly from the text the employee approved; nothing is stored on the server."""
-    content = render_docx(body.text)
+    content = render_docx(body.text, headings=body.kind != "MEMO")
     with ctx.store.transaction():
         ctx.store.audit(
             actor_user_id=principal.user_id,
@@ -240,7 +638,7 @@ def export_word(
                 "characters": len(body.text),
             },
         )
-    filename = f"SUNOVATE-draf-laporan-pekerjaan-{ctx.clock():%Y%m%d}.docx"
+    filename = f"SUNOVATE-{_FILENAMES[body.kind]}-{ctx.clock():%Y%m%d}.docx"
     return Response(
         content,
         media_type=DOCX_MEDIA_TYPE,

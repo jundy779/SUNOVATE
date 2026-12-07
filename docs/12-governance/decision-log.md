@@ -304,6 +304,18 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261207-01
+
+- **Open question:** Tidak ada (pelaksanaan DEC-20261111-02 dan permintaan rapat 2026-10-06)
+- **Tanggal jawaban:** 2026-12-07
+- **Sumber:** Arahan project lead dalam sesi kerja 2026-12-07 agar tiga tugas administratif SAVI yang belum ada dikerjakan untuk demo akhir Desember 2026, sekaligus permintaan dari notulen rapat 2026-10-06 (format close out note satu lembar, templat catatan keputusan dan rapat, pencegahan unggahan berulang).
+- **Jawaban:** Dikerjakan sekarang, tanpa menunggu pemilihan model AI.
+- **Keputusan:** Draf notulen dan tindak lanjut, nota dinas atau surat, close out note, dan ringkasan dokumen disusun dengan aturan dari isian pegawai atau dari isi dokumen yang boleh dibacanya, tanpa model AI, sehingga tidak menambah isi yang tidak ada di sumber. Bagian dokumen yang berbunyi seperti perintah ke AI tidak ikut diringkas. Simpan draf pengetahuan ditolak bila isi yang sama sudah terdaftar; judul entri yang sudah ada hanya disebut bila boleh dibaca pemanggil. Jenis Close out note, Catatan keputusan, dan Pengetahuan narasumber dapat dipilih di Periksa isi dokumen.
+- **Status:** CONFIRMED (project lead) untuk dikerjakan. Format nota dinas, notulen, dan close out note tetap PROPOSED sampai mentor menetapkan format baku.
+- **Dampak:** FR-61, FR-62, permission-matrix, `savi_tasks.py`, `knowledge.py`, halaman SAVI AI, Periksa isi dokumen
+- **ADR/BR terkait:** ADR-004
+- **Tindak lanjut:** format baku dari mentor; peningkatan isi draf dengan model AI setelah model ditetapkan; tanggal tinjau ulang pengetahuan (alur review berkala rapat 2026-10-06).
+
 ### DEC-20261113-01
 
 - **Open question:** Tidak ada (perluasan integrasi)

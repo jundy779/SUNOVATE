@@ -5,7 +5,7 @@ import { apiBaseUrl, getSessionToken } from "@/lib/session";
 
 const exportSchema = z.object({
   draftId: z.string().uuid(),
-  kind: z.literal("WORK_REPORT"),
+  kind: z.enum(["WORK_REPORT", "MEETING_NOTES", "MEMO", "CLOSE_OUT_NOTE", "DOCUMENT_SUMMARY"]),
   text: z.string().min(1).max(20_000),
 });
 

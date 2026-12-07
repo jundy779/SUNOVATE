@@ -20,6 +20,11 @@ const KNOWLEDGE_TYPE_LABELS: Record<string, string> = {
   STUDY: "Kajian",
   REFERENCE: "Bahan rujukan",
   DECISION_RECORD: "Catatan keputusan",
+  CLOSE_OUT_NOTE: "Close out note",
+  TACIT_KNOWLEDGE: "Pengetahuan narasumber",
+  MEETING_MATERIAL: "Bahan rapat",
+  REGULATION: "Peraturan",
+  REPORT: "Laporan",
 };
 
 const ROLE_LABELS: Record<string, string> = {

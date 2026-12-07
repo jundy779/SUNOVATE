@@ -13,7 +13,9 @@ interface TeamOption { id: string; code: string; name: string; }
 const TYPE_OPTIONS = [
   ["REGULATION", "Peraturan"], ["SOP", "Prosedur kerja"], ["PLAYBOOK", "Panduan kerja"],
   ["STUDY", "Kajian"], ["REPORT", "Laporan"], ["MEETING_MATERIAL", "Bahan rapat"],
-  ["LESSON_LEARNED", "Catatan pembelajaran"], ["OTHER", "Pengetahuan lainnya"],
+  ["LESSON_LEARNED", "Catatan pembelajaran"], ["CLOSE_OUT_NOTE", "Close out note"],
+  ["DECISION_RECORD", "Catatan keputusan"], ["TACIT_KNOWLEDGE", "Pengetahuan narasumber"],
+  ["OTHER", "Pengetahuan lainnya"],
 ] as const;
 
 const SAMPLE_TEXT = `Pasal 1
