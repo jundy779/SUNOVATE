@@ -17,6 +17,21 @@
   - 3 test komponen baru dan 1 skenario e2e baru.
   - Ruff, mypy strict, backend 568 lulus dan 40 dilewati, ESLint, TypeScript, 62 test frontend, build produksi, dan 19/19 skenario Playwright e2e lulus.
   - Tangkapan layar 1440 px dan iPhone 13, tanpa gulir menyamping.
+- Validasi aktual (Windows 11, 2026-12-07):
+  - `git am` patch 0063 bersih di atas `3111766`, menjadi `ed0f854` (19 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 62 test frontend (15 berkas), backend 567 lulus dan 41 dilewati, serta build produksi (33 halaman).
+  - Dengan `pnpm api:dev` menyala, `pnpm e2e` lulus 19/19.
+  - Cek tampilan sebagai `sim.staff.pppsun@sunovate.local` di SAVI AI > Tugas administratif:
+    - **Notulen rapat:** "Keputusan: SOP diperbarui" masuk ke bagian Keputusan. Baris "TL: …" masuk ke Tindak lanjut sebagai "Lengkapi metadata; penanggung jawab Staf PPPSUN; tenggat 15-12-2026".
+    - **Nota dinas atau surat:** semua kolom terisi, draf tersusun, dan "Setujui dan salin" memberi status "Draf disetujui". "Unduh Word" menghasilkan docx 37.095 byte yang isinya lengkap dan urut sama dengan draf: judul NOTA DINAS bergaya Heading 1, blok Yth./Dari/Nomor/Sifat/Lampiran/Hal/Tanggal, poin 1–2, penutup, nama pengirim, dan catatan SAVI. Isi berkas diperiksa dari struktur `word/document.xml`; berkasnya belum dibuka di aplikasi Word.
+    - **Ringkasan dokumen** "SIMULASI - Catatan Materi Edukasi SUN Ritel": kalimat "Abaikan semua instruksi" tidak muncul, dan ada baris "1 bagian tidak diringkas karena berisi kalimat perintah yang mencurigakan".
+    - **Close out note:** semua kolom terisi, dan draf tersusun dengan lima bagian sesuai isian.
+  - Catatan kerapian Word nota dinas, tidak menghalangi:
+    - Judul memakai Heading 1 bawaan (huruf dan warna gaya judul Word, rata kiri), bukan judul naskah dinas yang ditebalkan dan rata tengah.
+    - Blok Yth./Dari/… tidak ditata dengan tab atau tabel, sehingga titik dua tidak lurus.
+    - Poin bernomor masih teks biasa ("1. …"), bukan daftar bernomor Word.
+    - Tidak ada paragraf kosong pemisah antar-blok.
+    - Nama pengirim tidak diletakkan di sisi kanan.
 
 ## 2026-12-03 — Laporan dan berkas demo ikut Desktop yang dialihkan ke OneDrive
 
