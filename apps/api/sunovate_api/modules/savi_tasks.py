@@ -18,7 +18,10 @@ from typing import Annotated, Any, Final, Literal
 from uuid import UUID, uuid4
 
 from docx import Document
-from docx.shared import Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import Field
@@ -581,12 +584,10 @@ class WordExport(ApiModel):
     text: str = Field(min_length=1, max_length=MAX_EXPORT_CHARS)
 
 
-def render_docx(text: str, *, headings: bool = True) -> bytes:
+def render_docx(text: str) -> bytes:
     """Word file from the employee-approved text: first line as title, "- " lines as bullets,
     short lines without a colon as section headings, everything else as plain paragraphs.
-
-    Letters (headings=False) keep every line after the title as a paragraph, so a closing such
-    as "Hormat kami," or the sender's name is not turned into a heading."""
+    Memos and letters use render_letter_docx instead."""
     lines = [_XML_UNSAFE.sub("", line).rstrip() for line in text.replace("\r\n", "\n").split("\n")]
     document = Document()
     normal = document.styles["Normal"]
@@ -607,10 +608,120 @@ def render_docx(text: str, *, headings: bool = True) -> bytes:
             first = False
         elif line.lstrip().startswith("- "):
             document.add_paragraph(line.lstrip()[2:], style="List Bullet")
-        elif headings and len(line) <= 60 and ":" not in line:
+        elif len(line) <= 60 and ":" not in line:
             document.add_heading(line.strip(), level=2)
         else:
             document.add_paragraph(line.strip())
+    buffer = BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
+
+
+_LETTER_FIELD = re.compile(r"^(Yth\.|Dari|Nomor|Sifat|Lampiran|Hal|Tanggal)\s*:\s*(.*)$")
+_NUMBERED = re.compile(r"^\s*\d+[.)]\s+")
+SIGNATURE_INDENT: Final = Cm(9)
+
+
+def _rule_below(paragraph: Any) -> None:
+    """Thin line under the memo heading block, as on printed nota dinas."""
+    borders = OxmlElement("w:pBdr")
+    bottom = OxmlElement("w:bottom")
+    for key, value in (("w:val", "single"), ("w:sz", "6"), ("w:space", "1"), ("w:color", "000000")):
+        bottom.set(qn(key), value)
+    borders.append(bottom)
+    paragraph._p.get_or_add_pPr().append(borders)
+
+
+def render_letter_docx(text: str) -> bytes:
+    """Word file of an approved memo or letter, laid out like a signed official letter.
+
+    The title is bold and centred; the Yth./Dari/Nomor/Sifat/Lampiran/Hal/Tanggal lines become a
+    borderless table so the colons line up; numbered points become a Word numbered list; blank
+    lines become spacing; the block from "Demikian" to the sender sits on the right half with room
+    to sign; SAVI's reminder stays small and italic so the employee notices and removes it.
+    """
+    lines = [_XML_UNSAFE.sub("", line).rstrip() for line in text.replace("\r\n", "\n").split("\n")]
+    document = Document()
+    normal = document.styles["Normal"]
+    normal.font.name = "Aptos"
+    normal.font.size = Pt(11)
+    normal.paragraph_format.space_after = Pt(4)
+    document.core_properties.author = "SUNOVATE - SAVI AI"
+    document.core_properties.title = lines[0][:200] if lines else "Draf SAVI"
+
+    index = 0
+    while index < len(lines) and not lines[index].strip():
+        index += 1
+    if index < len(lines):
+        title = document.add_paragraph()
+        title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        title.paragraph_format.space_after = Pt(14)
+        run = title.add_run(lines[index].strip())
+        run.bold = True
+        run.font.size = Pt(14)
+        index += 1
+
+    fields: list[tuple[str, str]] = []
+    while index < len(lines) and (found := _LETTER_FIELD.match(lines[index].strip())):
+        fields.append((found.group(1), found.group(2)))
+        index += 1
+    if fields:
+        table = document.add_table(rows=len(fields), cols=3)
+        # Fixed widths in both the grid and every cell; Word and LibreOffice otherwise split
+        # the page into equal thirds and push the values far from their colons.
+        table.autofit = False
+        for column, width in zip(table.columns, (Cm(2.8), Cm(0.5), Cm(12.7)), strict=True):
+            column.width = width
+        for row, (label, value) in zip(table.rows, fields, strict=True):
+            for cell, content, width in zip(
+                row.cells, (label, ":", value), (Cm(2.8), Cm(0.5), Cm(12.7)), strict=True
+            ):
+                cell.width = width
+                cell.paragraphs[0].text = content
+                cell.paragraphs[0].paragraph_format.space_after = Pt(2)
+        separator = document.add_paragraph()
+        separator.paragraph_format.space_after = Pt(12)
+        _rule_below(separator)
+
+    gap = False
+    signing = False
+    for position, line in enumerate(lines[index:], start=index):
+        stripped = line.strip()
+        if not stripped:
+            gap = True
+            continue
+        if stripped.startswith("Catatan SAVI"):
+            note = document.add_paragraph()
+            note.paragraph_format.space_before = Pt(24)
+            run = note.add_run(stripped)
+            run.italic = True
+            run.font.size = Pt(9)
+            run.font.color.rgb = RGBColor(0x6B, 0x72, 0x80)
+            gap = False
+            continue
+        if _NUMBERED.match(stripped):
+            paragraph = document.add_paragraph(_NUMBERED.sub("", stripped), style="List Number")
+        else:
+            paragraph = document.add_paragraph(stripped)
+        if stripped.startswith("Demikian"):
+            signing = True
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        elif signing:
+            paragraph.paragraph_format.left_indent = SIGNATURE_INDENT
+            following = next(
+                (later.strip() for later in lines[position + 1 :] if later.strip()), ""
+            )
+            if not following or following.startswith("Catatan SAVI"):
+                # Last line of the signature block: the sender, below room for a signature.
+                paragraph.paragraph_format.space_before = Pt(48)
+                gap = False
+        elif not _NUMBERED.match(stripped):
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        if gap:
+            paragraph.paragraph_format.space_before = max(
+                paragraph.paragraph_format.space_before or Pt(0), Pt(10)
+            )
+        gap = False
     buffer = BytesIO()
     document.save(buffer)
     return buffer.getvalue()
@@ -625,7 +736,7 @@ def export_word(
     ],
 ) -> Response:
     """Built on the fly from the text the employee approved; nothing is stored on the server."""
-    content = render_docx(body.text, headings=body.kind != "MEMO")
+    content = render_letter_docx(body.text) if body.kind == "MEMO" else render_docx(body.text)
     with ctx.store.transaction():
         ctx.store.audit(
             actor_user_id=principal.user_id,

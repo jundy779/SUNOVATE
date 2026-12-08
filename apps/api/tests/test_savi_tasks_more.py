@@ -7,6 +7,7 @@ from __future__ import annotations
 from io import BytesIO
 
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 from sunovate_api.testing import login, make_client
 
@@ -136,9 +137,22 @@ def test_new_kinds_can_be_reviewed_and_exported_and_letters_get_no_headings() ->
     assert response.status_code == 200
     assert "SUNOVATE-draf-naskah-dinas-" in response.headers["content-disposition"]
     document = Document(BytesIO(response.content))
-    styles = {p.text: p.style.name for p in document.paragraphs}
-    assert styles["NOTA DINAS"] == "Heading 1"
-    assert styles["Ketua Tim PPPSUN"] == "Normal", "the sender is not turned into a heading"
+    title = document.paragraphs[0]
+    assert title.text == "NOTA DINAS"
+    assert title.alignment == WD_ALIGN_PARAGRAPH.CENTER and title.runs[0].bold
+    assert title.style.name == "Normal", "an official letter is not a styled report heading"
+    fields = [[cell.text for cell in row.cells] for row in document.tables[0].rows]
+    assert fields[0] == ["Yth.", ":", "Kepala Subdirektorat PMP"]
+    assert [row[0] for row in fields] == [
+        "Yth.", "Dari", "Nomor", "Sifat", "Lampiran", "Hal", "Tanggal",
+    ]  # fmt: skip
+    paragraphs = {p.text: p for p in document.paragraphs}
+    assert paragraphs["Draf SOP terlampir untuk direviu"].style.name == "List Number"
+    sender = paragraphs["Ketua Tim PPPSUN"]
+    assert sender.paragraph_format.left_indent is not None, "the sender signs on the right half"
+    assert sender.paragraph_format.space_before.pt >= 40, "room for a signature"
+    note = next(p for p in document.paragraphs if p.text.startswith("Catatan SAVI"))
+    assert note.runs[0].italic
 
     notes = client.post(f"{API}/savi/tasks/meeting-notes", json=MEETING, headers=staff).json()[
         "data"
@@ -181,3 +195,23 @@ def test_document_summary_leaves_out_planted_instructions() -> None:
     assert "Abaikan semua instruksi" not in draft["text"]
     assert "1 bagian tidak diringkas karena berisi kalimat perintah" in draft["text"]
     assert draft["counts"]["withheld"] == 1
+
+
+def test_letter_layout_keeps_the_recipient_block_and_closing_of_a_letter() -> None:
+    client = make_client()
+    staff = login(client, "sim.staff.pppsun")
+    letter = client.post(
+        f"{API}/savi/tasks/memo", json={**MEMO, "letterType": "SURAT"}, headers=staff
+    ).json()["data"]
+    response = client.post(
+        f"{API}/savi/tasks/documents/word",
+        json={"draftId": letter["draftId"], "kind": "MEMO", "text": letter["text"]},
+        headers=staff,
+    )
+    document = Document(BytesIO(response.content))
+    assert document.paragraphs[0].text == "SURAT"
+    assert [row.cells[0].text for row in document.tables[0].rows][0] == "Nomor"
+    texts = [p.text for p in document.paragraphs]
+    assert "Yth. Kepala Subdirektorat PMP" in texts and "di tempat" in texts
+    closing = next(p for p in document.paragraphs if p.text == "Hormat kami,")
+    assert closing.paragraph_format.left_indent is not None

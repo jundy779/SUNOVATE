@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-08 — Berkas Word nota dinas dan surat ditata seperti naskah dinas
+
+- Validasi Windows patch 0063 mencatat berkas Word nota dinas kurang rapi: judulnya bergaya judul laporan, titik dua tidak sejajar, poin bukan daftar bernomor, tidak ada jarak antarbagian, dan pengirim tidak di kanan. Nota dinas dan surat kini memakai `render_letter_docx`:
+  - judul tebal dan rata tengah;
+  - baris Yth., Dari, Nomor, Sifat, Lampiran, Hal, dan Tanggal dalam tabel tanpa garis dengan lebar kolom tetap, sehingga titik dua sejajar;
+  - garis pemisah di bawah kepala naskah;
+  - poin bernomor menjadi daftar bernomor Word;
+  - baris kosong menjadi jarak antarbagian, dan paragraf isi rata kiri-kanan;
+  - blok dari "Hormat kami," sampai nama pengirim berada di setengah kanan, dengan ruang tanda tangan di atas nama;
+  - catatan SAVI kecil, miring, dan abu-abu supaya mudah dikenali dan dihapus.
+- Laporan, notulen, close out note, dan ringkasan tetap memakai tata letak laporan.
+- Validasi aktual (Linux):
+  - 1 test baru untuk tata letak surat dan test Word nota dinas yang diperketat (judul, tabel kepala, daftar bernomor, letak dan ruang tanda tangan, catatan SAVI);
+  - Ruff, mypy strict, dan backend 569 lulus, 40 dilewati;
+  - berkas Word nota dinas dan surat dirender ke PDF dengan LibreOffice dan diperiksa tampilannya.
+
 ## 2026-12-07 — Tugas administratif SAVI lengkap; permintaan rapat 6 Oktober: cegah unggahan ganda dan jenis pengetahuan baru
 
 - Halaman SAVI AI kini punya pemilih lima tugas administratif (DEC-20261111-02, DEC-20261207-01). Semua draf memakai alur yang sama dengan laporan pekerjaan: pegawai memeriksa dan mengubah draf, menyetujui atau menolak, lalu bisa mengunduh Word. Draf tidak disimpan, dan audit hanya mencatat jenis dan jumlah butir.
