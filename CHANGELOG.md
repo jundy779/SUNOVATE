@@ -21,6 +21,15 @@
   - `pnpm e2e` 20 lulus, termasuk alur baru: koordinator membuka "Pengetahuan perlu ditinjau" dari Ringkasan, menandai satu entri sudah ditinjau, lalu entri itu keluar dari daftar;
   - `pnpm db:sql` merender `ALTER TABLE knowledge_entries ADD COLUMN next_review_date DATE` dan indeksnya;
   - tampilan daftar, detail, panel, dan Ringkasan diperiksa lewat tangkapan layar.
+- Validasi aktual (Windows 11, 2026-12-08):
+  - `git am` patch 0065 bersih di atas `70e001d`, menjadi `80bc5db` (25 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 66 test frontend (16 berkas), backend 574 lulus dan 41 dilewati, serta build produksi (33 halaman).
+  - Server API lama dimatikan dan `pnpm api:dev` dijalankan ulang dengan data contoh segar. Setelah itu `pnpm e2e` lulus 20/20.
+  - `pnpm db:sql` (exit 0) memuat upgrade `0005_revoked_tokens -> 0006_knowledge_review_date`, `ALTER TABLE knowledge_entries ADD COLUMN next_review_date DATE;`, dan `CREATE INDEX ix_knowledge_entries_next_review_date`.
+  - Cek tampilan sebagai `sim.owner.ppsun@sunovate.local`, setelah e2e berjalan:
+    - `/knowledge?tinjau=perlu` menampilkan 2 entri, "Catatan Materi Edukasi SUN Ritel" dan "Playbook Penyusunan Close Out Note". Keduanya bertanda "Lewat jadwal tinjau".
+    - Detail Playbook menampilkan baris "Tinjau ulang 30 Sep 2026" dengan tanda merah. Panel "Tinjau ulang berkala" berisi jadwal, pemilih tanggal, serta tombol "Simpan jadwal" dan "Tandai sudah ditinjau", dan tampil rapi.
+    - Catatan kecil: di kartu metadata, tanggal diikuti titik tengah ("30 Sep 2026 ·") dan tanda "Lewat jadwal tinjau" turun ke baris berikutnya.
 
 ## 2026-12-08 — Berkas Word nota dinas dan surat ditata seperti naskah dinas
 
