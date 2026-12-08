@@ -15,6 +15,20 @@
   - 1 test baru untuk tata letak surat dan test Word nota dinas yang diperketat (judul, tabel kepala, daftar bernomor, letak dan ruang tanda tangan, catatan SAVI);
   - Ruff, mypy strict, dan backend 569 lulus, 40 dilewati;
   - berkas Word nota dinas dan surat dirender ke PDF dengan LibreOffice dan diperiksa tampilannya.
+- Validasi aktual (Windows 11, 2026-12-08):
+  - `git am` patch 0064 bersih di atas `39e7550`, menjadi `0db94bd` (3 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 62 test frontend (15 berkas), backend 568 lulus dan 41 dilewati, serta build produksi (33 halaman).
+  - Berkas contoh `SIMULASI-nota-dinas.docx` (37.388 byte) dibuat tanpa browser dengan perintah `make_client`/`login`.
+  - Berkas itu dibuka di Microsoft Word lewat otomasi, diperiksa per paragraf, lalu diekspor ke PDF oleh Word untuk dilihat tampilannya. Hasilnya 1 halaman:
+    - judul "NOTA DINAS" tebal dan rata tengah;
+    - kepala naskah berupa 1 tabel tanpa garis, dan titik dua ketujuh baris sejajar;
+    - garis pemisah ada di bawah kepala naskah;
+    - kedua poin menjadi daftar bernomor Word (1., 2.);
+    - paragraf pembuka dan penutup rata kiri-kanan, dengan jarak antarbagian;
+    - nama pengirim "Ketua Tim PPPSUN" berada di setengah kanan, dengan ruang tanda tangan di atasnya;
+    - catatan SAVI kecil, miring, dan abu-abu.
+  - Tanggal di berkas contoh tertulis "1 Oktober 2026", mengikuti klien uji (`make_client`), bukan tanggal hari ini.
+  - Berkas contoh dihapus setelah diperiksa.
 
 ## 2026-12-07 — Tugas administratif SAVI lengkap; permintaan rapat 6 Oktober: cegah unggahan ganda dan jenis pengetahuan baru
 
