@@ -12,7 +12,7 @@ Mendefinisikan dimensi kualitas data dan cara isu kualitas dicatat.
 | Kelengkapan | knowledge memiliki pemilik, klasifikasi, ringkasan | Ditegakkan validasi API |
 | Validitas | enum status, checksum 64 hex, progress 0 sampai 100 | Validasi API + CHECK DB |
 | Keunikan | checksum versi per dokumen unik | API 409 + constraint |
-| Ketepatan waktu | tanggal berlaku, review berkala | PROPOSED (OQ-13) |
+| Ketepatan waktu | tanggal berlaku; tanggal tinjau ulang berkala per entri, ditandai "Lewat jadwal tinjau" atau "Segera ditinjau" (30 hari) | Tanggal tinjau ulang ada (DEC-20261208-01); periode baku dan jendela 30 hari PROPOSED |
 | Konsistensi | relasi regulasi tidak menunjuk diri sendiri | CHECK DB |
 | Ketelusuran | sumber (`source_note`), versi, audit | Kolom ada |
 

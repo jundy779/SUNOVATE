@@ -23,6 +23,7 @@ from ..store.records import (
     Task,
     WorkOutput,
 )
+from .knowledge import review_state
 from .work import task_view, with_deadline
 
 router = APIRouter(tags=["dashboard"])
@@ -107,6 +108,16 @@ def dashboard_summary(
         else []
     )
 
+    reviewable = (
+        [
+            k
+            for k in authz.list_readable(principal, KnowledgeEntry)
+            if review_state(k, ctx.clock()) in {"OVERDUE", "DUE_SOON"}
+        ]
+        if principal.has("knowledge:read")
+        else []
+    )
+
     attention = _attention(ctx, task_records, tasks, follow_up_records, follow_ups)
     counts = Counter(t["status"] for t in tasks)
     states = Counter(t["deadlineState"] for t in tasks)
@@ -140,6 +151,7 @@ def dashboard_summary(
                 "openPendingMatters": sum(p.status not in CLOSED_STATUSES for p in pending),
                 "openFollowUps": sum(f["status"] not in CLOSED_STATUSES for f in follow_ups),
                 "pendingApprovals": len(pending_approvals),
+                "knowledgeReviewDue": len(reviewable),
             },
             "tasksByStatus": [{"status": s, "count": counts.get(s, 0)} for s in TASK_STATUSES],
             "attention": attention[:10],

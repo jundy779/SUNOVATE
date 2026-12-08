@@ -297,6 +297,17 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
 .workflow-feedback, .workflow-waiting, .workflow-history { margin: 0; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--navy); font-size: .76rem; }
 .workflow-feedback { border-left: 3px solid var(--success); }
 .workflow-waiting { border-left: 3px solid var(--gold); }
+.review-schedule { margin-top: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--gold); background: var(--white); box-shadow: var(--shadow); }
+.review-schedule > header { padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); }
+.review-schedule h2, .review-schedule header p { margin: 0; }
+.review-schedule header p { margin-top: .2rem; color: var(--muted); font-size: .72rem; }
+.review-schedule-now { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0; padding: .9rem 1.1rem; color: var(--navy); font-size: .78rem; }
+.review-schedule-form { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: .5rem 1rem; align-items: end; padding: 1rem 1.1rem; border-top: 1px solid var(--line); background: var(--paper); }
+.review-schedule-form label { display: grid; gap: .4rem; color: var(--navy); font-size: .7rem; font-weight: 700; }
+.review-schedule-form input { width: 100%; border-color: var(--line); border-radius: 3px; font-size: .77rem; }
+.review-schedule-form > p { margin: 0; font-size: .7rem; }
+.review-schedule-form > .workflow-actions { grid-column: 1 / -1; }
+@media (max-width: 640px) { .review-schedule-form { grid-template-columns: 1fr; } }
 .approval-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); margin-top: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--navy); background: var(--line); gap: 1px; }
 .approval-summary div { display: grid; gap: .35rem; min-width: 0; padding: 1rem 1.1rem; background: var(--white); }
 .approval-summary strong { overflow-wrap: break-word; }

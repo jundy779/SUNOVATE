@@ -46,7 +46,7 @@ Diperiksa ulang 2026-10-06: `apps/api/sunovate_api/db/models.py` mendefinisikan 
 | 6 | `permissions` | `code` (unik), `description` | |
 | 7 | `role_permissions` | `role_id`, `permission_id` | |
 | 8 | `user_roles` | `user_id`, `role_id`, `team_id` (nullable) | |
-| 9 | `knowledge_entries` | `title`, `knowledge_type`, `summary`, `lifecycle_status`, `sharing_scope`, `version_label`, `effective_date`, `expires_at`, `source_note`, `superseded_by_id`, `published_at`, `search_vector` | G |
+| 9 | `knowledge_entries` | `title`, `knowledge_type`, `summary`, `lifecycle_status`, `sharing_scope`, `version_label`, `effective_date`, `expires_at`, `next_review_date` (migrasi `0006`, DEC-20261208-01), `source_note`, `superseded_by_id`, `published_at`, `search_vector` | G |
 | 10 | `document_references` | `knowledge_entry_id`, `title`, `provider`, `provider_location`, `external_id`, `mime_type`, `current_version_id`, `status` | G |
 | 11 | `document_versions` | `document_reference_id`, `version_label`, `checksum_sha256`, `size_bytes`, `provider_location`, `extraction_status`, `failure_reason`, `created_by` | |
 | 12 | `document_chunks` | `document_version_id`, `knowledge_entry_id`, `chunk_index`, `section_label`, `content`, `search_vector` | |

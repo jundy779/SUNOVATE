@@ -88,6 +88,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   VERSION_REGISTER: "Mendaftarkan versi",
   AI_QUERY: "Bertanya kepada SAVI",
   AI_FEEDBACK: "Menilai jawaban SAVI",
+  SCHEDULE_REVIEW: "Menjadwalkan tinjau ulang",
+  REVIEW_CONFIRMED: "Menyelesaikan tinjau ulang",
 };
 
 const AUDIT_ENTITY_LABELS: Record<string, string> = {
@@ -148,3 +150,12 @@ export const providerDescription = (code: string) =>
 export const providerModeLabel = (code: string) =>
   PROVIDER_MODE_LABELS[code] ?? "Status belum diketahui";
 
+
+const REVIEW_STATE_LABELS: Record<string, string> = {
+  OVERDUE: "Lewat jadwal tinjau",
+  DUE_SOON: "Segera ditinjau",
+  SCHEDULED: "Terjadwal",
+};
+
+export const reviewStateLabel = (code: string | null | undefined) =>
+  code ? (REVIEW_STATE_LABELS[code] ?? "Terjadwal") : "Belum dijadwalkan";

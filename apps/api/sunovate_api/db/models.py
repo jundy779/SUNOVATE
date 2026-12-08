@@ -203,6 +203,7 @@ class KnowledgeEntry(Base, GovernedMixin):
     version_label: Mapped[str] = mapped_column(String(64), server_default="v0.1")
     effective_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     expires_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+    next_review_date: Mapped[date | None] = mapped_column(Date, nullable=True, index=True)
     source_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     superseded_by_id: Mapped[uuid.UUID | None] = _fk("knowledge_entries.id")
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

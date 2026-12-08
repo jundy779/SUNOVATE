@@ -304,6 +304,18 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261208-01
+
+- **Open question:** Tidak ada (permintaan rapat 2026-10-06; terkait OQ-13 untuk kebijakan retensi)
+- **Tanggal jawaban:** 2026-12-08
+- **Sumber:** Notulen rapat 2026-10-06 meminta alur review berkala agar pengetahuan yang usang diperbarui atau diarsipkan; project lead meminta sisa permintaan itu dikerjakan dalam sesi kerja 2026-12-08.
+- **Jawaban:** Setiap entri pengetahuan dapat diberi tanggal tinjau ulang berikutnya.
+- **Keputusan:** Kolom `next_review_date` ditambahkan ke `knowledge_entries` (migrasi `0006_knowledge_review_date`). Status tinjau dihitung dari tanggal hari ini: lewat jadwal, segera ditinjau (30 hari atau kurang), atau terjadwal; entri yang sudah diganti atau diarsipkan tidak dihitung. Tanggal dapat diisi saat membuat draf, dan diubah lewat `POST /knowledge/{id}/review-schedule` oleh pemegang `knowledge:update` dalam cakupan tulis tim pemilik, juga untuk entri terbit karena hanya jadwal yang berubah, bukan isi atau klasifikasi. Tanggal harus setelah hari ini dan paling jauh lima tahun. Audit mencatat `SCHEDULE_REVIEW` atau `REVIEW_CONFIRMED` dengan tanggal lama dan baru saja. Tidak ada periode tinjau baku yang dipasang otomatis.
+- **Status:** CONFIRMED (project lead) untuk dikerjakan. Periode tinjau per jenis pengetahuan, jendela peringatan 30 hari, dan siapa yang wajib meninjau tetap PROPOSED sampai ditetapkan mentor.
+- **Dampak:** FR-63, permission-matrix, database-schema, data-quality, `knowledge.py`, `dashboard.py`, Basis Pengetahuan, Ringkasan
+- **ADR/BR terkait:** ADR-015 (revisi optimistis)
+- **Tindak lanjut:** periode tinjau baku per jenis pengetahuan dari mentor; pengingat lewat notifikasi atau email bila diminta.
+
 ### DEC-20261207-01
 
 - **Open question:** Tidak ada (pelaksanaan DEC-20261111-02 dan permintaan rapat 2026-10-06)

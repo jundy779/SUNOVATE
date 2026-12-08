@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from hashlib import sha256
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -53,6 +54,33 @@ KnowledgeType = Literal[
 LifecycleStatus = Literal["DRAFT", "IN_REVIEW", "PUBLISHED", "SUPERSEDED", "ARCHIVED"]
 ClassificationCode = Literal["PUBLIC", "INTERNAL", "RESTRICTED", "CONFIDENTIAL"]
 SharingScope = Literal["TEAM", "DIRECTORATE"]
+ReviewState = Literal["OVERDUE", "DUE_SOON", "SCHEDULED"]
+
+# Periodic review (meeting 2026-10-06, DEC-20261208-01). The 30-day warning window and the
+# 5-year ceiling are PROPOSED values for the pilot; the review period itself is not fixed here.
+REVIEW_DUE_SOON_DAYS = 30
+REVIEW_MAX_AHEAD_DAYS = 5 * 366
+_REVIEWABLE = frozenset({"DRAFT", "IN_REVIEW", "PUBLISHED"})
+
+
+def review_state(entry: KnowledgeEntry, today: date) -> ReviewState | None:
+    """Where an entry stands against its next review date; None when no date or not active."""
+    due = entry.next_review_date
+    if due is None or entry.lifecycle_status not in _REVIEWABLE:
+        return None
+    if due < today:
+        return "OVERDUE"
+    if due <= today + timedelta(days=REVIEW_DUE_SOON_DAYS):
+        return "DUE_SOON"
+    return "SCHEDULED"
+
+
+def _check_review_date(ctx: AppContext, value: date) -> None:
+    today = ctx.clock()
+    if value <= today:
+        raise invalid_state("Tanggal tinjau ulang harus setelah hari ini")
+    if value > today + timedelta(days=REVIEW_MAX_AHEAD_DAYS):
+        raise invalid_state("Tanggal tinjau ulang paling jauh lima tahun dari hari ini")
 
 
 class KnowledgeCreate(ApiModel):
@@ -62,6 +90,7 @@ class KnowledgeCreate(ApiModel):
     classification_code: ClassificationCode
     sharing_scope: SharingScope = "TEAM"
     owner_team_id: UUID
+    next_review_date: date | None = None
     tags: list[Annotated[str, Field(min_length=1, max_length=48)]] = Field(
         default_factory=list, max_length=20
     )
@@ -91,6 +120,12 @@ class KnowledgeUpdate(ApiModel):
     @classmethod
     def _dedupe_tags(cls, value: list[str] | None) -> list[str] | None:
         return None if value is None else _dedupe(value)
+
+
+class KnowledgeReviewSchedule(ApiModel):
+    revision: int = Field(ge=1)
+    next_review_date: date
+    reviewed: bool = False
 
 
 class KnowledgeSubmit(ApiModel):
@@ -149,7 +184,7 @@ def _chunk_preview_payload(
 
 
 def _view(ctx: AppContext, entry: KnowledgeEntry) -> dict[str, Any]:
-    return governed_view(ctx, entry)
+    return governed_view(ctx, entry, reviewState=review_state(entry, ctx.clock()))
 
 
 def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -> dict[str, Any]:
@@ -158,7 +193,7 @@ def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -
     A document may carry a higher classification than its entry; its metadata and chunks must
     not reach the reader through the entry (AUD-02).
     """
-    view = governed_view(ctx, entry)
+    view = _view(ctx, entry)
     docs = ctx.store.list_governed(
         DocumentReference, where={"knowledge_entry_id": entry.id, "deleted_at": None}
     )
@@ -203,6 +238,7 @@ def list_knowledge(
     status: Annotated[LifecycleStatus | None, Query()] = None,
     knowledge_type: Annotated[KnowledgeType | None, Query(alias="type")] = None,
     team_code: Annotated[str | None, Query(alias="teamCode", max_length=32)] = None,
+    review: Annotated[Literal["ATTENTION"] | ReviewState | None, Query()] = None,
 ) -> dict[str, Any]:
     items = ctx.authz.list_readable(principal, KnowledgeEntry)
     if q:
@@ -214,6 +250,10 @@ def list_knowledge(
         items = [e for e in items if e.knowledge_type == knowledge_type]
     if team_code:
         items = [e for e in items if ctx.store.team_code(e.owner_team_id) == team_code]
+    if review:
+        wanted = {"OVERDUE", "DUE_SOON"} if review == "ATTENTION" else {review}
+        today = ctx.clock()
+        items = [e for e in items if review_state(e, today) in wanted]
     items.sort(key=lambda e: e.updated_at, reverse=True)
     page, meta = paginated(items, pagination)
     return envelope([_view(ctx, e) for e in page], **meta)
@@ -589,6 +629,8 @@ def create_knowledge(
     principal: Annotated[Principal, Depends(require("knowledge:create", resource="knowledge"))],
 ) -> dict[str, Any]:
     _check_target(ctx, principal, body.owner_team_id, body.classification_code)
+    if body.next_review_date is not None:
+        _check_review_date(ctx, body.next_review_date)
     entry = KnowledgeEntry(
         title=body.title,
         knowledge_type=body.knowledge_type,
@@ -600,6 +642,7 @@ def create_knowledge(
         created_by=principal.user_id,
         updated_by=principal.user_id,
         tags=body.tags,
+        next_review_date=body.next_review_date,
         data_origin="USER_ENTERED",
     )
     with ctx.store.transaction():
@@ -644,6 +687,47 @@ def update_knowledge(
             entity_type="knowledge_entry",
             entity_id=updated.id,
             detail={"fields": sorted(changes)},
+        )
+    return envelope(_view(ctx, updated))
+
+
+@router.post("/{entry_id}/review-schedule")
+def schedule_review(
+    entry_id: UUID,
+    body: KnowledgeReviewSchedule,
+    ctx: Ctx,
+    principal: Annotated[Principal, Depends(require("knowledge:update", resource="knowledge"))],
+) -> dict[str, Any]:
+    """Set the next review date; with ``reviewed`` the owner also records that the review is done.
+
+    Works on published entries too, because the date is scheduling metadata, not content: the
+    text and classification of a published entry still change only through a new draft.
+    """
+    _check_review_date(ctx, body.next_review_date)
+    with ctx.store.transaction():
+        entry = readable_or_404(ctx, principal, KnowledgeEntry, entry_id, "Knowledge")
+        if not ctx.authz.can_write(principal, entry):
+            ctx.authz.deny_write(principal, entry, "knowledge_entry")
+        if entry.lifecycle_status not in _REVIEWABLE:
+            raise invalid_state("Pengetahuan yang sudah diganti atau diarsipkan tidak dijadwalkan")
+        previous = entry.next_review_date
+        updated = ctx.store.update_revisioned(
+            KnowledgeEntry,
+            entry.id,
+            expected_revision=body.revision,
+            changes={"next_review_date": body.next_review_date},
+            actor_id=principal.user_id,
+            expected_state={"lifecycle_status": entry.lifecycle_status},
+        )
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="REVIEW_CONFIRMED" if body.reviewed else "SCHEDULE_REVIEW",
+            entity_type="knowledge_entry",
+            entity_id=updated.id,
+            detail={
+                "previousReviewDate": previous.isoformat() if previous else None,
+                "nextReviewDate": body.next_review_date.isoformat(),
+            },
         )
     return envelope(_view(ctx, updated))
 

@@ -123,6 +123,7 @@ Semua path relatif terhadap prefix `/api/v1`.
 | POST | `/knowledge` | `knowledge:create` |
 | PATCH | `/knowledge/{id}` | `knowledge:update` |
 | POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request` |
+| POST | `/knowledge/{id}/review-schedule` | `knowledge:update` + tim pemilik dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT (DEC-20261208-01) |
 | GET | `/documents` | `document:read` |
 | GET | `/documents/{id}` | `document:read` |
 | GET | `/documents/{id}/versions` | `document:read` |

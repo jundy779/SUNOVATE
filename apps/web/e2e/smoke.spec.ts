@@ -184,6 +184,35 @@ test("urgent work and knowledge tables page through results like the wireframe",
   await expect(page.getByRole("navigation", { name: "Halaman tabel" })).toContainText("Halaman 1 dari 1");
 });
 
+test("coordinator finds knowledge due for review and records the review", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.coordinator@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+
+  // Seed dates put at least one entry past its review date; the focus list links to them.
+  await page.getByRole("link", { name: /Pengetahuan perlu ditinjau/ }).click();
+  await page.waitForURL(/\/knowledge\?tinjau=perlu$/);
+  await expect(page.getByRole("combobox").nth(1)).toHaveValue("perlu");
+  const rows = page.locator("tbody tr");
+  await expect(rows.first()).toBeVisible();
+  const before = await rows.count();
+  await rows.first().getByRole("link").click();
+
+  const panel = page.locator("section[aria-labelledby='review-schedule-title']");
+  await expect(panel.getByRole("heading", { name: "Tinjau ulang berkala" })).toBeVisible();
+  const next = new Date(Date.now() + 120 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await panel.getByLabel("Tanggal tinjau ulang berikutnya").fill(next);
+  await panel.getByRole("button", { name: "Tandai sudah ditinjau" }).click();
+  await expect(panel.getByRole("status")).toContainText("dicatat selesai");
+  await expect(panel.getByText("Terjadwal", { exact: true })).toBeVisible();
+
+  // The reviewed entry leaves the "needs review" list.
+  await page.goto("/knowledge?tinjau=perlu");
+  await expect(page.locator("tbody tr")).toHaveCount(before - 1);
+});
+
 test("new users find the quick guide and can dismiss the welcome note", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();

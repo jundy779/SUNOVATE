@@ -7,6 +7,7 @@ import {
   ClassificationTag,
   EmptyState,
   PageHeader,
+  ReviewTag,
   SimulatedLabel,
   StatusTag,
   TablePagination,
@@ -18,17 +19,19 @@ import { knowledgeStatusLabel, knowledgeTypeLabel } from "@/lib/ui-labels";
 
 export const metadata: Metadata = { title: "Basis Pengetahuan" };
 
-type SearchParams = Promise<{ q?: string; status?: string; halaman?: string }>;
+type SearchParams = Promise<{ q?: string; status?: string; tinjau?: string; halaman?: string }>;
 
 const PAGE_SIZE = 10;
 
 export default async function KnowledgePage({ searchParams }: { searchParams: SearchParams }) {
-  const { q = "", status: rawStatus = "", halaman } = await searchParams;
+  const { q = "", status: rawStatus = "", tinjau: rawReview = "", halaman } = await searchParams;
   const status = (KNOWLEDGE_STATUSES as readonly string[]).includes(rawStatus) ? rawStatus : "";
+  const tinjau = rawReview === "perlu" ? "perlu" : "";
   const page = pageFromParam(halaman);
   const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
   if (q) params.set("q", q);
   if (status) params.set("status", status);
+  if (tinjau) params.set("review", "ATTENTION");
   const [{ data, meta }, { data: me }] = await Promise.all([
     apiGet<KnowledgeEntry[]>(`/knowledge?${params.toString()}`),
     apiGet<Principal>("/auth/me"),
@@ -38,7 +41,7 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (page > lastPage) {
     // A page number past the end (an old link or a typed URL) goes to the last page instead.
-    const back = new URLSearchParams(Object.entries({ q, status }).filter(([, value]) => value));
+    const back = new URLSearchParams(Object.entries({ q, status, tinjau }).filter(([, value]) => value));
     if (lastPage > 1) back.set("halaman", String(lastPage));
     redirect(back.size ? `/knowledge?${back.toString()}` : "/knowledge");
   }
@@ -74,6 +77,13 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
             ))}
           </select>
         </label>
+        <label>
+          <span className="sr-only">Tinjau ulang</span>
+          <select name="tinjau" defaultValue={tinjau}>
+            <option value="">Semua jadwal tinjau</option>
+            <option value="perlu">Perlu ditinjau ulang</option>
+          </select>
+        </label>
         <button className="button" type="submit">
           Terapkan
         </button>
@@ -107,6 +117,9 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
                       <StatusTag tone={entry.lifecycleStatus === "PUBLISHED" ? "success" : "neutral"}>
                         {knowledgeStatusLabel(entry.lifecycleStatus)}
                       </StatusTag>
+                      {entry.reviewState === "OVERDUE" || entry.reviewState === "DUE_SOON" ? (
+                        <> <ReviewTag state={entry.reviewState} /></>
+                      ) : null}
                     </td>
                     <td>
                       <ClassificationTag code={entry.classificationCode} />
@@ -117,7 +130,7 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
               </tbody>
             </table>
           </div>
-          <TablePagination pathname="/knowledge" query={{ q, status }} page={page} pageSize={PAGE_SIZE} total={total} />
+          <TablePagination pathname="/knowledge" query={{ q, status, tinjau }} page={page} pageSize={PAGE_SIZE} total={total} />
         </div>
       ) : (
         <EmptyState

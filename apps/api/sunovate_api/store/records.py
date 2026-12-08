@@ -128,6 +128,7 @@ class KnowledgeEntry(Governed):
     source_note: str | None = None
     tags: list[str] = field(default_factory=list)
     published_at: datetime | None = None
+    next_review_date: date | None = None  # periodic review (meeting 2026-10-06, DEC-20261208-01)
 
     def is_directorate_shared(self) -> bool:
         return self.sharing_scope == "DIRECTORATE" and self.lifecycle_status == "PUBLISHED"

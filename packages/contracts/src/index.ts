@@ -43,6 +43,8 @@ export interface Principal {
   clearanceCode: ClassificationCode;
 }
 
+export type KnowledgeReviewState = "OVERDUE" | "DUE_SOON" | "SCHEDULED";
+
 export interface KnowledgeEntry {
   id: string;
   title: string;
@@ -58,6 +60,9 @@ export interface KnowledgeEntry {
   updatedAt: string;
   dataOrigin: string;
   sourceNote?: string | null;
+  /** Next periodic review date (YYYY-MM-DD), DEC-20261208-01. */
+  nextReviewDate?: string | null;
+  reviewState?: KnowledgeReviewState | null;
   sections?: { index: number; sectionLabel: string; content: string }[];
   documents?: { id: string; title: string; provider: string; providerLocation: string }[];
 }
@@ -133,6 +138,7 @@ export interface DashboardSummary {
     openPendingMatters: number;
     openFollowUps: number;
     pendingApprovals: number;
+    knowledgeReviewDue: number;
   };
   tasksByStatus: { status: TaskStatus; count: number }[];
   attention: {

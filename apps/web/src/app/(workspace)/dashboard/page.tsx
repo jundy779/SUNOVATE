@@ -39,6 +39,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { label: "Jatuh tempo dekat", value: data.metrics.tasksDueSoon, href: "/work-monitoring", risk: false },
     { label: "Persetujuan menunggu", value: data.metrics.pendingApprovals, href: "/approvals", risk: false },
     { label: "Tindak lanjut terbuka", value: data.metrics.openFollowUps, href: "/work-monitoring", risk: false },
+    { label: "Pengetahuan perlu ditinjau", value: data.metrics.knowledgeReviewDue, href: "/knowledge?tinjau=perlu", risk: false },
   ];
 
   return (

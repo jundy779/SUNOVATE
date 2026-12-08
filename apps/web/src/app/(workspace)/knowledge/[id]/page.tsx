@@ -5,13 +5,15 @@ import {
   EmptyState,
   PageHeader,
   Panel,
+  ReviewTag,
   SimulatedLabel,
   StatusTag,
 } from "@/components/page-elements";
 import { apiGet } from "@/lib/api";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { knowledgeStatusLabel, knowledgeTypeLabel } from "@/lib/ui-labels";
 import { KnowledgeWorkflow } from "./knowledge-workflow";
+import { ReviewSchedule } from "./review-schedule";
 
 export default async function KnowledgeDetailPage({
   params,
@@ -72,9 +74,17 @@ export default async function KnowledgeDetailPage({
           <dt>Diperbarui</dt>
           <dd>{formatDateTime(entry.updatedAt)}</dd>
         </div>
+        <div>
+          <dt>Tinjau ulang</dt>
+          <dd>
+            {entry.nextReviewDate ? `${formatDate(entry.nextReviewDate)} · ` : ""}
+            <ReviewTag state={entry.reviewState} />
+          </dd>
+        </div>
       </dl>
 
       <KnowledgeWorkflow entry={entry} principal={principal} approval={approval} />
+      <ReviewSchedule entry={entry} principal={principal} />
 
       <Panel title="Isi per bagian" eyebrow="Teks hasil pembacaan dokumen (contoh)">
         {entry.sections?.length ? (

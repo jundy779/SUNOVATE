@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { apiRequest, ApiRequestError } from "@/lib/api";
 
 const KNOWLEDGE_PATH = /^\/knowledge\/[0-9a-f-]{36}(\/submit)?$/;
+const REVIEW_PATH = /^\/knowledge\/[0-9a-f-]{36}\/review-schedule$/;
 const DECISION_PATH = /^\/approvals\/[0-9a-f-]{36}\/decision$/;
 
 export async function POST(request: Request) {
@@ -16,7 +17,8 @@ export async function POST(request: Request) {
   const validKnowledgeUpdate = payload.method === "PATCH" && payload.path && KNOWLEDGE_PATH.test(payload.path) && !payload.path.endsWith("/submit");
   const validKnowledgeSubmit = payload.method === "POST" && payload.path && KNOWLEDGE_PATH.test(payload.path) && payload.path.endsWith("/submit");
   const validDecision = payload.method === "POST" && payload.path && DECISION_PATH.test(payload.path);
-  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validDecision) {
+  const validReview = payload.method === "POST" && payload.path && REVIEW_PATH.test(payload.path);
+  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validDecision && !validReview) {
     return NextResponse.json({ message: "Permintaan pengetahuan tidak valid" }, { status: 400 });
   }
   const path = payload.path as string;

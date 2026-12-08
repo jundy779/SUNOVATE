@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-08 — Tanggal tinjau ulang pengetahuan (sisa permintaan rapat 6 Oktober)
+
+- Rapat 2026-10-06 meminta pengetahuan yang sudah tervalidasi ditinjau ulang berkala agar yang usang diperbarui atau diarsipkan (DEC-20261208-01, FR-63).
+  - Kolom baru `next_review_date` di `knowledge_entries` lewat migrasi `0006_knowledge_review_date`, dengan indeks.
+  - API mengembalikan `nextReviewDate` dan `reviewState`: `OVERDUE` (lewat jadwal), `DUE_SOON` (30 hari atau kurang), atau `SCHEDULED`. Entri yang diganti atau diarsipkan tidak diberi status.
+  - `POST /knowledge` menerima `nextReviewDate` opsional.
+  - `POST /knowledge/{id}/review-schedule` menyimpan tanggal berikutnya, dengan `reviewed: true` bila tinjauan sudah selesai. Butuh `knowledge:update` dan tim pemilik dalam cakupan tulis; berlaku juga untuk entri terbit karena isi dan klasifikasi tidak berubah. Tanggal harus setelah hari ini dan paling jauh lima tahun; revisi lama ditolak 409. Audit `SCHEDULE_REVIEW` atau `REVIEW_CONFIRMED` hanya mencatat tanggal lama dan baru.
+  - `GET /knowledge?review=ATTENTION` (atau `OVERDUE`, `DUE_SOON`, `SCHEDULED`) menyaring entri, dan `GET /dashboard/summary` menambah `knowledgeReviewDue`. Keduanya hanya menghitung entri yang boleh dibaca.
+- Tampilan:
+  - Basis Pengetahuan: pilihan "Perlu ditinjau ulang" di penyaring (`?tinjau=perlu`), dan tanda "Lewat jadwal tinjau" atau "Segera ditinjau" di kolom Status.
+  - Detail pengetahuan: baris "Tinjau ulang" dan panel "Tinjau ulang berkala" dengan tombol "Simpan jadwal" dan "Tandai sudah ditinjau" untuk pemilik dalam cakupan tim. Pembaca lain hanya melihat jadwalnya.
+  - Ringkasan: "Fokus saat ini" menambah "Pengetahuan perlu ditinjau" yang menuju daftar tersaring.
+  - Riwayat aktivitas menamai kedua aksi baru.
+- Data contoh: K2 (PPSUN) lewat jadwal sejak 30 Sep 2026, K5 (PPPSUN) jatuh jadwal 20 Okt 2026, K1 (PSUN) terjadwal 5 Jan 2027; entri lain belum dijadwalkan. Pada tanggal uji 1 Okt 2026 ketiganya berstatus lewat, segera, dan terjadwal; pada Desember 2026 K2 dan K5 lewat jadwal dan K1 segera ditinjau.
+- Periode tinjau baku per jenis pengetahuan tidak dipasang otomatis; jendela 30 hari PROPOSED sampai ditetapkan mentor.
+- Validasi aktual (Linux):
+  - backend 575 lulus, 40 dilewati, termasuk 5 test baru di `tests/test_knowledge_review.py`; Ruff dan mypy strict lulus;
+  - 66 test frontend (16 berkas), termasuk 4 test baru untuk panel tinjau ulang; `pnpm validate` lulus dengan build produksi 33 halaman;
+  - `pnpm e2e` 20 lulus, termasuk alur baru: koordinator membuka "Pengetahuan perlu ditinjau" dari Ringkasan, menandai satu entri sudah ditinjau, lalu entri itu keluar dari daftar;
+  - `pnpm db:sql` merender `ALTER TABLE knowledge_entries ADD COLUMN next_review_date DATE` dan indeksnya;
+  - tampilan daftar, detail, panel, dan Ringkasan diperiksa lewat tangkapan layar.
+
 ## 2026-12-08 — Berkas Word nota dinas dan surat ditata seperti naskah dinas
 
 - Validasi Windows patch 0063 mencatat berkas Word nota dinas kurang rapi: judulnya bergaya judul laporan, titik dua tidak sejajar, poin bukan daftar bernomor, tidak ada jarak antarbagian, dan pengirim tidak di kanan. Nota dinas dan surat kini memakai `render_letter_docx`:

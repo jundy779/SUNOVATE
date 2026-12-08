@@ -152,6 +152,14 @@ _USERS = [
     ("sim.readonly.dhtv", "Pembaca Simulasi DHTV", "read_only", "DHTV", "INTERNAL"),
 ]
 
+# Periodic review dates for the demo (DEC-20261208-01): K2 is already past its date, K5 falls due
+# soon after the test reference date, K1 is scheduled; the rest have no date yet.
+_REVIEW_DATES: dict[str, date] = {
+    "K1": date(2027, 1, 5),
+    "K2": date(2026, 9, 30),
+    "K5": date(2026, 10, 20),
+}
+
 # key, team, type, classification, sharing, status, title, summary, chunks[(section, text)]
 _KNOWLEDGE: list[tuple[str, str, str, str, str, str, str, str, list[tuple[str, str]]]] = [
     (
@@ -520,6 +528,7 @@ def build_dataset() -> Dataset:  # noqa: PLR0915 - linear dataset definition
             created_by=owner,
             updated_by=owner,
             published_at=SEED_TIME if status == "PUBLISHED" else None,
+            next_review_date=_REVIEW_DATES.get(key),
             **stamp,
         )
         entries[key] = entry

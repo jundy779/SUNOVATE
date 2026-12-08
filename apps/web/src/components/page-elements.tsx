@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useId } from "react";
 import { DEADLINE_LABELS, type DeadlineState } from "@sunovate/shared-types";
 import { UiIcon } from "@/components/ui-icons";
-import { classificationLabel } from "@/lib/ui-labels";
+import { classificationLabel, reviewStateLabel } from "@/lib/ui-labels";
 
 export function PageHeader({
   eyebrow,
@@ -46,6 +46,12 @@ const DEADLINE_TONES: Record<DeadlineState, Tone> = {
 export function DeadlineTag({ state }: { state: DeadlineState | null }) {
   if (!state) return <StatusTag>Tanpa tenggat</StatusTag>;
   return <StatusTag tone={DEADLINE_TONES[state]}>{DEADLINE_LABELS[state]}</StatusTag>;
+}
+
+const REVIEW_TONES: Record<string, Tone> = { OVERDUE: "risk", DUE_SOON: "warning", SCHEDULED: "neutral" };
+
+export function ReviewTag({ state }: { state: string | null | undefined }) {
+  return <StatusTag tone={state ? (REVIEW_TONES[state] ?? "neutral") : "neutral"}>{reviewStateLabel(state)}</StatusTag>;
 }
 
 export function ClassificationTag({ code }: { code: string }) {
