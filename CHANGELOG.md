@@ -9,6 +9,14 @@
   - Dokumen Rahasia (daftar, kelola, baca) dan Panduan: label di atas judul halaman kini memakai pil emas seperti halaman lain sejak penggabungan wireframe (DEC-20261202-01).
 - Tanpa perubahan API, data, atau test.
 - Validasi aktual (Linux): `pnpm validate` lulus (frontend 66, backend 575 lulus dan 40 dilewati, build produksi); `pnpm e2e` 20 lulus; pemeriksaan otomatis luapan horizontal di 16 halaman pada dua ukuran layar bersih; tangkapan layar Ringkasan, detail pengetahuan, dan Dokumen Rahasia diperiksa.
+- Validasi aktual (Windows 11, 2026-12-18):
+  - `git am` patch 0066 bersih di atas `c351248`, menjadi `49c65bd` (10 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 66 test frontend (16 berkas), backend 574 lulus dan 41 dilewati, serta build produksi (33 halaman).
+  - `pnpm api:dev` dijalankan ulang dengan data contoh segar, lalu `pnpm e2e` lulus 20/20.
+  - Cek tampilan di 1366×768:
+    - `/dashboard` sebagai `sim.staff.pppsun`: di tabel "Perlu ditindaklanjuti", kedua tautan "Lihat" utuh, satu baris, dan tidak terpotong. Judul "Pengetahuan terbaru" dan "Perlu ditindaklanjuti" masing-masing satu baris.
+    - Entri "SIMULASI - Catatan Materi Edukasi SUN Ritel" dari `/knowledge?tinjau=perlu`: baris "Tinjau ulang" menampilkan "20 Okt 2026" dan "Lewat jadwal tinjau" sebaris, tanpa titik tengah.
+    - `/dokumen-rahasia` sebagai `sim.lead.psun` (Ketua Tim Simulasi PSUN): label "Dokumen rahasia" berupa pil emas (`page-pill`, latar #C9A227, sudut membulat penuh).
 
 ## 2026-12-08 — Tanggal tinjau ulang pengetahuan (sisa permintaan rapat 6 Oktober)
 
