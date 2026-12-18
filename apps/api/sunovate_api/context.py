@@ -14,6 +14,7 @@ from .providers.development import DevelopmentIdentityProvider
 from .providers.registry import Providers, build_providers
 from .secure.crypto import LocalDevelopmentKeyProvider
 from .secure.vault import SecureVault, seed_simulated_vault
+from .store.dataset import build_dataset
 from .store.records import User
 from .store.repository import DataBackend, Repository
 from .store.simulated import SimulatedBackend, SimulatedStore
@@ -88,7 +89,8 @@ def build_runtime(
 
             backend = PostgresBackend(settings.database_url)
         else:
-            backend = SimulatedBackend(SimulatedStore())
+            # Demo data follows the calendar: seed dates move with today (DEC-20261218-01).
+            backend = SimulatedBackend(SimulatedStore(build_dataset(anchor=clock())))
     # Only the ephemeral development key provider exists; a TPM provider is required before any
     # real RAHASIA document is stored (ADR-020, OQ-42).
     vault = SecureVault(LocalDevelopmentKeyProvider())

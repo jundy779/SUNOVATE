@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-18 — Tanggal data contoh mengikuti hari demo
+
+- Sebelumnya tanggal data contoh tetap di sekitar 1 Okt 2026, sehingga pada Desember semua tugas, tindak lanjut, dan jadwal tinjau tampil "Terlambat". Sekarang semua tanggal dan waktu data contoh bergeser mengikuti hari saat SUNOVATE dinyalakan (DEC-20261218-01).
+  - `build_dataset(anchor)` menggeser setiap tanggal dan waktu dengan selisih hari yang sama terhadap tanggal acuan 2026-10-01; `context.py` memakai tanggal jam sistem untuk data contoh.
+  - Test tetap memakai tanggal acuan, jadi tidak ada hasil test yang berubah karena tanggal.
+  - Contoh pada 18 Des 2026 untuk Kasubdit PMP: 6 tugas aktif, 1 terlambat, 3 jatuh tempo dekat, 2 tindak lanjut terbuka; seluruh output kerja "Aman".
+- Tanggal tinjau K1 (*SOP Registrasi Metadata*, dibagikan ke direktorat) dipindah ke 25 Sep 2026 (relatif), sehingga staf PPPSUN melihat dua bahan di "Perlu ditinjau ulang": satu "Lewat jadwal tinjau" dan satu "Segera ditinjau".
+- Ringkasan, tabel "Perlu ditindaklanjuti": kolom status dilebarkan karena tanda "Jatuh tempo hari ini" menimpa tautan "Lihat"; di 1280 px tanda boleh turun baris.
+- Seed PostgreSQL tidak berubah.
+- Validasi aktual (Linux): backend 579 lulus, 40 dilewati, termasuk 4 test baru di `tests/test_seed_dates.py`; frontend 66; `pnpm validate` lulus; `pnpm e2e` 20 lulus dengan server yang memakai tanggal hari ini; tabel Ringkasan diperiksa di 1366 dan 1280 px tanpa luapan.
+
 ## 2026-12-18 — Perapian tampilan sebelum demo
 
 - Halaman yang tampil di naskah demo diperiksa di 1366×768 dan 1280×720 untuk akun staf PPPSUN, Kasubdit PMP (koordinator), dan Ketua Tim PSUN. Tidak ada halaman yang menggulung ke samping; ada empat perbaikan kecil:

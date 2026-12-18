@@ -11,8 +11,8 @@ and MONEV have no seeded records; SUN Tematik has no invented function (OQ-01).
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from dataclasses import dataclass, field, fields, is_dataclass
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid5
 
@@ -152,10 +152,11 @@ _USERS = [
     ("sim.readonly.dhtv", "Pembaca Simulasi DHTV", "read_only", "DHTV", "INTERNAL"),
 ]
 
-# Periodic review dates for the demo (DEC-20261208-01): K2 is already past its date, K5 falls due
-# soon after the test reference date, K1 is scheduled; the rest have no date yet.
+# Periodic review dates for the demo (DEC-20261208-01, DEC-20261218-01): K1 (shared with the
+# directorate) and K2 (PPSUN only) are past their date and K5 (PPPSUN) falls due soon after the
+# reference date, so every demo account sees both tags; the rest have no date yet.
 _REVIEW_DATES: dict[str, date] = {
-    "K1": date(2027, 1, 5),
+    "K1": date(2026, 9, 25),
     "K2": date(2026, 9, 30),
     "K5": date(2026, 10, 20),
 }
@@ -446,7 +447,32 @@ def _checksum(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def build_dataset() -> Dataset:  # noqa: PLR0915 - linear dataset definition
+def build_dataset(anchor: date | None = None) -> Dataset:
+    """The SIMULATED_DATA dataset, dated around REFERENCE_DATE or, with ``anchor``, around that day.
+
+    Every seed date is written relative to REFERENCE_DATE (2026-10-01), the date tests freeze the
+    clock at. A running demo passes today's date, and every date and timestamp moves by the same
+    number of days, so deadlines, milestones and review dates keep their mix of overdue, due soon
+    and on track instead of all turning overdue as the calendar advances (DEC-20261218-01).
+    """
+    ds = _build()
+    if anchor is not None and anchor != REFERENCE_DATE:
+        _shift_dates(ds, anchor - REFERENCE_DATE)
+    return ds
+
+
+def _shift_dates(ds: Dataset, delta: timedelta) -> None:
+    for group in fields(ds):
+        for record in getattr(ds, group.name):
+            if not is_dataclass(record):
+                continue
+            for item in fields(record):
+                value = getattr(record, item.name)
+                if isinstance(value, date):  # datetime is a date too
+                    object.__setattr__(record, item.name, value + delta)
+
+
+def _build() -> Dataset:  # noqa: PLR0915 - linear dataset definition
     ds = Dataset()
     stamp: dict[str, Any] = {"created_at": SEED_TIME, "updated_at": SEED_TIME}
 

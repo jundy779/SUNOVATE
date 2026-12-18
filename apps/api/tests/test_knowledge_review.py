@@ -25,7 +25,7 @@ def test_review_state_is_derived_from_the_date() -> None:
     k2, k5, k1 = (_entry(client, headers, i) for i in (K2, K5, K1))
     assert (k2["nextReviewDate"], k2["reviewState"]) == ("2026-09-30", "OVERDUE")
     assert (k5["nextReviewDate"], k5["reviewState"]) == ("2026-10-20", "DUE_SOON")
-    assert (k1["nextReviewDate"], k1["reviewState"]) == ("2027-01-05", "SCHEDULED")
+    assert (k1["nextReviewDate"], k1["reviewState"]) == ("2026-09-25", "OVERDUE")
     k4 = _entry(client, headers, K4)
     assert k4["nextReviewDate"] is None and k4["reviewState"] is None
 
@@ -35,11 +35,11 @@ def test_list_filter_and_dashboard_count_only_readable_entries() -> None:
     coordinator = login(client, "sim.coordinator")
     listed = client.get(API, params={"review": "ATTENTION", "pageSize": 100}, headers=coordinator)
     assert listed.status_code == 200, listed.text
-    assert {item["id"] for item in listed.json()["data"]} == {K2, K5}
+    assert {item["id"] for item in listed.json()["data"]} == {K1, K2, K5}
     overdue = client.get(API, params={"review": "OVERDUE"}, headers=coordinator).json()["data"]
-    assert [item["id"] for item in overdue] == [K2]
+    assert {item["id"] for item in overdue} == {K1, K2}
     summary = client.get("/api/v1/dashboard/summary", headers=coordinator).json()["data"]
-    assert summary["metrics"]["knowledgeReviewDue"] == 2
+    assert summary["metrics"]["knowledgeReviewDue"] == 3
 
     # K2 is a PPSUN team-only entry: a PPPSUN staff member neither sees nor counts it.
     staff = login(client, "sim.staff.pppsun")
@@ -47,7 +47,7 @@ def test_list_filter_and_dashboard_count_only_readable_entries() -> None:
         item["id"]
         for item in client.get(API, params={"review": "ATTENTION"}, headers=staff).json()["data"]
     }
-    assert K2 not in staff_ids and K5 in staff_ids
+    assert staff_ids == {K1, K5}
     staff_summary = client.get("/api/v1/dashboard/summary", headers=staff).json()["data"]
     assert staff_summary["metrics"]["knowledgeReviewDue"] == len(staff_ids)
 

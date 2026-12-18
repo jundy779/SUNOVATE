@@ -304,6 +304,18 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261218-01
+
+- **Open question:** Tidak ada (persiapan demo)
+- **Tanggal jawaban:** 2026-12-18
+- **Sumber:** Pemeriksaan tampilan sebelum demo: karena tanggal data contoh tetap (sekitar 1 Okt 2026), pada Desember seluruh tugas, tindak lanjut, dan jadwal tinjau tampil "Terlambat". Project lead meminta tanggal data contoh mengikuti hari demo.
+- **Jawaban:** Tanggal data contoh mengikuti kalender saat SUNOVATE berjalan dengan data contoh.
+- **Keputusan:** Semua tanggal dan waktu data contoh ditulis relatif terhadap tanggal acuan 2026-10-01. `build_dataset(anchor)` menggeser semuanya dengan selisih hari yang sama; runtime data contoh memakai tanggal jam sistem saat server dinyalakan, sedangkan test tetap memakai tanggal acuan sehingga hasilnya tidak berubah. Campuran status (terlambat, jatuh tempo dekat, aman; lewat jadwal tinjau dan segera ditinjau) karenanya sama pada hari apa pun. Seed PostgreSQL tidak berubah. Tanggal tinjau K1 dipindah ke 25 Sep 2026 (lewat jadwal) supaya setiap akun demo melihat kedua tanda tinjau ulang.
+- **Status:** CONFIRMED (project lead)
+- **Dampak:** `store/dataset.py`, `context.py`, naskah demo babak 4
+- **ADR/BR terkait:** DEC-20261208-01
+- **Tindak lanjut:** jalankan ulang SUNOVATE pada pagi hari demo agar tanggal mengikuti hari itu.
+
 ### DEC-20261208-01
 
 - **Open question:** Tidak ada (permintaan rapat 2026-10-06; terkait OQ-13 untuk kebijakan retensi)
