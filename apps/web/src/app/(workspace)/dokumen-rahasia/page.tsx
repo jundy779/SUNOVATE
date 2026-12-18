@@ -16,7 +16,7 @@ export default async function SecureDocumentsPage() {
     <div className="sv">
       <header className="db-masthead">
         <div>
-          <p className="kicker">Dokumen rahasia</p>
+          <p className="kicker page-pill">Dokumen rahasia</p>
           <h1>Dokumen yang boleh Anda baca</h1>
           <p className="db-standfirst">
             Dokumen di halaman ini hanya dapat dibaca. Tidak tersedia unduhan, salinan, atau cetak, dan setiap halaman

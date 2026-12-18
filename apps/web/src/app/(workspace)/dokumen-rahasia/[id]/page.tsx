@@ -25,7 +25,7 @@ export default async function SecureDocumentPage({ params }: { params: Promise<{
     <div className="sv">
       <Link className="text-link" href="/dokumen-rahasia">Kembali ke daftar dokumen rahasia</Link>
       <header className="sv-head">
-        <p className="kicker">{classificationLabel(document.classificationCode)}, tim {document.ownerTeamCode}</p>
+        <p className="kicker page-pill">{classificationLabel(document.classificationCode)}, tim {document.ownerTeamCode}</p>
         <h1>{document.title}</h1>
       </header>
       <SecureViewer documentId={document.id} pageCount={document.pageCount} title={document.title} />

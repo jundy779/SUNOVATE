@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-18 — Perapian tampilan sebelum demo
+
+- Halaman yang tampil di naskah demo diperiksa di 1366×768 dan 1280×720 untuk akun staf PPPSUN, Kasubdit PMP (koordinator), dan Ketua Tim PSUN. Tidak ada halaman yang menggulung ke samping; ada empat perbaikan kecil:
+  - Ringkasan, tabel "Perlu ditindaklanjuti": tautan "Lihat" terpotong di tepi kanan dan tabel menggulung ke samping di 1280. Lebar minimum tabel turun dari 640 ke 600 px, kolom tindakan dilebarkan, dan tautan tidak lagi turun baris.
+  - Ringkasan, kartu "Pengetahuan terbaru": judulnya terpecah dua baris karena berbagi tempat dengan "Lihat semua". Tautan kini pindah ke bawah judul bila ruang sempit.
+  - Detail pengetahuan, baris "Tinjau ulang": tanggal dan tanda status kini sebaris, tanpa titik tengah (catatan validasi patch 0065).
+  - Dokumen Rahasia (daftar, kelola, baca) dan Panduan: label di atas judul halaman kini memakai pil emas seperti halaman lain sejak penggabungan wireframe (DEC-20261202-01).
+- Tanpa perubahan API, data, atau test.
+- Validasi aktual (Linux): `pnpm validate` lulus (frontend 66, backend 575 lulus dan 40 dilewati, build produksi); `pnpm e2e` 20 lulus; pemeriksaan otomatis luapan horizontal di 16 halaman pada dua ukuran layar bersih; tangkapan layar Ringkasan, detail pengetahuan, dan Dokumen Rahasia diperiksa.
+
 ## 2026-12-08 — Tanggal tinjau ulang pengetahuan (sisa permintaan rapat 6 Oktober)
 
 - Rapat 2026-10-06 meminta pengetahuan yang sudah tervalidasi ditinjau ulang berkala agar yang usang diperbarui atau diarsipkan (DEC-20261208-01, FR-63).

@@ -20,7 +20,7 @@ export default async function ManageSecureAccessPage() {
       <Link className="text-link" href="/dokumen-rahasia">Kembali ke daftar dokumen rahasia</Link>
       <header className="db-masthead">
         <div>
-          <p className="kicker">Dokumen rahasia</p>
+          <p className="kicker page-pill">Dokumen rahasia</p>
           <h1>Kelola akses baca</h1>
           <p className="db-standfirst">
             Pembaca dokumen rahasia ditentukan oleh ketua tim pemilik dokumen dan oleh Kasubdit PMP untuk seluruh tim.

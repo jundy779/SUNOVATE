@@ -146,15 +146,15 @@
 .db-block { min-width: 0; padding: 1.4rem 1.5rem 1.5rem; border: 1px solid var(--line); background: var(--white); }
 .db-block .ed-head { margin-top: -.15rem; }
 .db-grid > aside { align-self: start; }
-.db-table table { min-width: 640px; }
+.db-table table { min-width: 600px; }
 .db-table table { table-layout: fixed; }
 .db-table th, .db-table td { padding: .75rem .9rem .75rem 0; }
-.db-table th:nth-child(1) { width: 40%; }
+.db-table th:nth-child(1) { width: 36%; }
 .db-table th:nth-child(2) { width: 22%; }
 .db-table th:nth-child(3), .db-table th:nth-child(4) { width: 15%; }
-.db-table th:nth-child(5) { width: 8%; }
+.db-table th:nth-child(5) { width: 12%; }
 .db-table td:nth-child(3), .db-table td:nth-child(4) { white-space: nowrap; }
-.db-table td:last-child { padding-right: 0; text-align: right; }
+.db-table td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
 .db-table th { background: transparent; border-bottom: 1px solid var(--navy); color: var(--navy); font-size: .76rem; letter-spacing: 0; text-transform: none; white-space: normal; }
 .db-table td strong { display: block; color: var(--navy); }
 .db-table td small { display: block; margin-top: .2rem; color: var(--muted); font-size: .74rem; }

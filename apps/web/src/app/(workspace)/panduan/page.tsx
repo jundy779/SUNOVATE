@@ -13,7 +13,7 @@ export default async function GuidePage() {
     <div className="guide">
       <header className="db-masthead">
         <div>
-          <p className="kicker">Panduan singkat</p>
+          <p className="kicker page-pill">Panduan singkat</p>
           <h1>Cara memakai SUNOVATE</h1>
           <p className="db-standfirst">
             Langkah dasar untuk pekerjaan yang paling sering dilakukan. Panduan yang tampil menyesuaikan kewenangan akun

@@ -76,8 +76,8 @@ export default async function KnowledgeDetailPage({
         </div>
         <div>
           <dt>Tinjau ulang</dt>
-          <dd>
-            {entry.nextReviewDate ? `${formatDate(entry.nextReviewDate)} · ` : ""}
+          <dd className="review-inline">
+            {entry.nextReviewDate ? <span>{formatDate(entry.nextReviewDate)}</span> : null}
             <ReviewTag state={entry.reviewState} />
           </dd>
         </div>

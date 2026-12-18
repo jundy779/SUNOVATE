@@ -76,6 +76,8 @@
 .db-block-knowledge > .ed-head { margin: 0; padding: 1.2rem 1.5rem; background: var(--navy); }
 .db-block-knowledge > .ed-head::before { left: 1.5rem; }
 .db-block-knowledge > .ed-head h2 { color: var(--white); }
+.db-block-knowledge > .ed-head-split { flex-wrap: wrap; align-items: flex-start; gap: .5rem 1rem; }
+.db-block-knowledge > .ed-head-split > div { flex: 1 1 12rem; }
 .db-block-knowledge > .ed-head p { color: var(--line); }
 .db-block-knowledge > .ed-head a { color: var(--white); }
 .db-block-knowledge .db-headlines, .db-block-knowledge .empty-state { margin: 0 1.5rem 1.5rem; }

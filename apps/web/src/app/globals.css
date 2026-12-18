@@ -297,6 +297,8 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
 .workflow-feedback, .workflow-waiting, .workflow-history { margin: 0; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--navy); font-size: .76rem; }
 .workflow-feedback { border-left: 3px solid var(--success); }
 .workflow-waiting { border-left: 3px solid var(--gold); }
+.review-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.review-inline .status { white-space: nowrap; }
 .review-schedule { margin-top: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--gold); background: var(--white); box-shadow: var(--shadow); }
 .review-schedule > header { padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); }
 .review-schedule h2, .review-schedule header p { margin: 0; }
