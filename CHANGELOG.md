@@ -10,6 +10,15 @@
 - Ringkasan, tabel "Perlu ditindaklanjuti": kolom status dilebarkan karena tanda "Jatuh tempo hari ini" menimpa tautan "Lihat"; di 1280 px tanda boleh turun baris.
 - Seed PostgreSQL tidak berubah.
 - Validasi aktual (Linux): backend 579 lulus, 40 dilewati, termasuk 4 test baru di `tests/test_seed_dates.py`; frontend 66; `pnpm validate` lulus; `pnpm e2e` 20 lulus dengan server yang memakai tanggal hari ini; tabel Ringkasan diperiksa di 1366 dan 1280 px tanpa luapan.
+- Validasi aktual (Windows 11, 2026-12-18):
+  - `git am` patch 0067 bersih di atas `0cc6bb2`, menjadi `063fb06` (8 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 66 test frontend (16 berkas), backend 578 lulus dan 41 dilewati (bertambah 4 dari 574), serta build produksi (33 halaman).
+  - Server API lama dimatikan dan `pnpm api:dev` dijalankan ulang, lalu `pnpm e2e` lulus 20/20.
+  - `pnpm api:dev` dijalankan ulang sekali lagi untuk data segar, lalu dicek di browser pada 1366×768:
+    - `/dashboard` sebagai `sim.coordinator`: tabel "Perlu ditindaklanjuti" menampilkan "Menampilkan 1–5 dari 6". Halaman 1 berisi campuran status: 15 Des dan 17 Des "Terlambat", 18 Des "Jatuh tempo hari ini", serta 20 Des dan 21 Des "Jatuh tempo dekat".
+    - Di tabel yang sama, tidak ada tanda status yang menimpa tautan "Lihat". Kelima tautan berada di dalam kartu, dan tabel tidak menggulung ke samping. Tanda "Jatuh tempo hari ini" turun menjadi dua baris, sesuai catatan di atas.
+    - `/work-monitoring`: kelima output kerja bertanggal setelah hari ini (17 Jan 2027 sampai 08 Mar 2027) dan semuanya berstatus "Aman".
+    - `/knowledge?tinjau=perlu` sebagai `sim.staff.pppsun`: dua bahan tampil, "SOP Registrasi Metadata Dokumen Pengetahuan" dengan tanda "Lewat jadwal tinjau" dan "Catatan Materi Edukasi SUN Ritel" dengan tanda "Segera ditinjau".
 
 ## 2026-12-18 — Perapian tampilan sebelum demo
 
