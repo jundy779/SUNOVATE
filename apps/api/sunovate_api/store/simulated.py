@@ -36,6 +36,7 @@ from .records import (
     PendingMatter,
     Permission,
     Record,
+    RegulationRelation,
     RevokedToken,
     Role,
     SecureDocumentReader,
@@ -72,6 +73,11 @@ def _natural[R: Record](items: Iterable[R]) -> list[R]:
     return sorted(items, key=lambda r: (r.created_at, r.id))
 
 
+def _relation_key(r: RegulationRelation) -> tuple[UUID, UUID, str, str]:
+    """Mirrors the PostgreSQL unique index (source, target, type, coalesce(scope, ''))."""
+    return (r.source_entry_id, r.target_entry_id, r.relation_type, r.scope_text or "")
+
+
 class SimulatedStore:
     def __init__(self, dataset: Dataset | None = None) -> None:
         ds = dataset or build_dataset()
@@ -105,6 +111,7 @@ class SimulatedStore:
         self._secure_readers: dict[tuple[UUID, UUID], SecureDocumentReader] = {
             (r.document_id, r.user_id): r for r in ds.secure_readers
         }
+        self._relations: dict[UUID, RegulationRelation] = _index(ds.regulation_relations)
         self._conversations: dict[UUID, AiConversation] = {}
         self._messages: dict[UUID, AiMessage] = {}
         self._citations: list[AiCitation] = []
@@ -204,6 +211,28 @@ class SimulatedStore:
     def remove_secure_reader(self, document_id: UUID, user_id: UUID) -> bool:
         self._require_transaction()
         return self._secure_readers.pop((document_id, user_id), None) is not None
+
+    def regulation_relations(self, entry_id: UUID) -> list[RegulationRelation]:
+        with self.lock:
+            return _natural(
+                r
+                for r in self._relations.values()
+                if entry_id in (r.source_entry_id, r.target_entry_id)
+            )
+
+    def add_regulation_relation(self, relation: RegulationRelation) -> bool:
+        self._require_transaction()
+        key = _relation_key(relation)
+        with self.lock:
+            if any(_relation_key(r) == key for r in self._relations.values()):
+                return False
+            self._relations[relation.id] = relation
+            return True
+
+    def remove_regulation_relation(self, relation_id: UUID) -> RegulationRelation | None:
+        self._require_transaction()
+        with self.lock:
+            return self._relations.pop(relation_id, None)
 
     def principal_facts(self, user_id: UUID) -> PrincipalFacts | None:
         with self.lock:

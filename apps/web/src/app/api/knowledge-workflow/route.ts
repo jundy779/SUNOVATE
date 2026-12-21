@@ -5,28 +5,32 @@ import { apiRequest, ApiRequestError } from "@/lib/api";
 const KNOWLEDGE_PATH = /^\/knowledge\/[0-9a-f-]{36}(\/submit)?$/;
 const REVIEW_PATH = /^\/knowledge\/[0-9a-f-]{36}\/review-schedule$/;
 const DECISION_PATH = /^\/approvals\/[0-9a-f-]{36}\/decision$/;
+const RELATION_ADD_PATH = /^\/knowledge\/[0-9a-f-]{36}\/relations$/;
+const RELATION_REMOVE_PATH = /^\/knowledge\/[0-9a-f-]{36}\/relations\/[0-9a-f-]{36}$/;
 
 export async function POST(request: Request) {
   const blocked = rejectCrossSite(request, { json: true });
   if (blocked) return blocked;
   const payload = (await request.json()) as {
     path?: string;
-    method?: "POST" | "PATCH";
+    method?: "POST" | "PATCH" | "DELETE";
     body?: unknown;
   };
   const validKnowledgeUpdate = payload.method === "PATCH" && payload.path && KNOWLEDGE_PATH.test(payload.path) && !payload.path.endsWith("/submit");
   const validKnowledgeSubmit = payload.method === "POST" && payload.path && KNOWLEDGE_PATH.test(payload.path) && payload.path.endsWith("/submit");
   const validDecision = payload.method === "POST" && payload.path && DECISION_PATH.test(payload.path);
   const validReview = payload.method === "POST" && payload.path && REVIEW_PATH.test(payload.path);
-  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validDecision && !validReview) {
+  const validRelationAdd = payload.method === "POST" && payload.path && RELATION_ADD_PATH.test(payload.path);
+  const validRelationRemove = payload.method === "DELETE" && payload.path && RELATION_REMOVE_PATH.test(payload.path);
+  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validDecision && !validReview && !validRelationAdd && !validRelationRemove) {
     return NextResponse.json({ message: "Permintaan pengetahuan tidak valid" }, { status: 400 });
   }
   const path = payload.path as string;
-  const method = payload.method as "POST" | "PATCH";
+  const method = payload.method as "POST" | "PATCH" | "DELETE";
   try {
     const result = await apiRequest(path, {
       method,
-      body: JSON.stringify(payload.body ?? {}),
+      body: method === "DELETE" ? undefined : JSON.stringify(payload.body ?? {}),
     });
     return NextResponse.json(result);
   } catch (error) {

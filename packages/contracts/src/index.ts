@@ -45,6 +45,18 @@ export interface Principal {
 
 export type KnowledgeReviewState = "OVERDUE" | "DUE_SOON" | "SCHEDULED";
 
+export type KnowledgeRelationType = "AMENDS" | "REVOKES" | "IMPLEMENTS" | "REFERENCES" | "SUPERSEDES";
+
+export interface KnowledgeRelation {
+  id: string;
+  relationType: KnowledgeRelationType;
+  /** OUTGOING: this entry acts on the other; INCOMING: the other acts on this entry. */
+  direction: "OUTGOING" | "INCOMING";
+  scopeText: string | null;
+  note: string | null;
+  entry: { id: string; title: string; knowledgeType: string; lifecycleStatus: KnowledgeStatus };
+}
+
 export interface KnowledgeEntry {
   id: string;
   title: string;
@@ -65,6 +77,8 @@ export interface KnowledgeEntry {
   reviewState?: KnowledgeReviewState | null;
   /** Cover and metadata only: no document text is stored (DEC-20261221-01). */
   metadataOnly?: boolean;
+  /** Relations whose other side the reader may see (DEC-20261221-02). */
+  relations?: KnowledgeRelation[];
   sections?: { index: number; sectionLabel: string; content: string }[];
   documents?: { id: string; title: string; provider: string; providerLocation: string }[];
 }

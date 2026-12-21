@@ -14,6 +14,7 @@ import { apiGet } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { knowledgeStatusLabel, knowledgeTypeLabel } from "@/lib/ui-labels";
 import { KnowledgeWorkflow } from "./knowledge-workflow";
+import { KnowledgeRelations } from "./relations";
 import { ReviewSchedule } from "./review-schedule";
 
 export default async function KnowledgeDetailPage({
@@ -29,6 +30,10 @@ export default async function KnowledgeDetailPage({
   const approvals = principal.permissions.includes("approval:request") || principal.permissions.includes("approval:decide")
     ? (await apiGet<ApprovalRequest[]>("/approvals?pageSize=100")).data
     : [];
+  const relationOptions =
+    principal.permissions.includes("knowledge:update")
+      ? (await apiGet<KnowledgeEntry[]>("/knowledge?pageSize=100")).data.map((item) => ({ id: item.id, title: item.title }))
+      : [];
   const approval = approvals.find((item) => item.requestType === "KNOWLEDGE_PUBLICATION" && item.targetEntityId === entry.id) ?? null;
 
   return (
@@ -94,6 +99,7 @@ export default async function KnowledgeDetailPage({
 
       <KnowledgeWorkflow entry={entry} principal={principal} approval={approval} />
       <ReviewSchedule entry={entry} principal={principal} />
+      <KnowledgeRelations entry={entry} principal={principal} options={relationOptions} />
 
       {entry.metadataOnly ? (
         <Panel title="Hanya sampul dan metadata" eyebrow="Dokumen sangat terbatas">

@@ -71,6 +71,7 @@ from .records import (
     PendingMatter,
     Permission,
     Record,
+    RegulationRelation,
     RevokedToken,
     Role,
     SecureDocumentReader,
@@ -116,6 +117,7 @@ _TABLES: Final[dict[type[Record], Table]] = {
     AiFeedback: _table(m.AiFeedback),
     SecureDocumentReader: _table(m.SecureDocumentReader),
     RevokedToken: _table(m.RevokedToken),
+    RegulationRelation: _table(m.RegulationRelation),
 }
 
 # Record types accepted by insert() (design 5.1); anything else -> TypeError.
@@ -378,6 +380,36 @@ class PostgresRepository:
             .returning(table.c.id)
         )
         return self._execute(statement).first() is not None
+
+    def regulation_relations(self, entry_id: UUID) -> list[RegulationRelation]:
+        table, query = self._select(RegulationRelation)
+        query = query.where(
+            or_(table.c.source_entry_id == entry_id, table.c.target_entry_id == entry_id)
+        ).order_by(table.c.created_at, table.c.id)
+        return [_from_row(RegulationRelation, row) for row in self._rows(query)]
+
+    def add_regulation_relation(self, relation: RegulationRelation) -> bool:
+        self._require_transaction()
+        table = _TABLES[RegulationRelation]
+        statement = (
+            pg_insert(table)
+            .values(**_to_row(relation, table))
+            .on_conflict_do_nothing()
+            .returning(table.c.id)
+        )
+        return self._execute(statement).first() is not None
+
+    def remove_regulation_relation(self, relation_id: UUID) -> RegulationRelation | None:
+        self._require_transaction()
+        table = _TABLES[RegulationRelation]
+        names = _mapped_names(RegulationRelation, table)
+        statement = (
+            delete(table)
+            .where(table.c.id == relation_id)
+            .returning(*(table.c[name] for name in names))
+        )
+        row = self._execute(statement).mappings().first()
+        return None if row is None else _from_row(RegulationRelation, row)
 
     def principal_facts(self, user_id: UUID) -> PrincipalFacts | None:
         user = self.user(user_id)

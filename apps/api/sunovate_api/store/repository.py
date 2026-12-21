@@ -27,6 +27,7 @@ from .records import (
     KnowledgeEntry,
     Permission,
     Record,
+    RegulationRelation,
     Role,
     Team,
     User,
@@ -113,6 +114,11 @@ class Repository(Protocol):
     ) -> bool: ...  # False when the grant already existed
 
     def remove_secure_reader(self, document_id: UUID, user_id: UUID) -> bool: ...
+
+    # Relations between knowledge entries (DEC-20261221-02). Writes require transaction().
+    def regulation_relations(self, entry_id: UUID) -> list[RegulationRelation]: ...
+    def add_regulation_relation(self, relation: RegulationRelation) -> bool: ...  # False if exists
+    def remove_regulation_relation(self, relation_id: UUID) -> RegulationRelation | None: ...
     def principal_facts(self, user_id: UUID) -> PrincipalFacts | None: ...
     def roles(self) -> list[Role]: ...
     def permissions(self) -> list[Permission]: ...

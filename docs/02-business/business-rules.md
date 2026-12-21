@@ -97,7 +97,7 @@ Konflik dengan aturan yang sudah ada:
 
 ## Regulasi dan Sitasi
 
-Aturan BR-40 sampai BR-45 berasal dari telaah Kompilasi Peraturan SUN terhadap dokumentasi (lihat bagian "Asal Temuan Kompilasi Peraturan" di [open-questions](../00-project/open-questions.md)). Seluruhnya **PROPOSED**; belum ada penegakan di kode.
+Aturan BR-40 sampai BR-45 berasal dari telaah Kompilasi Peraturan SUN terhadap dokumentasi (lihat bagian "Asal Temuan Kompilasi Peraturan" di [open-questions](../00-project/open-questions.md)). Seluruhnya **PROPOSED**. Sejak DEC-20261221-02 kode menegakkan bagian dari BR-40 dan BR-42: relasi (termasuk `REVOKES` dengan cakupan Pasal/ayat) dicatat dan ditampilkan, tetapi tidak pernah mengubah status siklus hidup atau status hukum entri mana pun.
 
 | ID | Aturan | Label | Sumber |
 |---|---|---|---|

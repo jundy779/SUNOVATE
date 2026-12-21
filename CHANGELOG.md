@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-21 — Keterkaitan antarperaturan
+
+- Relasi antarentri pengetahuan kini dapat dicatat, dilihat, dan dihapus (FR-16, DEC-20261221-02, TASK-060). Tabelnya sudah ada sejak skema awal, tetapi belum punya API.
+  - `POST /knowledge/{id}/relations`: tipe Mengubah, Mencabut, Melaksanakan, Merujuk, atau Menggantikan; cakupan Pasal/ayat dan catatan opsional. Perlu `knowledge:update` dan cakupan tulis tim pemilik entri sumber; entri tujuan harus dapat dibaca.
+  - `DELETE /knowledge/{id}/relations/{relationId}`: hanya relasi yang dicatat dari entri itu.
+  - Audit `RELATION_ADD` dan `RELATION_REMOVE`.
+  - Migrasi `0008_regulation_relation_scope`: kolom `scope_text`; constraint unik diganti indeks unik yang memuat cakupan, sehingga dua pencabutan sebagian berbeda cakupan dapat dicatat (contoh nyata: PMK 111/2024 Pasal 30 terhadap PMK 168/2019).
+- Detail pengetahuan: panel "Keterkaitan peraturan" menampilkan relasi dari sudut pandang entri yang dibaca, misalnya "Dicabut sebagian oleh … Cakupan: Pasal 10 ayat (2)". Pemilik dapat mencatat dan menghapus relasi dari panel itu.
+  - Relasi yang sisi lainnya tidak boleh dibaca disembunyikan seluruhnya.
+  - Relasi tidak mengubah status entri mana pun; panel menyatakan bahwa status berlaku tetap ditetapkan pemilik konten (BR-40, BR-42).
+- Data contoh K10 *SIMULASI - Contoh Peraturan Pengganti Sebagian* (PSUN, Publik, terbit) dan tiga relasi ke K8: K10 mencabut sebagian, K1 melaksanakan, K9 (hanya sampul) merujuk. Staf PPPSUN kini melihat empat entri di Basis Pengetahuan dan tidak melihat relasi dari K9.
+- Validasi aktual (Linux): backend 597 lulus, 40 dilewati (8 test baru di `tests/test_knowledge_relations.py`); frontend 67; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:check` lulus (32 tabel, `alembic check` bersih, upgrade dan downgrade sampai 0008); `pnpm db:test` 637 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 22 lulus dan skenario baru lulus lagi saat diulang pada server yang sama; panel diperiksa pada 1366 px.
+
 ## 2026-12-21 — Entri pengetahuan hanya sampul dan metadata
 
 - Permintaan rapat 2026-10-06: dokumen sangat sensitif, misalnya Juknis Penetapan Hasil Lelang, dicatat hanya sebagai sampul dan metadata (DEC-20261221-01, FR-64, TASK-059).

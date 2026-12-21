@@ -324,11 +324,14 @@ class KnowledgeTag(Base, TimestampMixin):
 class RegulationRelation(Base, TimestampMixin):
     __tablename__ = "regulation_relations"
     __table_args__ = (
-        UniqueConstraint(
+        # Revision 0008: two partial revocations of the same target may differ only in scope.
+        Index(
+            "uq_regulation_relations_source_target_type_scope",
             "source_entry_id",
             "target_entry_id",
             "relation_type",
-            name="uq_regulation_relations_source_target_type",
+            text("coalesce(scope_text, '')"),
+            unique=True,
         ),
         CheckConstraint(
             "relation_type IN ('AMENDS','REVOKES','IMPLEMENTS','REFERENCES','SUPERSEDES')",
@@ -339,6 +342,8 @@ class RegulationRelation(Base, TimestampMixin):
     source_entry_id: Mapped[uuid.UUID] = _fk("knowledge_entries.id", nullable=False)
     target_entry_id: Mapped[uuid.UUID] = _fk("knowledge_entries.id", nullable=False)
     relation_type: Mapped[str] = mapped_column(String(16))
+    # Revision 0008: articles concerned ("Pasal 10 ayat (2)"); NULL means the whole entry.
+    scope_text: Mapped[str | None] = mapped_column(String(255), nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by: Mapped[uuid.UUID | None] = _fk("users.id")
 

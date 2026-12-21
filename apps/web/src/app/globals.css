@@ -310,6 +310,23 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
 .review-schedule-form > p { margin: 0; font-size: .7rem; }
 .review-schedule-form > .workflow-actions { grid-column: 1 / -1; }
 @media (max-width: 640px) { .review-schedule-form { grid-template-columns: 1fr; } }
+.knowledge-relations { margin-top: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--navy); background: var(--white); box-shadow: var(--shadow); }
+.knowledge-relations > header { padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); }
+.knowledge-relations h2, .knowledge-relations header p { margin: 0; }
+.knowledge-relations header p { margin-top: .2rem; color: var(--muted); font-size: .72rem; }
+.relation-list { margin: 0; padding: 0; list-style: none; }
+.relation-list li { display: grid; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) auto; gap: .4rem 1rem; align-items: start; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); font-size: .77rem; }
+.relation-type { color: var(--navy); font-weight: 700; }
+.relation-target a { color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
+.relation-target small { display: block; margin-top: .2rem; color: var(--muted); font-size: .68rem; }
+.relation-list .button { min-height: 32px; padding: .35rem .7rem; font-size: .68rem; }
+.relation-empty { margin: 0; padding: .9rem 1.1rem; color: var(--muted); font-size: .76rem; }
+.relation-form { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 200px); gap: .6rem 1rem; align-items: end; padding: 1rem 1.1rem; border-top: 1px solid var(--line); background: var(--paper); }
+.relation-form label { display: grid; gap: .4rem; color: var(--navy); font-size: .7rem; font-weight: 700; }
+.relation-form select, .relation-form input { width: 100%; min-height: 38px; padding: .45rem .6rem; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--white); color: var(--ink); font: inherit; font-size: .76rem; }
+.relation-form > .workflow-actions { grid-column: 1 / -1; }
+.relation-policy { margin: 0; padding: .8rem 1.1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .7rem; }
+@media (max-width: 760px) { .relation-list li, .relation-form { grid-template-columns: 1fr; } }
 .approval-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); margin-top: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--navy); background: var(--line); gap: 1px; }
 .approval-summary div { display: grid; gap: .35rem; min-width: 0; padding: 1rem 1.1rem; background: var(--white); }
 .approval-summary strong { overflow-wrap: break-word; }

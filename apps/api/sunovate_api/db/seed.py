@@ -74,6 +74,7 @@ def plan(ds: Dataset) -> list[tuple[type[m.Base], list[dict[str, Any]]]]:
         (m.DocumentChunk, _rows(m.DocumentChunk, ds.chunks)),
         (m.Tag, tag_rows),
         (m.KnowledgeTag, knowledge_tags),
+        (m.RegulationRelation, _rows(m.RegulationRelation, ds.regulation_relations)),
         (m.WorkOutput, _rows(m.WorkOutput, ds.work_outputs)),
         (m.Task, _rows(m.Task, ds.tasks)),
         (m.Milestone, _rows(m.Milestone, ds.milestones)),

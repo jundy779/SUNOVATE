@@ -53,7 +53,7 @@ Diperiksa ulang 2026-10-06: `apps/api/sunovate_api/db/models.py` mendefinisikan 
 | 13 | `embedding_references` | `document_chunk_id`, `model_name`, `dimensions`, `embedding vector` | |
 | 14 | `tags` | `slug` (unik), `label` | |
 | 15 | `knowledge_tags` | `knowledge_entry_id`, `tag_id`, `position` (0002; urutan tag, 0-based) | |
-| 16 | `regulation_relations` | `source_entry_id`, `target_entry_id`, `relation_type`, `note`, `created_by` | |
+| 16 | `regulation_relations` | `source_entry_id`, `target_entry_id`, `relation_type`, `scope_text` (migrasi `0008`, DEC-20261221-02), `note`, `created_by`; indeks unik (sumber, tujuan, tipe, `coalesce(scope_text, '')`) | |
 | 17 | `work_outputs` | `title`, `description`, `status`, `priority`, `progress`, `start_date`, `target_date` | G |
 | 18 | `tasks` | `work_output_id`, `title`, `description`, `status`, `priority`, `progress`, `start_date`, `due_date`, `assignee_user_id` | G |
 | 19 | `milestones` | `work_output_id`, `title`, `status`, `due_date` | G |

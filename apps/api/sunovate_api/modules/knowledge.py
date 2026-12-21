@@ -13,7 +13,7 @@ from pydantic import Field, field_validator, model_validator
 from ..authz.dependencies import Ctx, require
 from ..authz.principal import Principal
 from ..context import AppContext
-from ..core.errors import ApiError, invalid_state, permission_denied
+from ..core.errors import ApiError, invalid_state, not_found, permission_denied
 from ..core.responses import ApiModel, Pagination, envelope, paginated, serialize
 from ..hermes.chunking import chunk_text
 from ..hermes.document_extraction import (
@@ -30,6 +30,7 @@ from ..store.records import (
     DocumentReference,
     DocumentVersion,
     KnowledgeEntry,
+    RegulationRelation,
 )
 from ._common import governed_view, readable_or_404
 
@@ -226,6 +227,7 @@ def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -
         for version in ctx.store.versions_of(doc.id)
     }
     view["documents"] = [serialize(d, exclude=("deleted_at",)) for d in allowed]
+    view["relations"] = _relations_view(ctx, principal, entry)
     # Defense in depth: a cover-only entry never shows text, even if a section slipped in.
     view["sections"] = (
         []
@@ -758,6 +760,140 @@ def schedule_review(
             },
         )
     return envelope(_view(ctx, updated))
+
+
+RelationType = Literal["AMENDS", "REVOKES", "IMPLEMENTS", "REFERENCES", "SUPERSEDES"]
+_RELATABLE = frozenset({"DRAFT", "IN_REVIEW", "PUBLISHED"})
+
+
+class KnowledgeRelationCreate(ApiModel):
+    target_entry_id: UUID
+    relation_type: RelationType
+    scope_text: Annotated[str, Field(min_length=1, max_length=255)] | None = None
+    note: Annotated[str, Field(min_length=1, max_length=500)] | None = None
+
+
+def _relations_view(
+    ctx: AppContext, principal: Principal, entry: KnowledgeEntry
+) -> list[dict[str, Any]]:
+    """Relations of ``entry`` whose other side the principal may read (DEC-20261221-02).
+
+    A relation to an unreadable entry is left out entirely, so neither its title nor its
+    existence leaks (BR-20).
+    """
+    items: list[dict[str, Any]] = []
+    for relation in ctx.store.regulation_relations(entry.id):
+        outgoing = relation.source_entry_id == entry.id
+        other_id = relation.target_entry_id if outgoing else relation.source_entry_id
+        other = ctx.store.get_governed(KnowledgeEntry, other_id)
+        if other is None or not ctx.authz.can_read(principal, other):
+            continue
+        items.append(
+            {
+                "id": relation.id,
+                "relationType": relation.relation_type,
+                "direction": "OUTGOING" if outgoing else "INCOMING",
+                "scopeText": relation.scope_text,
+                "note": relation.note,
+                "entry": {
+                    "id": other.id,
+                    "title": other.title,
+                    "knowledgeType": other.knowledge_type,
+                    "lifecycleStatus": other.lifecycle_status,
+                },
+            }
+        )
+    return items
+
+
+def _writable_source(ctx: AppContext, principal: Principal, entry_id: UUID) -> KnowledgeEntry:
+    entry = readable_or_404(ctx, principal, KnowledgeEntry, entry_id, "Knowledge")
+    if not ctx.authz.can_write(principal, entry):
+        ctx.authz.deny_write(principal, entry, "knowledge_entry")
+    if entry.lifecycle_status not in _RELATABLE:
+        raise invalid_state(
+            "Pengetahuan yang sudah diganti atau diarsipkan tidak diberi keterkaitan"
+        )
+    return entry
+
+
+@router.post("/{entry_id}/relations", status_code=201)
+def add_relation(
+    entry_id: UUID,
+    body: KnowledgeRelationCreate,
+    ctx: Ctx,
+    principal: Annotated[Principal, Depends(require("knowledge:update", resource="knowledge"))],
+) -> dict[str, Any]:
+    """Record that this entry amends, revokes, implements, refers to or replaces another.
+
+    Only the source entry's team writes the relation; the target must be readable. The relation
+    is information for readers: it never changes the lifecycle or legal status of either entry
+    (BR-40, BR-42).
+    """
+    if body.target_entry_id == entry_id:
+        raise ApiError(
+            422, "VALIDATION_ERROR", "Pengetahuan tidak dapat dikaitkan ke dirinya sendiri"
+        )
+    with ctx.store.transaction():
+        entry = _writable_source(ctx, principal, entry_id)
+        readable_or_404(ctx, principal, KnowledgeEntry, body.target_entry_id, "Knowledge")
+        relation = RegulationRelation(
+            source_entry_id=entry.id,
+            target_entry_id=body.target_entry_id,
+            relation_type=body.relation_type,
+            scope_text=body.scope_text,
+            note=body.note,
+            created_by=principal.user_id,
+            data_origin="USER_ENTERED",
+        )
+        if not ctx.store.add_regulation_relation(relation):
+            raise ApiError(409, "RELATION_EXISTS", "Keterkaitan yang sama sudah tercatat")
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="RELATION_ADD",
+            entity_type="knowledge_entry",
+            entity_id=entry.id,
+            detail={
+                "relationId": str(relation.id),
+                "targetEntryId": str(body.target_entry_id),
+                "relationType": body.relation_type,
+                "scopeText": body.scope_text,
+            },
+        )
+    return envelope(_relations_view(ctx, principal, entry))
+
+
+@router.delete("/{entry_id}/relations/{relation_id}")
+def remove_relation(
+    entry_id: UUID,
+    relation_id: UUID,
+    ctx: Ctx,
+    principal: Annotated[Principal, Depends(require("knowledge:update", resource="knowledge"))],
+) -> dict[str, Any]:
+    """Remove a relation recorded on this entry; the audit log keeps what was removed."""
+    with ctx.store.transaction():
+        entry = _writable_source(ctx, principal, entry_id)
+        owned = {
+            r.id for r in ctx.store.regulation_relations(entry.id) if r.source_entry_id == entry.id
+        }
+        if relation_id not in owned:
+            raise not_found("Keterkaitan")
+        removed = ctx.store.remove_regulation_relation(relation_id)
+        if removed is None:
+            raise not_found("Keterkaitan")
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="RELATION_REMOVE",
+            entity_type="knowledge_entry",
+            entity_id=entry.id,
+            detail={
+                "relationId": str(removed.id),
+                "targetEntryId": str(removed.target_entry_id),
+                "relationType": removed.relation_type,
+                "scopeText": removed.scope_text,
+            },
+        )
+    return envelope(_relations_view(ctx, principal, entry))
 
 
 @router.post("/{entry_id}/submit")

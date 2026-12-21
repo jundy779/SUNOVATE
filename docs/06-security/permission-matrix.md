@@ -124,6 +124,8 @@ Semua path relatif terhadap prefix `/api/v1`.
 | PATCH | `/knowledge/{id}` | `knowledge:update` |
 | POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request` |
 | POST | `/knowledge/{id}/review-schedule` | `knowledge:update` + tim pemilik dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT (DEC-20261208-01) |
+| POST | `/knowledge/{id}/relations` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT; entri tujuan harus dapat dibaca (DEC-20261221-02) |
+| DELETE | `/knowledge/{id}/relations/{relationId}` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; hanya keterkaitan yang dicatat dari entri itu (DEC-20261221-02) |
 | GET | `/documents` | `document:read` |
 | GET | `/documents/{id}` | `document:read` |
 | GET | `/documents/{id}/versions` | `document:read` |

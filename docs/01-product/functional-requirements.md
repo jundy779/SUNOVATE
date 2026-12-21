@@ -38,7 +38,7 @@ Kata "harus" berarti wajib untuk prioritas tersebut. Semua endpoint berprefiks `
 | FR-13 | Publikasi hanya melalui approval request `KNOWLEDGE_PUBLICATION` yang disetujui; pengaju tidak boleh memutuskan permintaannya sendiri. | P0 | PROPOSED | US-08 | **Ya**: backend menegakkan pemisahan kewenangan; halaman detail hanya menampilkan keputusan kepada pemeriksa lain dan tombol terbit kepada pemilik `knowledge:publish` |
 | FR-14 | Hanya knowledge PUBLISHED yang masuk pencarian default dan retrieval Hermes. | P0 | PROPOSED | US-12, US-15 | Ya |
 | FR-15 | `sharing_scope` TEAM membatasi ke tim pemilik; DIRECTORATE membuka ke semua tim hanya bila PUBLISHED. | P0 | PROPOSED; kebijakan OQ-14 | US-04 | Ya |
-| FR-16 | Relasi antarperaturan AMENDS, REVOKES, IMPLEMENTS, REFERENCES, SUPERSEDES dapat dicatat dan ditampilkan. | P1 | PROPOSED | US-10 | Sebagian (tabel ada, endpoint belum) |
+| FR-16 | Relasi antarperaturan AMENDS, REVOKES, IMPLEMENTS, REFERENCES, SUPERSEDES dapat dicatat dan ditampilkan, termasuk cakupan Pasal/ayat untuk pencabutan sebagian. Relasi tidak mengubah status siklus hidup maupun status hukum entri (BR-40, BR-42). | P1 | CONFIRMED (project lead) untuk dikerjakan; tampilan status hukum tetap PROPOSED (OQ-26, OQ-29) | US-10 | Ya: `POST`/`DELETE /knowledge/{id}/relations`, panel "Keterkaitan peraturan", migrasi `0008` (DEC-20261221-02) |
 | FR-17 | Template knowledge capture SME, Close Out Note, dan playbook. | P1 | NEEDS MENTOR VALIDATION | US-11 | Belum |
 
 ## 4. Referensi Dokumen dan Versi

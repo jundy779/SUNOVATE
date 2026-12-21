@@ -119,7 +119,8 @@ Bagian ini **PROPOSED**. Tidak ada tabel, kolom, migrasi, seed, atau uji yang be
 ### Keadaan saat ini (diperiksa pada model)
 
 - `regulation_relations` memiliki `source_entry_id`, `target_entry_id` (keduanya wajib dan menunjuk `knowledge_entries`), `relation_type`, `note`, dan `created_by`. Constraint unik pada (`source_entry_id`, `target_entry_id`, `relation_type`) dan CHECK `source_entry_id <> target_entry_id`.
-- Tidak ada kolom cakupan pencabutan, dasar relasi, atau penanda target yang belum terpetakan.
+- Sejak migrasi `0008` (DEC-20261221-02) ada kolom `scope_text` untuk cakupan Pasal/ayat; `NULL` berarti seluruh entri. Constraint unik diganti indeks unik (sumber, tujuan, tipe, `coalesce(scope_text, '')`), sehingga dua pencabutan sebagian berbeda cakupan dapat dicatat.
+- Belum ada kolom dasar relasi (`basis`) maupun penanda target yang belum terpetakan (`target_citation`, `target_resolved`); keduanya tetap PROPOSED.
 
 ### Kesenjangan yang terlihat pada kompilasi
 

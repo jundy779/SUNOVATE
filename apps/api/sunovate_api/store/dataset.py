@@ -31,6 +31,7 @@ from .records import (
     Milestone,
     PendingMatter,
     Permission,
+    RegulationRelation,
     Role,
     SecureDocumentReader,
     Task,
@@ -74,6 +75,7 @@ class Dataset:
     data_quality_issues: list[DataQualityIssue] = field(default_factory=list)
     audit_logs: list[AuditLog] = field(default_factory=list)
     secure_readers: list[SecureDocumentReader] = field(default_factory=list)
+    regulation_relations: list[RegulationRelation] = field(default_factory=list)
 
 
 _CLASSIFICATIONS = [
@@ -528,6 +530,64 @@ def _add_cover_only_entry(ds: Dataset, team_id: UUID, owner: UUID, stamp: dict[s
     )
 
 
+def _add_regulation_relations(
+    ds: Dataset, team_id: UUID, owner: UUID, stamp: dict[str, Any]
+) -> None:
+    """K10 and three relations around K8 (DEC-20261221-02).
+
+    K10 partly revokes K8, modelled on PMK 111/2024 Pasal 30 partly revoking PMK 168/2019; K1
+    implements K8; the cover-only K9 refers to K8, so readers outside PSUN see that relation
+    hidden. SIMULATED_DATA: none of these is an official regulation.
+    """
+    k10 = KnowledgeEntry(
+        id=sid("knowledge:K10"),
+        title="SIMULASI - Contoh Peraturan Pengganti Sebagian",
+        knowledge_type="REGULATION",
+        summary=(
+            "Contoh entri regulasi untuk memperagakan pencabutan sebagian. Bukan peraturan resmi."
+        ),
+        lifecycle_status="PUBLISHED",
+        sharing_scope="DIRECTORATE",
+        owner_team_id=team_id,
+        owner_user_id=owner,
+        classification_code="PUBLIC",
+        version_label="v1.0",
+        source_note="SIMULATED_DATA - bukan peraturan resmi",
+        tags=["simulasi"],
+        created_by=owner,
+        updated_by=owner,
+        published_at=SEED_TIME,
+        **stamp,
+    )
+    ds.knowledge.append(k10)
+    k8, k1, k9 = sid("knowledge:K8"), sid("knowledge:K1"), sid("knowledge:K9")
+    for key, source, target, kind, scope, note in (
+        (
+            "R1",
+            k10.id,
+            k8,
+            "REVOKES",
+            "Pasal 10 ayat (2) (contoh)",
+            "Contoh pencabutan sebagian. Status hukum tetap diperiksa pemilik konten.",
+        ),
+        ("R2", k1, k8, "IMPLEMENTS", None, None),
+        ("R3", k9, k8, "REFERENCES", None, None),
+    ):
+        ds.regulation_relations.append(
+            RegulationRelation(
+                id=sid(f"relation:{key}"),
+                source_entry_id=source,
+                target_entry_id=target,
+                relation_type=kind,
+                scope_text=scope,
+                note=note,
+                created_by=owner,
+                created_at=stamp["created_at"],
+                updated_at=stamp["updated_at"],
+            )
+        )
+
+
 def _build() -> Dataset:  # noqa: PLR0915 - linear dataset definition
     ds = Dataset()
     stamp: dict[str, Any] = {"created_at": SEED_TIME, "updated_at": SEED_TIME}
@@ -658,6 +718,7 @@ def _build() -> Dataset:  # noqa: PLR0915 - linear dataset definition
             )
 
     _add_cover_only_entry(ds, teams["PSUN"], users["sim.lead.psun"], stamp)
+    _add_regulation_relations(ds, teams["PSUN"], users["sim.lead.psun"], stamp)
 
     outputs: dict[str, WorkOutput] = {}
     for key, team, title, status, progress, target, cls in _OUTPUTS:

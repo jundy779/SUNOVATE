@@ -411,3 +411,47 @@ test("a cover-only entry shows its metadata but no document text", async ({ page
   await expect(page.getByRole("heading", { name: "Isi per bagian" })).toHaveCount(0);
   await expect(page.getByText("Sampul - SIMULASI Juknis Penetapan Hasil Lelang")).toBeVisible();
 });
+
+test("regulation relations show partial revocation and hide unreadable entries", async ({ page }) => {
+  const k8 = "/knowledge/bf5d89f9-b1cd-5724-b99f-fd027e3c626f";
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.lead.psun@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+
+  await page.goto(k8);
+  const panel = page.locator("section.knowledge-relations");
+  const revoked = panel.locator("li", { hasText: "Dicabut sebagian oleh" });
+  await expect(revoked.getByRole("link", { name: "SIMULASI - Contoh Peraturan Pengganti Sebagian" })).toBeVisible();
+  await expect(revoked.getByText("Cakupan: Pasal 10 ayat (2) (contoh)")).toBeVisible();
+  await expect(panel.locator("li", { hasText: "Dirujuk oleh" }).getByText(/Juknis Penetapan Hasil Lelang/)).toBeVisible();
+  await expect(page.getByText("Status berlaku peraturan tidak berubah otomatis", { exact: false })).toBeVisible();
+
+  // Record a relation from the replacing entry, then remove it again (keeps reruns clean).
+  await revoked.getByRole("link").click();
+  await page.waitForURL(/\/knowledge\/4820370c-d26f-5234-81a7-eac1f6468f04$/);
+  await expect(page.getByRole("heading", { name: "SIMULASI - Contoh Peraturan Pengganti Sebagian" })).toBeVisible();
+  const form = page.locator("form.relation-form");
+  await form.getByLabel("Entri ini").selectOption("REFERENCES");
+  await form.getByLabel("Pengetahuan tujuan").selectOption({ label: "SIMULASI - SOP Registrasi Metadata Dokumen Pengetahuan" });
+  await form.getByRole("button", { name: "Catat keterkaitan" }).click();
+  await expect(page.locator("section.knowledge-relations").getByRole("status")).toHaveText("Keterkaitan dicatat.");
+  const added = page.locator("ul.relation-list li", { hasText: "SOP Registrasi Metadata" });
+  await expect(added.getByText("Merujuk")).toBeVisible();
+  await added.getByRole("button", { name: /Hapus keterkaitan/ }).click();
+  await expect(page.locator("section.knowledge-relations").getByRole("status")).toHaveText("Keterkaitan dihapus.");
+  await expect(page.locator("ul.relation-list li", { hasText: "SOP Registrasi Metadata" })).toHaveCount(0);
+
+  // A reader outside PSUN does not see the relation from the cover-only entry.
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.staff.pppsun@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.goto(k8);
+  await expect(page.locator("section.knowledge-relations li", { hasText: "Dicabut sebagian oleh" })).toBeVisible();
+  await expect(page.getByText(/Juknis/)).toHaveCount(0);
+  await expect(page.locator("form.relation-form")).toHaveCount(0);
+});

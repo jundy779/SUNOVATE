@@ -90,6 +90,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   AI_FEEDBACK: "Menilai jawaban SAVI",
   SCHEDULE_REVIEW: "Menjadwalkan tinjau ulang",
   REVIEW_CONFIRMED: "Menyelesaikan tinjau ulang",
+  RELATION_ADD: "Mencatat keterkaitan pengetahuan",
+  RELATION_REMOVE: "Menghapus keterkaitan pengetahuan",
 };
 
 const AUDIT_ENTITY_LABELS: Record<string, string> = {
@@ -159,3 +161,24 @@ const REVIEW_STATE_LABELS: Record<string, string> = {
 
 export const reviewStateLabel = (code: string | null | undefined) =>
   code ? (REVIEW_STATE_LABELS[code] ?? "Terjadwal") : "Belum dijadwalkan";
+
+/** What this entry does to the other one (OUTGOING) or undergoes from it (INCOMING). */
+const RELATION_LABELS: Record<string, { outgoing: string; incoming: string }> = {
+  AMENDS: { outgoing: "Mengubah", incoming: "Diubah oleh" },
+  REVOKES: { outgoing: "Mencabut", incoming: "Dicabut oleh" },
+  IMPLEMENTS: { outgoing: "Melaksanakan", incoming: "Dilaksanakan oleh" },
+  REFERENCES: { outgoing: "Merujuk", incoming: "Dirujuk oleh" },
+  SUPERSEDES: { outgoing: "Menggantikan", incoming: "Digantikan oleh" },
+};
+
+export const RELATION_TYPE_OPTIONS = Object.entries(RELATION_LABELS).map(([value, label]) => ({
+  value,
+  label: label.outgoing,
+}));
+
+/** A revocation limited to certain articles reads as partial (BR-42). */
+export function relationLabel(type: string, direction: "OUTGOING" | "INCOMING", scope: string | null): string {
+  const label = RELATION_LABELS[type] ?? { outgoing: "Terkait dengan", incoming: "Terkait dengan" };
+  if (type === "REVOKES" && scope) return direction === "OUTGOING" ? "Mencabut sebagian" : "Dicabut sebagian oleh";
+  return direction === "OUTGOING" ? label.outgoing : label.incoming;
+}

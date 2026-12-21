@@ -304,6 +304,24 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261221-02
+
+- **Open question:** OQ-29 (tampilan pencabutan sebagian) dan OQ-26 (status berlaku) tetap terbuka
+- **Tanggal jawaban:** 2026-12-21
+- **Sumber:** Deck proposal v2.5 (P1: relasi regulasi), blueprint web v0.2 bagian 10, dan Kompilasi Peraturan SUN: PMK 111/2024 Pasal 30 angka 2 sampai 4 (hal. 47) mencabut hanya pasal tertentu pada PMK 168/2019, PMK 165/2022, dan PMK 114/2023. Tabel `regulation_relations` sudah ada sejak migrasi awal tanpa API. Project lead meminta fitur ini dikerjakan dalam sesi kerja 2026-12-21.
+- **Jawaban:** Keterkaitan antarentri pengetahuan dapat dicatat, dilihat, dan dihapus.
+- **Keputusan:**
+  - Kolom `scope_text` (paling banyak 255 karakter) ditambahkan lewat migrasi `0008_regulation_relation_scope`. Constraint unik lama diganti indeks unik yang ikut memuat cakupan, sehingga dua pencabutan sebagian dari sumber yang sama dengan cakupan berbeda dapat dicatat.
+  - `POST /knowledge/{id}/relations` (tipe AMENDS, REVOKES, IMPLEMENTS, REFERENCES, SUPERSEDES; cakupan dan catatan opsional) dan `DELETE /knowledge/{id}/relations/{relationId}` memerlukan `knowledge:update` serta cakupan tulis tim pemilik entri sumber. Entri sumber harus berstatus draf, ditinjau, atau terbit; entri tujuan harus dapat dibaca pemanggil. Relasi ke diri sendiri ditolak, dan relasi yang sama persis menghasilkan 409 `RELATION_EXISTS`.
+  - Audit mencatat `RELATION_ADD` dan `RELATION_REMOVE` beserta tipe, tujuan, dan cakupan.
+  - Detail pengetahuan menampilkan relasi keluar dan masuk dari sudut pandang entri yang dibaca ("Dicabut sebagian oleh", "Melaksanakan", dan seterusnya). Relasi yang sisi lainnya tidak boleh dibaca pemanggil dihilangkan seluruhnya, sehingga judul maupun keberadaannya tidak bocor.
+  - Relasi tidak pernah mengubah status siklus hidup maupun status hukum entri (BR-40, BR-42). Panel menyatakan hal itu kepada pembaca.
+  - Data contoh: K10 *SIMULASI - Contoh Peraturan Pengganti Sebagian* (PSUN, Publik) mencabut sebagian K8 dengan cakupan "Pasal 10 ayat (2) (contoh)"; K1 melaksanakan K8; K9 (hanya sampul, Terbatas) merujuk K8.
+- **Status:** CONFIRMED (project lead) untuk dikerjakan. Tampilan status hukum regulasi, kolom dasar relasi, dan target yang belum terpetakan tetap PROPOSED (OQ-26, OQ-29, OQ-30).
+- **Dampak:** FR-16, BR-40, BR-42, permission-matrix, database-schema, logical-data-model, `knowledge.py`, store, detail Basis Pengetahuan
+- **ADR/BR terkait:** BR-20 (tidak membocorkan keberadaan), BR-40 sampai BR-44
+- **Tindak lanjut:** peringatan di jawaban SAVI bila sumbernya dicabut atau digantikan; pemetaan relasi sepuluh regulasi Kompilasi setelah status hukumnya divalidasi pemilik konten.
+
 ### DEC-20261221-01
 
 - **Open question:** OQ untuk daftar dokumen yang hanya boleh disimpan sebagai sampul/metadata tetap terbuka (notulen 2026-10-06 bagian 15)

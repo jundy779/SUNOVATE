@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  relationLabel,
   auditActionLabel,
   auditEntityLabel,
   classificationLabel,
@@ -35,5 +36,14 @@ describe("plain-language interface labels", () => {
     expect(providerLabel("UnknownProvider")).toBe("Layanan pendukung lainnya");
     expect(providerDescription("UnknownProvider")).not.toContain("UnknownProvider");
     expect(providerModeLabel("UNKNOWN")).toBe("Status belum diketahui");
+  });
+
+  it("names relations from the point of view of the entry being read", () => {
+    expect(relationLabel("REVOKES", "INCOMING", null)).toBe("Dicabut oleh");
+    expect(relationLabel("REVOKES", "INCOMING", "Pasal 10 ayat (2)")).toBe("Dicabut sebagian oleh");
+    expect(relationLabel("REVOKES", "OUTGOING", "Pasal 10 ayat (2)")).toBe("Mencabut sebagian");
+    expect(relationLabel("IMPLEMENTS", "OUTGOING", null)).toBe("Melaksanakan");
+    expect(relationLabel("AMENDS", "INCOMING", "Pasal 3")).toBe("Diubah oleh");
+    expect(relationLabel("UNKNOWN", "INCOMING", null)).toBe("Terkait dengan");
   });
 });

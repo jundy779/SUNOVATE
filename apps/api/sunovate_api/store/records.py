@@ -138,6 +138,22 @@ class KnowledgeEntry(Governed):
 
 
 @dataclass(kw_only=True)
+class RegulationRelation(Record):
+    """A link between two knowledge entries, e.g. one regulation partly revoking another.
+
+    ``scope_text`` holds the articles concerned ("Pasal 10 ayat (2)"); ``None`` means the whole
+    entry. A relation never changes the legal status of either entry (BR-40, BR-42).
+    """
+
+    source_entry_id: UUID
+    target_entry_id: UUID
+    relation_type: str  # AMENDS | REVOKES | IMPLEMENTS | REFERENCES | SUPERSEDES
+    scope_text: str | None = None
+    note: str | None = None
+    created_by: UUID | None = None
+
+
+@dataclass(kw_only=True)
 class DocumentReference(Governed):
     knowledge_entry_id: UUID | None
     title: str
