@@ -9,6 +9,11 @@
   - Pada layar 900 px ke bawah, panel membentang selebar bilah atas.
 - Contoh dengan data hari ini: staf PPPSUN 1 notifikasi (tindak lanjut terlambat), Ketua Tim PSUN 3, Kasubdit PMP 2 (termasuk permintaan terbit yang menunggu), pemilik pengetahuan PPSUN 3; akun pemeriksa AKPSUN, auditor, pembaca DHTV, dan admin tidak punya notifikasi.
 - Validasi aktual (Linux): backend 605 lulus, 40 dilewati (8 test baru di `tests/test_notifications.py`); frontend 67; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:test` 645 lulus; `search:eval`, `savi:eval`, dan `demo:smoke` lulus; `pnpm e2e` 23 lulus; panel diperiksa pada 1366, 820, dan 390 px tanpa luapan horizontal.
+- Validasi aktual (Windows 11, 2026-12-21): `pnpm validate` lulus (frontend 67 test di 16 berkas; backend 604 lulus, 41 dilewati; build 34 halaman); `pnpm db:test` 644 lulus, 1 dilewati (7 menit 15 detik); `pnpm e2e` 23 lulus. Cek manual setelah `pnpm api:dev` dijalankan ulang:
+  - 1366×768 sebagai sim.staff.pppsun: lonceng berangka 1; panel berisi "Tindak lanjut: SIMULASI - Lengkapi catatan masukan" dengan "Terlambat · 20 Des 2026"; Escape menutup panel; klik butir membuka Monitoring Kerja dan panel tertutup.
+  - sim.coordinator: lonceng berangka 2, termasuk "SIMULASI - SOP Pencatatan Tindak Lanjut Rapat" dengan "Menunggu pemeriksaan Anda · 11 Des 2026".
+  - sim.reviewer.akpsun: lonceng tanpa angka; panel berisi "Tidak ada yang perlu ditindaklanjuti saat ini."
+  - 390 px sebagai sim.owner.ppsun: lonceng berangka 3; panel terbuka tepat di bawah bilah atas (x 16–374 px), tidak terpotong, dan lebar dokumen tetap 390 px tanpa gulir ke samping.
 
 ## 2026-12-21 — Keterkaitan antarperaturan
 
