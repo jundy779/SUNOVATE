@@ -455,3 +455,35 @@ test("regulation relations show partial revocation and hide unreadable entries",
   await expect(page.getByText(/Juknis/)).toHaveCount(0);
   await expect(page.locator("form.relation-form")).toHaveCount(0);
 });
+
+test("the bell lists the user's own notifications and leads to the work", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.staff.pppsun@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+
+  const bell = page.getByRole("button", { name: "Notifikasi, 1 perlu perhatian" });
+  await expect(bell).toBeVisible();
+  await bell.click();
+  const panel = page.getByRole("region", { name: "Notifikasi" });
+  const item = panel.getByRole("link", { name: /Tindak lanjut: SIMULASI - Lengkapi catatan masukan/ });
+  await expect(item).toContainText("Terlambat");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+
+  await bell.click();
+  await item.click();
+  await page.waitForURL(/\/work-monitoring$/);
+  await expect(page.getByRole("region", { name: "Notifikasi" })).toHaveCount(0);
+
+  // A decider sees the publication request waiting for them.
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.reviewer.akpsun@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.getByRole("button", { name: "Notifikasi" }).click();
+  await expect(page.getByText("Tidak ada yang perlu ditindaklanjuti saat ini.")).toBeVisible();
+});

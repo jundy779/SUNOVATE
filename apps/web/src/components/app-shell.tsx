@@ -5,6 +5,7 @@ import type { Principal } from "@sunovate/contracts";
 import { logoutAction } from "@/app/login/actions";
 import { WorkspaceFooter } from "@/components/site-footer";
 import { WorkspaceNav } from "@/components/workspace-nav";
+import { NotificationMenu } from "@/components/notification-menu";
 import { UiIcon } from "@/components/ui-icons";
 import { classificationLabel } from "@/lib/ui-labels";
 
@@ -39,10 +40,7 @@ export function AppShell({ principal, children }: { principal: Principal; childr
           <Link className="help-button" href="/panduan" aria-label="Panduan singkat" title="Panduan singkat">
             <UiIcon name="help" />
           </Link>
-          <button className="notification-button" type="button" aria-label="Notifikasi pengembangan">
-            <UiIcon name="bell" />
-            <span aria-hidden="true" />
-          </button>
+          <NotificationMenu />
           <details className="account-menu">
             <summary className="topbar-account">
               <div className="user-avatar" aria-hidden="true">{principal.displayName.slice(0, 1)}</div>

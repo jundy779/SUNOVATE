@@ -45,6 +45,17 @@ export interface Principal {
 
 export type KnowledgeReviewState = "OVERDUE" | "DUE_SOON" | "SCHEDULED";
 
+/** In-app notification for the signed-in user (DEC-20261221-03). */
+export interface AppNotification {
+  key: string;
+  type: "DEADLINE" | "KNOWLEDGE_REVIEW" | "REVIEW_REQUEST" | "REVIEW_RESULT";
+  severity: "RISK" | "WARNING" | "INFO";
+  title: string;
+  detail: string;
+  date: string | null;
+  href: string;
+}
+
 export type KnowledgeRelationType = "AMENDS" | "REVOKES" | "IMPLEMENTS" | "REFERENCES" | "SUPERSEDES";
 
 export interface KnowledgeRelation {

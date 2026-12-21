@@ -304,6 +304,28 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261221-03
+
+- **Open question:** Tidak ada (FR-46; kanal eksternal tetap mengikuti FR-55)
+- **Tanggal jawaban:** 2026-12-21
+- **Sumber:** Blueprint web v0.2 bagian 19 (notifikasi dalam aplikasi dahulu) dan pemeriksaan kelengkapan 2026-12-21: tombol lonceng di bilah atas hanya tampilan. Project lead meminta fitur ini dikerjakan dalam sesi kerja 2026-12-21.
+- **Jawaban:** Lonceng menampilkan notifikasi milik pengguna yang masuk.
+- **Keputusan:**
+  - `GET /notifications` menghitung notifikasi setiap kali diminta, dari data yang boleh dibaca pemanggil. Tidak ada yang disimpan, ditandai sudah dibaca, atau dikirim ke luar aplikasi. Notifikasi hilang sendiri setelah pekerjaannya ditangani, sehingga tidak perlu kunci dedupe maupun penjadwal.
+  - Isinya hanya milik pemanggil:
+    - tugas yang ditugaskan kepadanya dan tindak lanjut miliknya yang terlambat, jatuh tempo hari ini, atau jatuh tempo dekat;
+    - pengetahuan miliknya yang lewat jadwal tinjau atau segera ditinjau;
+    - permintaan terbit yang menunggu keputusannya, tanpa permintaannya sendiri (pemisahan tugas);
+    - keputusan atas permintaannya sendiri dalam 14 hari terakhir.
+  - Judul pengetahuan pada notifikasi persetujuan hanya ditampilkan bila pemanggil boleh membacanya.
+  - Urutan: merah (terlambat), kuning (hari ini, lewat jadwal tinjau, menunggu keputusan, dikembalikan), lalu biru.
+  - Lonceng memuat ulang daftar setiap kali halaman berganti dan saat dibuka. Angka pada lonceng adalah jumlah notifikasi.
+  - Tabel `notifications` dari skema awal belum dipakai. Tabel itu disiapkan untuk penanda sudah dibaca atau kanal Telegram bila kelak disetujui.
+- **Status:** CONFIRMED (project lead) untuk notifikasi dalam aplikasi. Penanda sudah dibaca, pengingat email atau Telegram, dan jendela 14 hari tetap PROPOSED.
+- **Dampak:** FR-46, permission-matrix, modul `notifications`, bilah atas (`notification-menu.tsx`)
+- **ADR/BR terkait:** BR-12 (tenggat dihitung backend), BR-20 (tidak membocorkan judul), DEC-20261208-01
+- **Tindak lanjut:** konfirmasi mentor apakah perlu penanda sudah dibaca dan pengingat di luar aplikasi.
+
 ### DEC-20261221-02
 
 - **Open question:** OQ-29 (tampilan pencabutan sebagian) dan OQ-26 (status berlaku) tetap terbuka

@@ -86,7 +86,23 @@ textarea { width: 100%; resize: vertical; }
 .global-search input { width: 100%; min-height: 40px; padding-left: .9rem; border-color: var(--line); }
 .notification-button { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--navy); padding-left: 1rem; }
 .notification-button svg { width: 21px; height: 21px; }
-.notification-button span { position: absolute; top: 8px; right: 3px; width: 7px; height: 7px; border: 1px solid var(--white); border-radius: 50%; background: var(--risk); }
+.notification-count { position: absolute; top: 3px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border: 1px solid var(--white); border-radius: 999px; background: var(--risk); color: var(--white); font-size: .6rem; font-weight: 700; line-height: 15px; text-align: center; }
+.notification-menu { position: relative; }
+.notification-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: min(360px, calc(100vw - 2rem)); border: 1px solid var(--line); border-top: 3px solid var(--gold); background: var(--white); box-shadow: var(--shadow); }
+.notification-panel header { display: grid; gap: .15rem; padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
+.notification-panel header strong { color: var(--navy); font-size: .82rem; }
+.notification-panel header span { color: var(--muted); font-size: .68rem; }
+.notification-panel ul { max-height: 360px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.notification-panel li { border-bottom: 1px solid var(--line); border-left: 3px solid var(--line); }
+.notification-panel li.notification-risk { border-left-color: var(--risk); }
+.notification-panel li.notification-warning { border-left-color: var(--gold); }
+.notification-panel li a { display: grid; gap: .2rem; padding: .7rem .9rem; color: var(--ink); text-decoration: none; }
+.notification-panel li a:hover, .notification-panel li a:focus-visible { background: var(--paper); }
+.notification-panel li strong { color: var(--navy); font-size: .74rem; font-weight: 600; overflow-wrap: anywhere; }
+.notification-panel li span { color: var(--muted); font-size: .68rem; }
+.notification-empty { margin: 0; padding: .9rem 1rem; color: var(--muted); font-size: .74rem; }
+/* Narrow screens: the bell is not at the right edge, so the panel spans the top bar instead. */
+@media (max-width: 900px) { .topbar { position: relative; } .notification-menu { position: static; } .notification-panel { top: calc(100% - 4px); left: 1rem; right: 1rem; width: auto; } }
 .account-menu { position: relative; }
 .account-menu > summary { list-style: none; cursor: pointer; }
 .account-menu > summary::-webkit-details-marker { display: none; }

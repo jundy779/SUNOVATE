@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-21 — Notifikasi dalam aplikasi
+
+- Lonceng di bilah atas kini berfungsi (FR-46, DEC-20261221-03, TASK-061). Sebelumnya lonceng hanya tampilan dengan titik merah tetap.
+  - `GET /notifications` menghitung notifikasi milik pengguna yang masuk, dari data yang boleh dibacanya: tugas dan tindak lanjut miliknya yang terlambat, jatuh tempo hari ini, atau jatuh tempo dekat; pengetahuan miliknya yang lewat jadwal atau segera ditinjau; permintaan terbit yang menunggu keputusannya (bukan permintaannya sendiri); dan keputusan atas permintaannya dalam 14 hari terakhir.
+  - Tidak ada yang disimpan atau dikirim keluar aplikasi. Notifikasi hilang sendiri setelah pekerjaannya ditangani.
+  - Lonceng menampilkan jumlah, dan panelnya menampilkan daftar dengan garis merah, kuning, atau abu-abu sesuai urgensi. Setiap butir menautkan ke halaman pekerjaannya. Panel tertutup dengan Escape, klik di luar, atau pindah halaman, dan daftar dimuat ulang setiap kali halaman berganti.
+  - Pada layar 900 px ke bawah, panel membentang selebar bilah atas.
+- Contoh dengan data hari ini: staf PPPSUN 1 notifikasi (tindak lanjut terlambat), Ketua Tim PSUN 3, Kasubdit PMP 2 (termasuk permintaan terbit yang menunggu), pemilik pengetahuan PPSUN 3; akun pemeriksa AKPSUN, auditor, pembaca DHTV, dan admin tidak punya notifikasi.
+- Validasi aktual (Linux): backend 605 lulus, 40 dilewati (8 test baru di `tests/test_notifications.py`); frontend 67; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:test` 645 lulus; `search:eval`, `savi:eval`, dan `demo:smoke` lulus; `pnpm e2e` 23 lulus; panel diperiksa pada 1366, 820, dan 390 px tanpa luapan horizontal.
+
 ## 2026-12-21 — Keterkaitan antarperaturan
 
 - Relasi antarentri pengetahuan kini dapat dicatat, dilihat, dan dihapus (FR-16, DEC-20261221-02, TASK-060). Tabelnya sudah ada sejak skema awal, tetapi belum punya API.

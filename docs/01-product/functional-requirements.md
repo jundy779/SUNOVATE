@@ -103,7 +103,7 @@ Kata "harus" berarti wajib untuk prioritas tersebut. Semua endpoint berprefiks `
 
 | ID | Kebutuhan | Prioritas | Label | Story | Scaffold |
 |---|---|---|---|---|---|
-| FR-46 | Notifikasi dalam aplikasi untuk review dan tenggat; `NOTIFICATION_PROVIDER=disabled` untuk kanal eksternal. | P1 | PROPOSED | US-30 | Belum (tabel ada) |
+| FR-46 | Notifikasi dalam aplikasi untuk review dan tenggat; `NOTIFICATION_PROVIDER=disabled` untuk kanal eksternal. | P1 | CONFIRMED (project lead) untuk notifikasi dalam aplikasi; kanal eksternal tetap PROPOSED (DEC-20261221-03) | US-30 | Ya: `GET /notifications` dan lonceng di bilah atas (tugas dan tindak lanjut milik sendiri, jadwal tinjau pengetahuan milik sendiri, permintaan terbit yang menunggu keputusan, hasil permintaan sendiri). Tabel `notifications` belum dipakai |
 | FR-47 | Document automation dari template yang disetujui; hasil berstatus draf dan masuk review. | P1 | PROPOSED; template OQ-16 | US-31, US-32 | Belum |
 | FR-48 | Integrasi SharePoint, SSO, Power BI, Telegram, WhatsApp, data pasar resmi, Kemenkeu Satu hanya melalui provider dan setelah validasi. Jawaban knowledge owner "bisa" untuk Telegram/WhatsApp (OQ-08) dan "Sandbox server" untuk peran SharePoint (OQ-06, OQ-22) tidak mengubah prioritas; lihat FR-55. | P2 | OUT OF SCOPE MVP | US-33, US-34 | Belum (placeholder nonaktif) |
 | FR-49 | `GET /providers` menampilkan status provider dan `GET /data-quality-issues` menampilkan isu kualitas data. | P0 | PROPOSED | US-28, US-29 | Ya |
