@@ -13,6 +13,17 @@
 - `tests/test_seed_dates.py`: test runtime kini memaksa backend data contoh, karena di `pnpm db:test` (PostgreSQL) test itu gagal sejak patch 0067.
 - Formulir antarmuka untuk membuat entri hanya sampul belum ada; daftar jenis dokumen dan pihak yang berwenang menandai menunggu mentor dan ketua tim.
 - Validasi aktual (Linux): backend 587 lulus, 40 dilewati (8 test baru di `tests/test_knowledge_metadata_only.py`); frontend 66; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:check` (32 tabel, upgrade dan downgrade sampai 0007) dan `pnpm db:test` 627 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 21 lulus, termasuk skenario baru entri hanya sampul.
+- Validasi aktual (Windows 11, 2026-12-21):
+  - `git am` patch 0068 bersih di atas `3a7b011` (sama dengan origin/main), menjadi `9bf1b4b` (21 berkas).
+  - `pnpm validate` lulus (exit 0): ESLint dan Ruff, typecheck, 66 test frontend (16 berkas), backend 586 lulus dan 41 dilewati, serta build produksi (33 halaman).
+  - `pnpm db:sql` (exit 0) memuat upgrade `0006_knowledge_review_date -> 0007_knowledge_metadata_only` dan `ALTER TABLE knowledge_entries ADD COLUMN metadata_only BOOLEAN DEFAULT false NOT NULL;`.
+  - `pnpm db:test` di pgserver lulus (exit 0): 626 lulus, 1 dilewati, dalam 11 menit 40 detik.
+  - Setelah `pnpm api:dev` dijalankan dengan data segar, `pnpm e2e` lulus 21/21.
+  - Cek manual pada 1366×768:
+    - Sebagai `sim.lead.psun`, `/search?q=juknis penetapan` menampilkan satu hasil, "SIMULASI - Juknis Penetapan Hasil Lelang (sampul)" (PSUN, Terbatas), dengan tanda "Hanya sampul" dan cuplikan "Hanya sampul dan metadata…".
+    - Detail entri itu menampilkan baris "Isi dokumen: Hanya sampul" dan panel "Hanya sampul dan metadata", tanpa "Isi per bagian".
+    - SAVI ditanya "Bagaimana penetapan hasil lelang?" dan menjawab "Bukti tidak cukup / Sumber belum ditemukan". Entri sampul tidak muncul sebagai rujukan.
+    - Sebagai `sim.staff.pppsun`, Basis Pengetahuan menampilkan 3 entri tanpa Juknis, dan Pencarian "juknis penetapan" menampilkan "Tidak ada hasil".
 
 ## 2026-12-18 — Tanggal data contoh mengikuti hari demo
 
