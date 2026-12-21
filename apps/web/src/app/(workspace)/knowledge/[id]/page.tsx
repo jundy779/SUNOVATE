@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ApprovalRequest, KnowledgeEntry, Principal } from "@sunovate/contracts";
 import {
   ClassificationTag,
+  CoverOnlyTag,
   EmptyState,
   PageHeader,
   Panel,
@@ -74,6 +75,14 @@ export default async function KnowledgeDetailPage({
           <dt>Diperbarui</dt>
           <dd>{formatDateTime(entry.updatedAt)}</dd>
         </div>
+        {entry.metadataOnly ? (
+          <div>
+            <dt>Isi dokumen</dt>
+            <dd>
+              <CoverOnlyTag />
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt>Tinjau ulang</dt>
           <dd className="review-inline">
@@ -86,20 +95,29 @@ export default async function KnowledgeDetailPage({
       <KnowledgeWorkflow entry={entry} principal={principal} approval={approval} />
       <ReviewSchedule entry={entry} principal={principal} />
 
-      <Panel title="Isi per bagian" eyebrow="Teks hasil pembacaan dokumen (contoh)">
-        {entry.sections?.length ? (
-          <ol className="sections">
-            {entry.sections.map((section) => (
-              <li key={section.index}>
-                <h3>{section.sectionLabel}</h3>
-                <p>{section.content}</p>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <EmptyState title="Belum ada teks yang dapat ditampilkan" />
-        )}
-      </Panel>
+      {entry.metadataOnly ? (
+        <Panel title="Hanya sampul dan metadata" eyebrow="Dokumen sangat terbatas">
+          <p>
+            Isi dokumen ini tidak disimpan di SUNOVATE dan tidak dibaca SAVI AI. Yang tercatat hanya
+            judul, nomor, pemilik, dan halaman sampul. Untuk dokumen aslinya, hubungi tim pemilik.
+          </p>
+        </Panel>
+      ) : (
+        <Panel title="Isi per bagian" eyebrow="Teks hasil pembacaan dokumen (contoh)">
+          {entry.sections?.length ? (
+            <ol className="sections">
+              {entry.sections.map((section) => (
+                <li key={section.index}>
+                  <h3>{section.sectionLabel}</h3>
+                  <p>{section.content}</p>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <EmptyState title="Belum ada teks yang dapat ditampilkan" />
+          )}
+        </Panel>
+      )}
 
       <Panel title="Referensi dokumen" eyebrow="Berkas tetap berada di penyimpanan resmi">
         {entry.documents?.length ? (

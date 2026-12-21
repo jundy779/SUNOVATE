@@ -129,6 +129,9 @@ class KnowledgeEntry(Governed):
     tags: list[str] = field(default_factory=list)
     published_at: datetime | None = None
     next_review_date: date | None = None  # periodic review (meeting 2026-10-06, DEC-20261208-01)
+    # Cover and metadata only (meeting 2026-10-06, DEC-20261221-01): the document text is never
+    # stored, so the entry has no sections, is matched by title only and is never a SAVI source.
+    metadata_only: bool = False
 
     def is_directorate_shared(self) -> bool:
         return self.sharing_scope == "DIRECTORATE" and self.lifecycle_status == "PUBLISHED"

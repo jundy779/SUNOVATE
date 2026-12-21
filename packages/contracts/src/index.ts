@@ -63,6 +63,8 @@ export interface KnowledgeEntry {
   /** Next periodic review date (YYYY-MM-DD), DEC-20261208-01. */
   nextReviewDate?: string | null;
   reviewState?: KnowledgeReviewState | null;
+  /** Cover and metadata only: no document text is stored (DEC-20261221-01). */
+  metadataOnly?: boolean;
   sections?: { index: number; sectionLabel: string; content: string }[];
   documents?: { id: string; title: string; provider: string; providerLocation: string }[];
 }
@@ -118,6 +120,8 @@ export interface SearchHit {
   sectionLabel: string | null;
   snippet: string;
   score: number;
+  /** Cover-only entry, matched on its title alone (DEC-20261221-01). */
+  metadataOnly?: boolean;
 }
 
 export interface DraftSearchHit extends SearchHit {

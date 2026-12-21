@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { SearchHit } from "@sunovate/contracts";
-import { ClassificationTag, EmptyState, PageHeader, SimulatedLabel } from "@/components/page-elements";
+import { ClassificationTag, CoverOnlyTag, EmptyState, PageHeader, SimulatedLabel } from "@/components/page-elements";
 import { apiGet } from "@/lib/api";
 import { knowledgeTypeLabel } from "@/lib/ui-labels";
 
@@ -50,6 +50,7 @@ export default async function SearchPage({
               <p className="muted">
                 {knowledgeTypeLabel(hit.knowledgeType)} - {hit.ownerTeamCode} - <ClassificationTag code={hit.classificationCode} />
                 {hit.sectionLabel ? ` - ${hit.sectionLabel}` : ""}
+                {hit.metadataOnly ? <> - <CoverOnlyTag /></> : null}
               </p>
               <p>{hit.snippet}</p>
             </li>

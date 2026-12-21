@@ -44,9 +44,17 @@ class RetrievalService:
         self._authz = authz
 
     def authorized_entries(
-        self, principal: Principal, *, max_classification: str | None = None
+        self,
+        principal: Principal,
+        *,
+        max_classification: str | None = None,
+        include_metadata_only: bool = False,
     ) -> list[KnowledgeEntry]:
-        """Entries the principal may read that are eligible for retrieval."""
+        """Entries the principal may read that are eligible for retrieval.
+
+        Cover-only entries are left out unless ``include_metadata_only``: general search may list
+        them by title, but they are never a SAVI source (DEC-20261221-01).
+        """
         entries = self._authz.list_readable(
             principal,
             KnowledgeEntry,
@@ -54,7 +62,11 @@ class RetrievalService:
             max_classification=max_classification,
         )
         # Defense in depth: drafts and in-review entries never reach retrieval (BR-04).
-        return [e for e in entries if e.lifecycle_status == "PUBLISHED"]
+        return [
+            e
+            for e in entries
+            if e.lifecycle_status == "PUBLISHED" and (include_metadata_only or not e.metadata_only)
+        ]
 
     def readable_chunks(
         self,

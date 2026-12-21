@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-21 — Entri pengetahuan hanya sampul dan metadata
+
+- Permintaan rapat 2026-10-06: dokumen sangat sensitif, misalnya Juknis Penetapan Hasil Lelang, dicatat hanya sebagai sampul dan metadata (DEC-20261221-01, FR-64, TASK-059).
+  - Kolom baru `knowledge_entries.metadata_only` (boolean, bawaan `false`) lewat migrasi `0007_knowledge_metadata_only`.
+  - Entri hanya sampul tidak pernah menampilkan isi per bagian dan tidak pernah menjadi sumber SAVI AI, juga bila ada bagian teks yang terlanjur masuk. Penyaringnya ada di `RetrievalService.authorized_entries`.
+  - Pencarian menemukannya lewat judul saja; cuplikannya tetap "Hanya sampul dan metadata. Isi dokumen tidak disimpan di SUNOVATE…" dan hasilnya membawa `metadataOnly: true`.
+  - `POST /knowledge` menerima `metadataOnly`; keterangan sampul paling banyak 300 karakter saat dibuat maupun diubah, dan pembuatan tercatat di audit dengan `metadataOnly: true`. Penanda tidak dapat diubah lewat `PATCH`.
+  - Hak baca tetap mengikuti tim, klasifikasi, dan cakupan berbagi.
+- Tampilan: tanda "Hanya sampul" di Basis Pengetahuan dan Pencarian; halaman detail menampilkan baris "Isi dokumen" dan panel "Hanya sampul dan metadata" sebagai pengganti "Isi per bagian".
+- Data contoh K9: *SIMULASI - Juknis Penetapan Hasil Lelang (sampul)*, tim PSUN, Terbatas, terbit, dengan satu referensi sampul tanpa teks. Terlihat oleh `sim.lead.psun` dan `sim.coordinator`, tidak oleh staf PPPSUN.
+- `tests/test_seed_dates.py`: test runtime kini memaksa backend data contoh, karena di `pnpm db:test` (PostgreSQL) test itu gagal sejak patch 0067.
+- Formulir antarmuka untuk membuat entri hanya sampul belum ada; daftar jenis dokumen dan pihak yang berwenang menandai menunggu mentor dan ketua tim.
+- Validasi aktual (Linux): backend 587 lulus, 40 dilewati (8 test baru di `tests/test_knowledge_metadata_only.py`); frontend 66; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:check` (32 tabel, upgrade dan downgrade sampai 0007) dan `pnpm db:test` 627 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 21 lulus, termasuk skenario baru entri hanya sampul.
+
 ## 2026-12-18 — Tanggal data contoh mengikuti hari demo
 
 - Sebelumnya tanggal data contoh tetap di sekitar 1 Okt 2026, sehingga pada Desember semua tugas, tindak lanjut, dan jadwal tinjau tampil "Terlambat". Sekarang semua tanggal dan waktu data contoh bergeser mengikuti hari saat SUNOVATE dinyalakan (DEC-20261218-01).

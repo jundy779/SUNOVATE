@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from ..authz.dependencies import Ctx, require
 from ..authz.principal import Principal
@@ -60,6 +60,7 @@ ReviewState = Literal["OVERDUE", "DUE_SOON", "SCHEDULED"]
 # 5-year ceiling are PROPOSED values for the pilot; the review period itself is not fixed here.
 REVIEW_DUE_SOON_DAYS = 30
 REVIEW_MAX_AHEAD_DAYS = 5 * 366
+COVER_NOTE_MAX_LENGTH = 300
 _REVIEWABLE = frozenset({"DRAFT", "IN_REVIEW", "PUBLISHED"})
 
 
@@ -94,11 +95,26 @@ class KnowledgeCreate(ApiModel):
     tags: list[Annotated[str, Field(min_length=1, max_length=48)]] = Field(
         default_factory=list, max_length=20
     )
+    metadata_only: bool = False
 
     @field_validator("tags", mode="after")
     @classmethod
     def _dedupe_tags(cls, value: list[str]) -> list[str]:
         return _dedupe(value)
+
+    @model_validator(mode="after")
+    def _short_cover_note(self) -> KnowledgeCreate:
+        _check_cover_note(self.metadata_only, self.summary)
+        return self
+
+
+def _check_cover_note(metadata_only: bool, summary: str) -> None:
+    """A cover-only entry describes its cover, not its content (DEC-20261221-01)."""
+    if metadata_only and len(summary) > COVER_NOTE_MAX_LENGTH:
+        raise ValueError(
+            f"Keterangan sampul paling banyak {COVER_NOTE_MAX_LENGTH} karakter; "
+            "isi dokumen tidak disimpan"
+        )
 
 
 def _dedupe(value: list[str]) -> list[str]:
@@ -210,11 +226,16 @@ def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -
         for version in ctx.store.versions_of(doc.id)
     }
     view["documents"] = [serialize(d, exclude=("deleted_at",)) for d in allowed]
-    view["sections"] = [
-        {"index": c.chunk_index, "sectionLabel": c.section_label, "content": c.content}
-        for c in ctx.store.chunks_of_entry(entry.id)
-        if c.document_version_id not in hidden_versions
-    ]
+    # Defense in depth: a cover-only entry never shows text, even if a section slipped in.
+    view["sections"] = (
+        []
+        if entry.metadata_only
+        else [
+            {"index": c.chunk_index, "sectionLabel": c.section_label, "content": c.content}
+            for c in ctx.store.chunks_of_entry(entry.id)
+            if c.document_version_id not in hidden_versions
+        ]
+    )
     return view
 
 
@@ -643,6 +664,7 @@ def create_knowledge(
         updated_by=principal.user_id,
         tags=body.tags,
         next_review_date=body.next_review_date,
+        metadata_only=body.metadata_only,
         data_origin="USER_ENTERED",
     )
     with ctx.store.transaction():
@@ -652,6 +674,7 @@ def create_knowledge(
             action="CREATE",
             entity_type="knowledge_entry",
             entity_id=entry.id,
+            detail={"metadataOnly": True} if entry.metadata_only else None,
         )
     return envelope(_view(ctx, entry))
 
@@ -671,6 +694,11 @@ def update_knowledge(
             raise invalid_state("Hanya pengetahuan berstatus draf yang dapat diubah")
         if body.classification_code:
             _check_target(ctx, principal, entry.owner_team_id, body.classification_code)
+        if body.summary is not None:
+            try:
+                _check_cover_note(entry.metadata_only, body.summary)
+            except ValueError as exc:
+                raise ApiError(422, "VALIDATION_ERROR", str(exc)) from exc
         # Explicit null means "unchanged" (ADR-015).
         changes = body.model_dump(exclude_unset=True, exclude_none=True, exclude={"revision"})
         updated = ctx.store.update_revisioned(

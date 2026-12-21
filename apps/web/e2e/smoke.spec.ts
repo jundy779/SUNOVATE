@@ -392,3 +392,22 @@ test.describe("SAVI administrative task approval", () => {
     expect(readFileSync(file).subarray(0, 2).toString()).toBe("PK");
   });
 });
+
+test("a cover-only entry shows its metadata but no document text", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+  await page.getByLabel("Email pengguna simulasi").fill("sim.lead.psun@sunovate.local");
+  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+  await page.waitForURL(/\/dashboard$/);
+
+  // Search finds the cover by its title and marks it as cover-only.
+  await page.goto("/search?q=juknis%20penetapan");
+  const hit = page.locator("ol.results li", { hasText: "Juknis Penetapan Hasil Lelang (sampul)" });
+  await expect(hit.getByText("Hanya sampul", { exact: true })).toBeVisible();
+  await expect(hit.getByText(/Isi dokumen tidak disimpan/)).toBeVisible();
+  await hit.getByRole("link").click();
+
+  await expect(page.getByRole("heading", { name: "Hanya sampul dan metadata" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Isi per bagian" })).toHaveCount(0);
+  await expect(page.getByText("Sampul - SIMULASI Juknis Penetapan Hasil Lelang")).toBeVisible();
+});

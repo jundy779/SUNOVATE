@@ -54,6 +54,11 @@ export function ReviewTag({ state }: { state: string | null | undefined }) {
   return <StatusTag tone={state ? (REVIEW_TONES[state] ?? "neutral") : "neutral"}>{reviewStateLabel(state)}</StatusTag>;
 }
 
+/** Cover-and-metadata-only knowledge entry (DEC-20261221-01). */
+export function CoverOnlyTag() {
+  return <StatusTag>Hanya sampul</StatusTag>;
+}
+
 export function ClassificationTag({ code }: { code: string }) {
   return <span className="classification">{classificationLabel(code)}</span>;
 }

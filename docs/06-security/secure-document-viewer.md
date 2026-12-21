@@ -10,7 +10,7 @@ Menjelaskan kontrol keamanan untuk file SUN rahasia tertentu yang hanya boleh di
 ## Cakupan
 
 - Berlaku hanya untuk dokumen yang ditetapkan RAHASIA, bukan seluruh repository.
-- Terpisah dari aturan cover/metadata untuk dokumen sangat sensitif seperti Juknis Penetapan Hasil Lelang (`METADATA_ONLY` belum diimplementasikan).
+- Terpisah dari aturan cover/metadata untuk dokumen sangat sensitif seperti Juknis Penetapan Hasil Lelang (penanda hanya sampul dan metadata, `metadata_only`, sejak DEC-20261221-01: isi tidak disimpan dan tidak dibaca SAVI).
 - Dokumen asli dilarang sampai OQ-40, OQ-41, dan OQ-42 terjawab serta penyedia kunci TPM terpasang.
 
 ## Kontrol yang berjalan

@@ -472,6 +472,62 @@ def _shift_dates(ds: Dataset, delta: timedelta) -> None:
                     object.__setattr__(record, item.name, value + delta)
 
 
+def _add_cover_only_entry(ds: Dataset, team_id: UUID, owner: UUID, stamp: dict[str, Any]) -> None:
+    """K9: a cover-and-metadata-only entry (meeting 2026-10-06, DEC-20261221-01).
+
+    Only a reference to the cover is kept: no document text, no sections, never a SAVI source.
+    """
+    entry = KnowledgeEntry(
+        id=sid("knowledge:K9"),
+        title="SIMULASI - Juknis Penetapan Hasil Lelang (sampul)",
+        knowledge_type="POLICY",
+        summary="Sampul contoh: nomor, tanggal, dan pemilik dokumen. Isi tidak disimpan.",
+        lifecycle_status="PUBLISHED",
+        sharing_scope="TEAM",
+        owner_team_id=team_id,
+        owner_user_id=owner,
+        classification_code="RESTRICTED",
+        version_label="v1.0",
+        source_note="SIMULATED_DATA - bukan dokumen resmi; hanya sampul dan metadata",
+        tags=["simulasi"],
+        created_by=owner,
+        updated_by=owner,
+        published_at=SEED_TIME,
+        metadata_only=True,
+        **stamp,
+    )
+    ds.knowledge.append(entry)
+    doc_id, ver_id = sid("doc:K9"), sid("docver:K9:1")
+    location = "local://simulated/k9-sampul.pdf"
+    ds.documents.append(
+        DocumentReference(
+            id=doc_id,
+            knowledge_entry_id=entry.id,
+            title="Sampul - SIMULASI Juknis Penetapan Hasil Lelang",
+            provider_location=location,
+            owner_team_id=team_id,
+            owner_user_id=owner,
+            classification_code="RESTRICTED",
+            current_version_id=ver_id,
+            created_by=owner,
+            updated_by=owner,
+            **stamp,
+        )
+    )
+    ds.versions.append(
+        DocumentVersion(
+            id=ver_id,
+            document_reference_id=doc_id,
+            version_label="v1.0",
+            checksum_sha256=_checksum("K9-sampul"),
+            size_bytes=None,
+            provider_location=location,
+            created_by=owner,
+            **stamp,
+        )
+    )
+
+
 def _build() -> Dataset:  # noqa: PLR0915 - linear dataset definition
     ds = Dataset()
     stamp: dict[str, Any] = {"created_at": SEED_TIME, "updated_at": SEED_TIME}
@@ -600,6 +656,8 @@ def _build() -> Dataset:  # noqa: PLR0915 - linear dataset definition
                     **stamp,
                 )
             )
+
+    _add_cover_only_entry(ds, teams["PSUN"], users["sim.lead.psun"], stamp)
 
     outputs: dict[str, WorkOutput] = {}
     for key, team, title, status, progress, target, cls in _OUTPUTS:

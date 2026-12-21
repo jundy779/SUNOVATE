@@ -304,6 +304,25 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261221-01
+
+- **Open question:** OQ untuk daftar dokumen yang hanya boleh disimpan sebagai sampul/metadata tetap terbuka (notulen 2026-10-06 bagian 15)
+- **Tanggal jawaban:** 2026-12-21
+- **Sumber:** Notulen rapat 2026-10-06 bagian 4.2 dan butir keputusan 5: dokumen sangat sensitif, misalnya Juknis Penetapan Hasil Lelang, hanya direpresentasikan dengan halaman sampul/metadata. Blueprint web v0.2 menyebutnya `METADATA_ONLY`. Project lead meminta fitur ini dikerjakan dalam sesi kerja 2026-12-21.
+- **Jawaban:** Entri pengetahuan dapat ditandai "hanya sampul dan metadata".
+- **Keputusan:** Kolom `metadata_only` (boolean, bawaan `false`) ditambahkan ke `knowledge_entries` lewat migrasi `0007_knowledge_metadata_only`. Ini penanda terpisah dari tingkat klasifikasi, sehingga dokumen terbatas maupun rahasia tetap bisa sekaligus berstatus hanya sampul. Entri seperti ini:
+  - tidak pernah menampilkan isi per bagian;
+  - tidak pernah menjadi sumber SAVI AI, karena `RetrievalService.authorized_entries` menyaringnya, juga bila ada bagian teks yang terlanjur masuk;
+  - di Pencarian hanya cocok lewat judul, dengan cuplikan tetap "Isi dokumen tidak disimpan di SUNOVATE";
+  - keterangan sampulnya paling banyak 300 karakter, saat dibuat maupun diubah;
+  - pembuatannya tercatat di audit dengan `metadataOnly: true`.
+
+  Hak baca tetap mengikuti tim, klasifikasi, dan cakupan berbagi seperti entri lain. Penanda dipasang saat membuat entri (`metadataOnly` di `POST /knowledge`) dan tidak dapat diubah lewat `PATCH`. Data contoh K9 (*SIMULASI - Juknis Penetapan Hasil Lelang (sampul)*, PSUN, Terbatas) menunjukkan perilakunya.
+- **Status:** CONFIRMED (project lead) untuk dikerjakan. Daftar jenis dokumen yang wajib hanya sampul, dasar penetapannya, dan siapa yang berwenang menandainya tetap PROPOSED sampai ditetapkan mentor dan ketua tim.
+- **Dampak:** FR-64, database-schema, `knowledge.py`, `search.py`, `hermes/retrieval.py`, Basis Pengetahuan, Pencarian, dokumen secure-document-viewer
+- **ADR/BR terkait:** BR-04 (hanya bahan terbit yang dibaca SAVI), ADR-020 (dokumen RAHASIA, terpisah dari aturan ini)
+- **Tindak lanjut:** formulir pembuatan entri hanya sampul di antarmuka; daftar jenis dokumen dari mentor dan ketua tim.
+
 ### DEC-20261218-01
 
 - **Open question:** Tidak ada (persiapan demo)

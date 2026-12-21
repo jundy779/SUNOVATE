@@ -51,7 +51,7 @@ def test_mix_of_states_is_the_same_on_any_demo_day() -> None:
 
 def test_running_simulated_runtime_anchors_on_its_clock() -> None:
     today = date(2026, 12, 28)
-    runtime = build_runtime(make_settings(), clock=lambda: today)
+    runtime = build_runtime(make_settings(data_backend="simulated"), clock=lambda: today)
     store = runtime.backend.store  # type: ignore[attr-defined]
     k2 = store.get_governed(KnowledgeEntry, sid("knowledge:K2"))
     assert k2 is not None

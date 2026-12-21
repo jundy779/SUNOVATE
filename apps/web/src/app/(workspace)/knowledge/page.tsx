@@ -5,6 +5,7 @@ import type { KnowledgeEntry, Principal } from "@sunovate/contracts";
 import { KNOWLEDGE_STATUSES } from "@sunovate/shared-types";
 import {
   ClassificationTag,
+  CoverOnlyTag,
   EmptyState,
   PageHeader,
   ReviewTag,
@@ -120,6 +121,7 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
                       {entry.reviewState === "OVERDUE" || entry.reviewState === "DUE_SOON" ? (
                         <> <ReviewTag state={entry.reviewState} /></>
                       ) : null}
+                      {entry.metadataOnly ? <> <CoverOnlyTag /></> : null}
                     </td>
                     <td>
                       <ClassificationTag code={entry.classificationCode} />
