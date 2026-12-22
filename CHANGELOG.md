@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Jarak teks panel dokumen hanya sampul
+
+- Perbaikan tampilan (TASK-062): kalimat "Isi dokumen ini tidak disimpan di SUNOVATE…" pada panel "Hanya sampul dan metadata" menempel ke tepi kotak. Kini teksnya diberi jarak dan sejajar dengan judul panel (`.panel-text`). Tidak ada perubahan API, data, atau hak akses.
+- Skenario ujung ke ujung untuk entri hanya sampul kini juga memeriksa jarak teks itu.
+- Validasi aktual (Linux): ESLint dan typecheck bersih; frontend 67 test lulus; `pnpm e2e` 23 lulus. Backend tidak berubah, jadi tidak diuji ulang.
+
 ## 2026-12-21 — Notifikasi dalam aplikasi
 
 - Lonceng di bilah atas kini berfungsi (FR-46, DEC-20261221-03, TASK-061). Sebelumnya lonceng hanya tampilan dengan titik merah tetap.

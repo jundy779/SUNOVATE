@@ -103,7 +103,7 @@ export default async function KnowledgeDetailPage({
 
       {entry.metadataOnly ? (
         <Panel title="Hanya sampul dan metadata" eyebrow="Dokumen sangat terbatas">
-          <p>
+          <p className="panel-text">
             Isi dokumen ini tidak disimpan di SUNOVATE dan tidak dibaca SAVI AI. Yang tercatat hanya
             judul, nomor, pemilik, dan halaman sampul. Untuk dokumen aslinya, hubungi tim pemilik.
           </p>
