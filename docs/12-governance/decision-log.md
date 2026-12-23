@@ -304,6 +304,24 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261223-01
+
+- **Open question:** OQ-12 (alur persetujuan publikasi); OQ-25 dijawab sebagian (peran Kasi MP dan Kasubdit PMP dalam persetujuan)
+- **Tanggal jawaban:** 2026-12-23
+- **Sumber:** Jawaban mentor yang diteruskan project lead pada sesi kerja 2026-12-23: ketua tim wajib menyetujui, lalu Kasi MP atau Kasubdit PMP melengkapi, sehingga ada dua persetujuan.
+- **Jawaban:** Pengetahuan terbit setelah dua persetujuan.
+- **Keputusan:**
+  - Tahap 1 (wajib): ketua tim pemilik, lewat permission baru `knowledge:endorse` pada `team_lead`, hanya untuk timnya sendiri.
+  - Tahap 2: Kasi MP atau Kasubdit PMP, lewat `knowledge:publish`. Keduanya memakai role `knowledge_coordinator`; salah satu cukup.
+  - Tahap 2 ditolak (409) selama tahap 1 belum ada. Kedua persetujuan harus dari orang yang berbeda dan bukan pengaju; aturan orang berbeda juga dijaga CHECK `two_approvals` di basis data (migrasi `0009_two_stage_approval`).
+  - Pengembalian (REJECT) boleh pada tahap mana pun; pengajuan ulang mulai lagi dari ketua tim.
+  - Notifikasi dan hitungan "Persetujuan menunggu" hanya muncul pada orang yang gilirannya.
+- **Asumsi (PROPOSED, perlu konfirmasi mentor):** bila pengaju adalah ketua tim pemilik, pengajuannya dihitung sebagai persetujuan ketua tim, sehingga tinggal tahap 2.
+- **Status:** CONFIRMED (mentor) untuk dua persetujuan dan urutannya; PROPOSED untuk asumsi di atas dan pemetaan ke role sistem
+- **Dampak:** `modules/approvals.py`, `modules/knowledge.py`, `modules/notifications.py`, `modules/dashboard.py`, `authz/catalog.py`, migrasi 0009, akun contoh `sim.lead.ppsun`, detail pengetahuan, antrean pemeriksaan, FR-13, BR-05, matriks permission
+- **ADR/BR terkait:** BR-05, BR-06
+- **Tindak lanjut:** Tim tanpa ketua tim terdaftar tidak dapat menerbitkan. Penunjukan ketua tiap tim (FR-51) harus lengkap sebelum uji coba.
+
 ### DEC-20261221-03
 
 - **Open question:** Tidak ada (FR-46; kanal eksternal tetap mengikuti FR-55)

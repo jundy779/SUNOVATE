@@ -39,11 +39,23 @@ const APPROVAL = {
   status: "PENDING",
   requestedBy: OWNER.id,
   requestedByName: "Pemilik",
-  decidedBy: null, decidedAt: null, decisionReason: null,
+  leadApprovedBy: null, leadApprovedByName: null, leadApprovedAt: null, leadApprovalReason: null,
+  decidedBy: null, decidedByName: null, decidedAt: null, decisionReason: null,
+  stage: "TEAM_LEAD", canApprove: false,
   ownerTeamCode: "PPSUN", classificationCode: "INTERNAL",
   revision: 1, createdAt: "2026-10-15T00:00:00Z",
   targetTitle: ENTRY.title,
   targetLifecycleStatus: "IN_REVIEW",
+} satisfies ApprovalRequest;
+
+const LEAD_APPROVED = {
+  ...APPROVAL,
+  leadApprovedBy: "00000000-0000-4000-8000-000000000003",
+  leadApprovedByName: "Ketua Tim",
+  leadApprovedAt: "2026-10-16T00:00:00Z",
+  leadApprovalReason: "Isi sudah benar.",
+  stage: "KNOWLEDGE_MANAGEMENT",
+  revision: 2,
 } satisfies ApprovalRequest;
 
 afterEach(() => { vi.restoreAllMocks(); refresh.mockReset(); });
@@ -58,30 +70,35 @@ describe("KnowledgeWorkflow", () => {
 
   it("menunjukkan status menunggu kepada pengaju tanpa tombol keputusan", () => {
     render(<KnowledgeWorkflow entry={{ ...ENTRY, lifecycleStatus: "IN_REVIEW" }} principal={OWNER} approval={APPROVAL} />);
-    expect(screen.getByText(/menunggu keputusan pemeriksa/i)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /terbitkan|kembalikan/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/menunggu persetujuan ketua tim pemilik/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /terbitkan|setujui|kembalikan/i })).not.toBeInTheDocument();
   });
 
-  it("membatasi penerbitan kepada pemeriksa yang memiliki kewenangan terbit", () => {
+  it("menampilkan persetujuan ketua tim lebih dulu, lalu penerbitan", () => {
     const reviewer = { ...OWNER, id: "00000000-0000-4000-8000-000000000002", roles: ["reviewer"], permissions: ["approval:decide"] };
     const submitted = { ...ENTRY, lifecycleStatus: "IN_REVIEW" } as KnowledgeEntry;
     const view = render(<KnowledgeWorkflow entry={submitted} principal={reviewer} approval={APPROVAL} />);
     expect(screen.getByRole("button", { name: "Kembalikan untuk diperbaiki" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Setujui dan terbitkan" })).not.toBeInTheDocument();
 
-    view.rerender(<KnowledgeWorkflow entry={submitted} principal={{ ...reviewer, permissions: ["approval:decide", "knowledge:publish"] }} approval={APPROVAL} />);
+    view.rerender(<KnowledgeWorkflow entry={submitted} principal={reviewer} approval={{ ...APPROVAL, canApprove: true }} />);
+    expect(screen.getByRole("button", { name: "Setujui sebagai ketua tim" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Setujui dan terbitkan" })).not.toBeInTheDocument();
+
+    view.rerender(<KnowledgeWorkflow entry={submitted} principal={reviewer} approval={{ ...LEAD_APPROVED, canApprove: true }} />);
+    expect(screen.getByText(/Disetujui Ketua Tim/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Setujui dan terbitkan" })).toBeInTheDocument();
   });
 
   it("mengirim keputusan penerbitan dengan alasan dan revisi persetujuan", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ data: {}, meta: {} }), { status: 200 }));
     const reviewer = { ...OWNER, id: "00000000-0000-4000-8000-000000000002", roles: ["knowledge_coordinator"], permissions: ["approval:decide", "knowledge:publish"] };
-    render(<KnowledgeWorkflow entry={{ ...ENTRY, lifecycleStatus: "IN_REVIEW" }} principal={reviewer} approval={APPROVAL} />);
+    render(<KnowledgeWorkflow entry={{ ...ENTRY, lifecycleStatus: "IN_REVIEW" }} principal={reviewer} approval={{ ...LEAD_APPROVED, canApprove: true }} />);
     fireEvent.change(screen.getByLabelText("Alasan keputusan"), { target: { value: "Isi telah diperiksa dan sesuai." } });
     fireEvent.click(screen.getByRole("button", { name: "Setujui dan terbitkan" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
     const request = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body));
-    expect(request).toEqual({ path: `/approvals/${APPROVAL.id}/decision`, method: "POST", body: { decision: "APPROVE", revision: 1, reason: "Isi telah diperiksa dan sesuai." } });
+    expect(request).toEqual({ path: `/approvals/${APPROVAL.id}/decision`, method: "POST", body: { decision: "APPROVE", revision: 2, reason: "Isi telah diperiksa dan sesuai." } });
   });
 });

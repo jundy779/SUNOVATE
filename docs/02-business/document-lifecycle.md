@@ -128,7 +128,7 @@ Tabel di bawah memetakan tahap alur ke pelaku menurut jawaban knowledge owner da
 | Masuk (mendaftarkan dokumen atau versi) | Ketua tim, kasubdit PMP, Kasi MP, PIC yang ditunjuk | CONFIRMED (knowledge owner, deck v1_ slide 24, OQ-05) | Hanya registrasi versi (`POST /documents/{id}/versions`, `document:version`, referensi `local://`) yang ada; `staff` tidak memiliki `document:version`. Endpoint membuat referensi dokumen dan unggah file belum ada (KL-07); `staff` memiliki `document:create` pada matriks tetapi tanpa endpoint. Belum sesuai: `staff` masih dapat membuat knowledge (PD-1) |
 | Validasi (sumber, pemilik, tipe, versi, klasifikasi) | Pengunggah dan pengelola knowledge atau owner | PROPOSED (slide 12 tidak berubah) | Klasifikasi dibatasi clearance pembuat; checksum ganda ditolak; belum ada gerbang persetujuan intake |
 | Review | Ketua tim dan PIC tim pemilik (knowledge owner dan reviewer per tim) | CONFIRMED (peran, OQ-09); role sistem PROPOSED | Submit membuat approval `KNOWLEDGE_PUBLICATION`; penunjukan ketua tim dan PIC per tim belum dicatat (FR-51) |
-| Keputusan publikasi | Belum ditentukan | OPEN QUESTION (OQ-12) | Saat ini hanya `knowledge_coordinator` yang dapat menyetujui (memerlukan `approval:decide` dan `knowledge:publish`); pemutus tidak boleh sama dengan pengaju |
+| Keputusan publikasi | Ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP | CONFIRMED (mentor, DEC-20261223-01) | `team_lead` tim pemilik (`knowledge:endorse`), lalu `knowledge_coordinator` (`knowledge:publish`); keduanya bukan pengaju dan bukan orang yang sama |
 | Ekstraksi dan index | Sistem | PROPOSED | Belum ada pipeline; chunk berasal dari dataset `SIMULATED_DATA` |
 | Pemanfaatan | Pengguna sesuai scope dan clearance; Hermes lewat HermesGateway | CONFIRMED (prinsip) | Berjalan; knowledge baru yang dibuat lewat API tidak memiliki chunk sehingga dapat ditemukan di `GET /search` (judul dan ringkasan) tetapi tidak diambil Hermes (retrieval Hermes bekerja pada chunk) |
 
@@ -158,7 +158,7 @@ sequenceDiagram
     Note over R,API: Submit ada - penunjukan ketua tim dan PIC per tim BELUM ADA
     API->>P: Permintaan publikasi
     P->>API: Keputusan publikasi
-    Note over P,API: Ada - pemutus resmi OPEN QUESTION OQ-12
+    Note over P,API: Ada - ketua tim, lalu Kasi MP atau Kasubdit PMP (DEC-20261223-01)
     API->>IX: Ekstraksi, chunking, index
     Note over IX: BELUM ADA - pipeline ingestion KL-07
     API->>H: Chunk PUBLISHED yang boleh dibaca pengguna

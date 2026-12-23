@@ -29,7 +29,7 @@ Aturan pembuatan dan penggunaan data contoh.
 - **PROPOSED**: Pengujian dengan dokumen asli hanya setelah persetujuan eksplisit tertulis dan klasifikasi ada; prosedurnya di [rag-testing.md](../10-testing/rag-testing.md). Dokumen asli tidak menjadi fixture, seed, atau isi repository Git (ADR-014, OQ-18).
 
 ## Isi dataset
-8 pengguna, 6 tim, 8 role, 32 permission, 4 klasifikasi, 8 knowledge entry dengan dokumen, versi, dan 12 chunk, 5 output, 7 tugas, 3 milestone, 3 pending matter, 2 tindak lanjut, 1 approval, 2 isu kualitas data.
+9 pengguna, 6 tim, 8 role, 35 permission, 4 klasifikasi, 8 knowledge entry dengan dokumen, versi, dan 12 chunk, 5 output, 7 tugas, 3 milestone, 3 pending matter, 2 tindak lanjut, 1 approval, 2 isu kualitas data.
 
 ## Related Documents
 - [glossary.md](../00-project/glossary.md)

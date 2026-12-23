@@ -23,6 +23,7 @@ from ..store.records import (
     Task,
     WorkOutput,
 )
+from .approvals import awaits
 from .knowledge import review_state
 from .work import task_view, with_deadline
 
@@ -124,7 +125,13 @@ def dashboard_summary(
     reference_date = ctx.clock()
     week_start = reference_date - timedelta(days=reference_date.weekday())
     pending_approvals = (
-        authz.list_readable(principal, ApprovalRequest, where={"status": "PENDING"})
+        [
+            request
+            for request in authz.list_readable(
+                principal, ApprovalRequest, where={"status": "PENDING"}
+            )
+            if awaits(principal, request)
+        ]
         if principal.has("approval:decide")
         else []
     )

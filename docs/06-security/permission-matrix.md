@@ -28,7 +28,8 @@ Menetapkan daftar permission, pemberiannya ke role pengembangan, dan permission 
 | `knowledge:update` | Mengubah knowledge entry |
 | `knowledge:submit` | Mengajukan knowledge entry untuk review |
 | `knowledge:review` | Mereview knowledge entry yang diajukan |
-| `knowledge:publish` | Mempublikasikan knowledge melalui approval `KNOWLEDGE_PUBLICATION` |
+| `knowledge:endorse` | Memberi persetujuan pertama atas knowledge timnya sendiri sebagai ketua tim |
+| `knowledge:publish` | Memberi persetujuan kedua (Kasi MP atau Kasubdit PMP) sehingga knowledge terbit |
 | `knowledge:archive` | Mengarsipkan knowledge entry |
 | `document:read` | Membaca document reference dan versinya |
 | `document:create` | Mendaftarkan document reference baru |
@@ -69,6 +70,7 @@ Y = diberikan.
 | knowledge:update |  | Y | Y | Y |  | Y |  |  |
 | knowledge:submit |  | Y | Y | Y |  | Y |  |  |
 | knowledge:review |  | Y | Y |  | Y |  |  |  |
+| knowledge:endorse |  |  | Y |  |  |  |  |  |
 | knowledge:publish |  | Y |  |  |  |  |  |  |
 | knowledge:archive |  | Y |  |  |  |  |  |  |
 | document:read | Y | Y | Y | Y | Y | Y | Y | Y |
@@ -150,7 +152,7 @@ Semua path relatif terhadap prefix `/api/v1`.
 | PATCH, DELETE | `/pending-matters/{id}`, `/follow-ups/{id}` | `pending:manage` |
 | GET | `/audit-logs` | `audit:read` |
 | GET | `/approvals` | `approval:decide`, atau `approval:request` (hanya request milik sendiri) |
-| POST | `/approvals/{id}/decision` | `approval:decide` (+ `knowledge:publish` untuk tipe `KNOWLEDGE_PUBLICATION`) |
+| POST | `/approvals/{id}/decision` | `approval:decide` ; menyetujui `KNOWLEDGE_PUBLICATION` memerlukan `knowledge:endorse` di tim pemilik (tahap 1), lalu `knowledge:publish` (tahap 2) |
 | POST | `/hermes/query` | `hermes:query` + `search:query` |
 | POST | `/hermes/messages/{id}/feedback` | `hermes:feedback` |
 | GET | `/hermes/sme-question-intake`, `/hermes/glossary-intake` | `knowledge:review` + `scope:all_teams` |
@@ -175,7 +177,7 @@ Semua path relatif terhadap prefix `/api/v1`.
 Catatan:
 
 - Endpoint yang membaca atau mengubah rekaman tunggal juga menerapkan team scope dan klasifikasi; rekaman yang tidak boleh dibaca menghasilkan 404.
-- Konsekuensi matriks saat ini: keputusan approval `KNOWLEDGE_PUBLICATION` hanya dapat dilakukan knowledge_coordinator, karena hanya role ini yang memiliki `approval:decide` dan `knowledge:publish` sekaligus.
+- **CONFIRMED (mentor, DEC-20261223-01)**: `KNOWLEDGE_PUBLICATION` memerlukan dua persetujuan. Pertama `team_lead` tim pemilik (`knowledge:endorse`), lalu `knowledge_coordinator` yang mewakili Kasi MP atau Kasubdit PMP (`knowledge:publish`). `reviewer` hanya dapat mengembalikan.
 - Permission `user:manage`, `team:manage`, `role:manage`, `knowledge:review`, `knowledge:archive`, `document:create`, `document:update`, dan `data_quality:manage` sudah didefinisikan tetapi belum dipakai oleh endpoint scaffold. `work:create` dan `pending:manage` dipakai endpoint monitoring sejak 2026-10-10.
 
 ## Usulan Perubahan: Pembatasan Hak Ubah/Unggah (PROPOSED, belum diimplementasikan)
@@ -248,7 +250,7 @@ Daftar permission, matriks role, dan tabel endpoint di atas dijaga sama dengan `
 - **OPEN QUESTION** Apakah system_admin seharusnya dapat membaca konten knowledge dan dokumen.
 - **CONFIRMED (knowledge owner, deck v1_ slide 24)** OQ-09 Knowledge owner dan reviewer per tim adalah ketua tim dan PIC yang ditunjuk; penunjukan orang dan pemetaan ke role tetap OPEN QUESTION (OQ-25).
 - **OPEN QUESTION** OQ-25 Pemetaan "ketua tim", "kasubdit PMP", "Kasi MP", dan "PIC" ke role sistem serta nasib hak `staff` (lihat usulan di atas).
-- **OPEN QUESTION** OQ-12 Siapa berwenang memutuskan publikasi.
+- **CONFIRMED (mentor)** OQ-12 Publikasi disetujui ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP (DEC-20261223-01).
 - **OPEN QUESTION** OQ-35 Siapa yang boleh mengelola delegasi permission file pekerjaan, menerbitkan versi, dan menarik rekaman yang sudah terbit.
 
 ## Acceptance Criteria

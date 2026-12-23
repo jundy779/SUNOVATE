@@ -69,7 +69,7 @@ Menyusun kerangka bab panduan pengguna SUNOVATE yang akan ditulis lengkap setela
 
 - Mengajukan, meninjau, dan memutuskan permintaan approval.
 - Aturan tidak dapat memutuskan permintaan sendiri.
-- Alur publikasi knowledge (menunggu OQ-12).
+- Alur publikasi knowledge: ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP (DEC-20261223-01).
 
 ### Bab 10. Peran dan Hak Akses
 

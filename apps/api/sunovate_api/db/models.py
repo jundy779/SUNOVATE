@@ -502,12 +502,22 @@ class ApprovalRequest(Base, GovernedMixin):
         CheckConstraint(
             "decided_by IS NULL OR decided_by <> requested_by", name="separation_of_duties"
         ),
+        CheckConstraint(
+            "status <> 'APPROVED' OR request_type <> 'KNOWLEDGE_PUBLICATION'"
+            " OR (lead_approved_by IS NOT NULL AND lead_approved_by <> decided_by)",
+            name="two_approvals",
+        ),
     )
     request_type: Mapped[str] = mapped_column(String(32))
     target_entity_type: Mapped[str] = mapped_column(String(64))
     target_entity_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     status: Mapped[str] = mapped_column(String(16), server_default="PENDING", index=True)
     requested_by: Mapped[uuid.UUID] = _fk("users.id", nullable=False)
+    lead_approved_by: Mapped[uuid.UUID | None] = _fk("users.id")
+    lead_approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    lead_approval_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     decided_by: Mapped[uuid.UUID | None] = _fk("users.id")
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     decision_reason: Mapped[str | None] = mapped_column(Text, nullable=True)

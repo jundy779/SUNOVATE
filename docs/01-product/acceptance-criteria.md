@@ -343,7 +343,8 @@ Status terhadap kode saat ini: **LULUS** pada backend simulasi melalui pengujian
 - **Then** perubahan memakai revisi terakhir dan status pengajuan menjadi IN_REVIEW
 - **And** pengaju hanya melihat bahwa draf sedang menunggu, tanpa tombol keputusan
 - **And** pemeriksa lain dengan `approval:decide` dapat mengembalikan draf disertai alasan
-- **And** tombol menyetujui serta menerbitkan hanya tersedia bila pemeriksa juga memiliki `knowledge:publish`
+- **And** ketua tim pemilik melihat "Setujui sebagai ketua tim", dan bahan tetap belum terbit setelahnya
+- **And** "Setujui dan terbitkan" hanya tersedia bagi pemegang `knowledge:publish` setelah ketua tim menyetujui
 - **And** pengguna baca-saja tetap dapat membuka detail tanpa diminta mengakses daftar persetujuan.
 
 Status terhadap kode saat ini: **LULUS**. API lifecycle dan separation of duties telah diuji pada backend. Komponen web memiliki pengujian untuk tindakan pemilik, status pengaju, perbedaan pemeriksa dan penerbit, serta isi permintaan keputusan.
@@ -425,7 +426,7 @@ Status terhadap kode saat ini: **LULUS untuk data simulasi** pada ekstraksi berk
 ## Open Questions
 
 - Kode error untuk pelanggaran separation of duties belum dikunci di dokumentasi API; perlu diselaraskan dengan [error-format.md](../07-api/error-format.md).
-- OQ-12 dapat mengubah siapa yang berhak memutuskan pada AC-11.
+- OQ-12 dijawab pada 2026-12-23: AC-11 berlaku untuk kedua tahap persetujuan (DEC-20261223-01).
 - OQ-25 menentukan role yang menjadi pelaku pada AC-16 sampai AC-19 dan apakah staf biasa boleh menyusun draf; AC-17 berlaku hanya setelah PD-1 disetujui.
 - OQ-21 menentukan kapan AC-22 dapat diganti dengan skenario angka.
 - OQ-23 menentukan lingkungan untuk AC-24 dan AC-25.

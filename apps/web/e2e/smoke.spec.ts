@@ -254,6 +254,53 @@ test("each account on a shared browser gets its own welcome note", async ({ page
   await expect(welcome()).toBeVisible();
 });
 
+test("an entry is published only after the team lead and then the coordinator approve", async ({ page, request }) => {
+  const api = "http://127.0.0.1:8000/api/v1";
+  const session = async (email: string) => {
+    const response = await request.post(`${api}/auth/dev/login`, { data: { email } });
+    return { Authorization: `Bearer ${(await response.json()).data.accessToken}` };
+  };
+  const owner = await session("sim.owner.ppsun@sunovate.local");
+  const team = (await (await request.get(`${api}/auth/me`, { headers: owner })).json()).data.teams[0].id;
+  const title = `SIMULASI - Dua persetujuan ${Date.now()}`;
+  const created = await request.post(`${api}/knowledge`, {
+    headers: owner,
+    data: { title, knowledgeType: "PLAYBOOK", summary: "Bahan contoh untuk menguji dua persetujuan.", ownerTeamId: team, classificationCode: "INTERNAL", sharingScope: "TEAM" },
+  });
+  expect(created.status()).toBe(201);
+  const entry = (await created.json()).data;
+  const submitted = await request.post(`${api}/knowledge/${entry.id}/submit`, { headers: owner, data: { revision: entry.revision } });
+  expect(submitted.ok()).toBe(true);
+
+  const open = async (email: string) => {
+    await page.context().clearCookies();
+    await page.goto("/login");
+    await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
+    await page.getByLabel("Email pengguna simulasi").fill(email);
+    await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
+    await page.waitForURL(/\/dashboard$/);
+    await page.goto(`/knowledge/${entry.id}`);
+  };
+  const steps = page.getByRole("list", { name: "Dua persetujuan sebelum terbit" });
+
+  // The second approver cannot go first.
+  await open("sim.coordinator@sunovate.local");
+  await expect(page.getByText("Draf sedang menunggu persetujuan ketua tim pemilik.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Setujui dan terbitkan" })).toHaveCount(0);
+
+  await open("sim.lead.ppsun@sunovate.local");
+  await page.getByLabel("Alasan keputusan").fill("Isi sudah sesuai.");
+  await page.getByRole("button", { name: "Setujui sebagai ketua tim" }).click();
+  await expect(steps.getByText(/Disetujui Ketua Tim Simulasi PPSUN/)).toBeVisible();
+
+  await open("sim.coordinator@sunovate.local");
+  await page.getByLabel("Alasan keputusan").fill("Lengkap.");
+  await page.getByRole("button", { name: "Setujui dan terbitkan" }).click();
+  await expect(steps.getByText(/^Disetujui /)).toHaveCount(2);
+  const published = await request.get(`${api}/knowledge/${entry.id}`, { headers: owner });
+  expect((await published.json()).data.lifecycleStatus).toBe("PUBLISHED");
+});
+
 test("signing out revokes the session token on the server", async ({ page, context, request }) => {
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();

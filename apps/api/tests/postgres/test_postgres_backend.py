@@ -57,6 +57,7 @@ PERSONAS = [
     "sim.coordinator",
     "sim.owner.ppsun",
     "sim.lead.psun",
+    "sim.lead.ppsun",
     "sim.staff.pppsun",
     "sim.reviewer.akpsun",
     "sim.auditor",
@@ -290,6 +291,12 @@ def test_separation_of_duties_bypass_returns_403_envelope(
     )
     assert submitted.status_code == 200, submitted.text
     approval_id = submitted.json()["data"]["approvalRequestId"]
+    first = client.post(
+        f"{API}/approvals/{approval_id}/decision",
+        headers=login(client, "sim.lead.ppsun"),
+        json={"decision": "APPROVE", "revision": 1, "reason": "Setuju"},
+    )
+    assert first.status_code == 200, first.text
 
     original = PostgresRepository.update_revisioned
     forged_ids: list[UUID] = []
@@ -309,7 +316,7 @@ def test_separation_of_duties_bypass_returns_403_envelope(
     response = client.post(
         f"{API}/approvals/{approval_id}/decision",
         headers=coordinator,
-        json={"decision": "APPROVE", "revision": 1, "reason": "Lengkap"},
+        json={"decision": "APPROVE", "revision": 2, "reason": "Lengkap"},
     )
     assert forged_ids == [UUID(approval_id)]  # passed every API check; the CHECK answered
     assert response.status_code == 403, response.text
@@ -327,7 +334,7 @@ def test_separation_of_duties_bypass_returns_403_envelope(
             text("SELECT lifecycle_status, revision FROM knowledge_entries WHERE id = :i"),
             {"i": UUID(entry["id"])},
         ).one()
-    assert tuple(approval) == ("PENDING", 1, None)
+    assert tuple(approval) == ("PENDING", 2, None)
     assert tuple(knowledge) == ("IN_REVIEW", 2)
     assert _scalar(count_approve) == approve_before
 
@@ -644,6 +651,20 @@ _BUSINESS_TABLES = [
 def _business_counts() -> dict[str, int]:
     # Table names come from the static list above, never from input.
     return {t: int(_scalar(f'SELECT count(*) FROM "{t}"')) for t in _BUSINESS_TABLES}  # noqa: S608
+
+
+def test_one_person_cannot_complete_a_publication_in_the_database() -> None:
+    """DEC-20261223-01: the CHECK requires two different approvers."""
+    for lead in (None, sid("user:sim.coordinator")):
+        with pytest.raises(IntegrityError) as caught, _backend().engine.begin() as conn:
+            conn.execute(
+                text(
+                    "UPDATE approval_requests SET status = 'APPROVED', decided_by = :decider,"
+                    " lead_approved_by = :lead WHERE id = :i"
+                ),
+                {"decider": sid("user:sim.coordinator"), "lead": lead, "i": APPROVAL_K7},
+            )
+        assert "two_approvals" in str(caught.value.orig)
 
 
 def test_hermes_write_intent_only_creates_a_pending_approval() -> None:

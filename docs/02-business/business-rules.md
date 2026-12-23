@@ -26,7 +26,7 @@ Dokumen ini menghimpun aturan bisnis SUNOVATE dalam bentuk bernomor agar dapat d
 | ID | Aturan | Label | Sumber |
 |---|---|---|---|
 | BR-04 | Hanya knowledge berstatus `PUBLISHED` yang masuk pencarian default dan retrieval Hermes. | PROPOSED | Keputusan desain sesi 2026-10-01 |
-| BR-05 | Knowledge menjadi `PUBLISHED` hanya melalui `approval_requests` bertipe `KNOWLEDGE_PUBLICATION` yang berstatus `APPROVED`. | PROPOSED | Keputusan desain sesi 2026-10-01 |
+| BR-05 | Knowledge menjadi `PUBLISHED` hanya melalui `approval_requests` bertipe `KNOWLEDGE_PUBLICATION` yang berstatus `APPROVED`, setelah dua persetujuan: ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP. | CONFIRMED (mentor) | DEC-20261223-01 |
 | BR-06 | Pemutus approval tidak boleh sama dengan pengaju (separation of duties). | PROPOSED | Keputusan desain sesi 2026-10-01 |
 | BR-07 | Knowledge `TEAM` hanya dapat dibaca tim pemilik; `DIRECTORATE` dapat dibaca semua tim hanya bila `PUBLISHED`. Kebijakan lintas tim tetap OQ-14. | PROPOSED | Keputusan desain sesi 2026-10-01 |
 
@@ -92,7 +92,7 @@ Aturan BR-33 sampai BR-39 berasal dari jawaban knowledge owner (**CONFIRMED (kno
 Konflik dengan aturan yang sudah ada:
 
 - BR-33 bertentangan dengan matriks role `staff` (bukan dengan BR-18); hingga PD-1 diterapkan, perilaku API lebih longgar daripada BR-33.
-- BR-05 dan BR-06 tidak berubah; siapa yang memutuskan publikasi tetap OQ-12.
+- Pemutus publikasi dijawab mentor pada 2026-12-23: ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP (BR-05, DEC-20261223-01).
 - BR-23 tetap: `APP_ENV=production` dengan dev auth aktif ditolak. BR-37 menambahkan konsekuensi untuk server pilot.
 
 ## Regulasi dan Sitasi
@@ -115,7 +115,6 @@ Aturan BR-40 sampai BR-45 berasal dari telaah Kompilasi Peraturan SUN terhadap d
 - OQ-21 Sumber data otoritatif "yield" dan "kepemilikan SBN" (BR-36).
 - OQ-23 Persyaratan server khusus (BR-37).
 - OQ-24 Pengakuan mentor atas jawaban knowledge owner (BR-33 sampai BR-39).
-- OQ-12 Pemutus publikasi (BR-05, BR-06).
 - OQ-13 Retensi (BR-14, BR-15).
 - OQ-14 Berbagi lintas tim (BR-07).
 - OQ-15 Ambang tenggat (BR-13).

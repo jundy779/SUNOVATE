@@ -242,6 +242,11 @@ class ApprovalRequest(Governed):
     target_entity_id: UUID | None
     status: str = "PENDING"
     requested_by: UUID
+    # First of the two approvals for a publication (DEC-20261223-01): the owner team's lead.
+    # decided_by then holds the second one, or whoever returned the request.
+    lead_approved_by: UUID | None = None
+    lead_approved_at: datetime | None = None
+    lead_approval_reason: str | None = None
     decided_by: UUID | None = None
     decided_at: datetime | None = None
     decision_reason: str | None = None

@@ -16,6 +16,12 @@ const STATUS_LABELS: Record<string, string> = {
   CANCELLED: "Dibatalkan",
 };
 
+/** The two approvals of a publication: which step it is at and who it waits for. */
+const STAGES = {
+  TEAM_LEAD: { step: "Tahap 1 dari 2", waitsFor: "Menunggu ketua tim" },
+  KNOWLEDGE_MANAGEMENT: { step: "Tahap 2 dari 2", waitsFor: "Menunggu Kasi MP atau Kasubdit PMP" },
+};
+
 function tone(status: string) {
   if (status === "APPROVED") return "success" as const;
   if (status === "REJECTED" || status === "CANCELLED") return "risk" as const;
@@ -59,14 +65,14 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
             <td><strong>{item.targetTitle ?? "Bahan tidak tersedia"}</strong><small>{item.requestType === "KNOWLEDGE_PUBLICATION" ? "Pemeriksaan sebelum penerbitan" : "Permintaan tindakan"}</small></td>
             <td>{item.requestedByName ?? "Pengguna tidak tersedia"}{item.requestedBy === principal.id ? <small>Pengajuan saya</small> : null}</td>
             <td>{item.ownerTeamCode ?? "-"}</td>
-            <td><StatusTag tone={tone(item.status)}>{STATUS_LABELS[item.status] ?? "Status belum dikenal"}</StatusTag></td>
+            <td><StatusTag tone={tone(item.status)}>{item.stage ? STAGES[item.stage].step : STATUS_LABELS[item.status] ?? "Status belum dikenal"}</StatusTag>{item.stage ? <small>{STAGES[item.stage].waitsFor}</small> : null}</td>
             <td><ClassificationTag code={item.classificationCode} /></td>
             <td>{formatDateTime(item.createdAt)}</td>
-            <td>{item.targetEntityId && item.targetTitle ? <Link className="action-link" href={`/knowledge/${item.targetEntityId}`}>{item.status === "PENDING" && isReviewer && item.requestedBy !== principal.id ? "Periksa bahan" : "Buka detail"}</Link> : "-"}</td>
+            <td>{item.targetEntityId && item.targetTitle ? <Link className="action-link" href={`/knowledge/${item.targetEntityId}`}>{item.canApprove ? "Periksa bahan" : "Buka detail"}</Link> : "-"}</td>
           </tr>)}</tbody>
         </table></div>
       ) : <EmptyState title="Tidak ada permintaan yang cocok" description="Ubah filter atau periksa kembali setelah ada bahan yang diajukan." />}
-      <p className="approval-policy-note">Keputusan tetap dilakukan pada detail bahan. Sistem mencegah pengaju memutuskan permintaannya sendiri.</p>
+      <p className="approval-policy-note">Bahan terbit setelah dua persetujuan: ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP. Keputusan dilakukan pada detail bahan, dan pengaju tidak dapat memutuskan permintaannya sendiri.</p>
     </>
   );
 }

@@ -48,10 +48,13 @@ def test_items_are_ordered_from_most_urgent() -> None:
 
 def test_requests_reach_the_decider_but_never_the_requester() -> None:
     client = make_client()
-    coordinator = _notifications(client, "sim.coordinator")
-    assert [n["title"] for n in coordinator if n["type"] == "REVIEW_REQUEST"] == [
+    # The lead approves first, so only the lead is asked now (DEC-20261223-01).
+    lead = _notifications(client, "sim.lead.ppsun")
+    assert [n["title"] for n in lead if n["type"] == "REVIEW_REQUEST"] == [
         "SIMULASI - SOP Pencatatan Tindak Lanjut Rapat"
     ]
+    coordinator = _notifications(client, "sim.coordinator")
+    assert not [n for n in coordinator if n["type"] == "REVIEW_REQUEST"]
     owner = _notifications(client, "sim.owner.ppsun")
     assert not [n for n in owner if n["type"].startswith("REVIEW_R")]
 
@@ -64,19 +67,20 @@ def test_readers_outside_the_scope_get_nothing() -> None:
 
 def test_a_decision_moves_the_notification_from_decider_to_requester() -> None:
     client = make_client()
-    coordinator = login(client, "sim.coordinator")
-    pending = client.get(
-        f"{API}/approvals", params={"status": "PENDING"}, headers=coordinator
-    ).json()["data"][0]
-    decided = client.post(
-        f"{API}/approvals/{pending['id']}/decision",
-        json={"decision": "APPROVE", "revision": pending["revision"], "reason": "Sudah sesuai."},
-        headers=coordinator,
-    )
-    assert decided.status_code == 200, decided.text
-    assert not [
-        n for n in _notifications(client, "sim.coordinator") if n["type"] == "REVIEW_REQUEST"
-    ]
+    for user, next_user in (("sim.lead.ppsun", "sim.coordinator"), ("sim.coordinator", None)):
+        headers = login(client, user)
+        pending = client.get(
+            f"{API}/approvals", params={"status": "PENDING"}, headers=headers
+        ).json()["data"][0]
+        decided = client.post(
+            f"{API}/approvals/{pending['id']}/decision",
+            json={"decision": "APPROVE", "revision": pending["revision"], "reason": "Sesuai."},
+            headers=headers,
+        )
+        assert decided.status_code == 200, decided.text
+        assert "REVIEW_REQUEST" not in {n["type"] for n in _notifications(client, user)}
+        if next_user:
+            assert "REVIEW_REQUEST" in {n["type"] for n in _notifications(client, next_user)}
     results = [n for n in _notifications(client, "sim.owner.ppsun") if n["type"] == "REVIEW_RESULT"]
     assert [(n["detail"], n["severity"]) for n in results] == [("Disetujui dan terbit", "INFO")]
 

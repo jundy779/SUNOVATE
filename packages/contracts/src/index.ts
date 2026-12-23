@@ -102,9 +102,19 @@ export interface ApprovalRequest {
   status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
   requestedBy: string;
   requestedByName: string | null;
+  /** First of the two approvals for a publication: the owner team's lead. */
+  leadApprovedBy: string | null;
+  leadApprovedByName: string | null;
+  leadApprovedAt: string | null;
+  leadApprovalReason: string | null;
   decidedBy: string | null;
+  decidedByName: string | null;
   decidedAt: string | null;
   decisionReason: string | null;
+  /** Whose approval a pending publication waits for; null for anything else. */
+  stage: "TEAM_LEAD" | "KNOWLEDGE_MANAGEMENT" | null;
+  /** Whether the signed-in user may give that approval now, decided by the API. */
+  canApprove: boolean;
   ownerTeamCode: string | null;
   classificationCode: ClassificationCode;
   revision: number;
@@ -254,6 +264,7 @@ export const SIMULATED_USERS = [
   { email: "sim.admin@sunovate.local", role: "system_admin" },
   { email: "sim.coordinator@sunovate.local", role: "knowledge_coordinator" },
   { email: "sim.lead.psun@sunovate.local", role: "team_lead" },
+  { email: "sim.lead.ppsun@sunovate.local", role: "team_lead" },
   { email: "sim.owner.ppsun@sunovate.local", role: "knowledge_owner" },
   { email: "sim.reviewer.akpsun@sunovate.local", role: "reviewer" },
   { email: "sim.staff.pppsun@sunovate.local", role: "staff" },

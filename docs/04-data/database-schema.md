@@ -64,7 +64,7 @@ Diperiksa ulang 2026-10-06: `apps/api/sunovate_api/db/models.py` mendefinisikan 
 | 24 | `ai_citations` | `message_id`, `citation_index`, `knowledge_entry_id`, `document_chunk_id`, `score` | |
 | 25 | `ai_feedback` | `message_id`, `user_id`, `rating`, `comment` | |
 | 26 | `audit_logs` | `occurred_at`, `actor_user_id`, `action`, `entity_type`, `entity_id`, `outcome`, `request_id`, `detail jsonb`, `data_origin`, `seq` (0002; identity, urutan insert, tidak muncul di respons API) (tanpa `created_at`/`updated_at`) | |
-| 27 | `approval_requests` | `request_type`, `target_entity_type`, `target_entity_id`, `status`, `requested_by`, `decided_by`, `decided_at`, `decision_reason`, `expires_at`, `payload jsonb` | G |
+| 27 | `approval_requests` | `request_type`, `target_entity_type`, `target_entity_id`, `status`, `requested_by`, `lead_approved_by`, `lead_approved_at`, `lead_approval_reason`, `decided_by`, `decided_at`, `decision_reason`, `expires_at`, `payload jsonb` | G |
 | 28 | `notifications` | `recipient_user_id`, `notification_type`, `title`, `body`, `entity_type`, `entity_id`, `channel`, `dedupe_key` (unik), `read_at`, `classification_code` | |
 | 29 | `integration_sync_logs` | `provider_kind`, `provider_name`, `operation`, `status`, `started_at`, `finished_at`, `records_processed`, `error_summary`, `is_production` | |
 | 30 | `data_quality_issues` | `entity_type`, `entity_id`, `issue_type`, `severity`, `description`, `status` | G |

@@ -141,6 +141,7 @@ _USERS = [
         "RESTRICTED",
     ),
     ("sim.lead.psun", "Ketua Tim Simulasi PSUN", "team_lead", "PSUN", "RESTRICTED"),
+    ("sim.lead.ppsun", "Ketua Tim Simulasi PPSUN", "team_lead", "PPSUN", "INTERNAL"),
     (
         "sim.owner.ppsun",
         "Pemilik Pengetahuan Simulasi PPSUN",

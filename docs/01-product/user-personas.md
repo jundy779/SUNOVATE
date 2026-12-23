@@ -53,7 +53,7 @@ Pengguna simulasi berdomain `@sunovate.local` dan seluruhnya fiktif (`SIMULATED_
 - **Tujuan:** memantau work output, tugas, milestone, dan pending matters tim; meninjau knowledge tim.
 - **Dasar:** **CONFIRMED (knowledge owner, deck v1_ slide 24)** ketua tim adalah knowledge owner dan reviewer timnya dan dapat mengubah/mengunggah data. Padanan role `team_lead` adalah **PROPOSED**. Pada slide 18 `v1_` label "Ketua Tim" juga muncul pada peran Pengelola MP / Product Owner (PROPOSED).
 - **Kebutuhan:** tampilan per tim, status tenggat, persetujuan atas permintaan anggota tim.
-- **Batasan:** apakah team_lead boleh mempublikasikan knowledge adalah OPEN QUESTION (OQ-12).
+- **Batasan:** memberi persetujuan pertama untuk pengetahuan timnya sendiri; bahan baru terbit setelah Kasi MP atau Kasubdit PMP menyetujui (DEC-20261223-01).
 
 ## P-05 Peninjau
 

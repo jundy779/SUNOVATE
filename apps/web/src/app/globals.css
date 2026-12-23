@@ -315,6 +315,13 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
 .workflow-feedback, .workflow-waiting, .workflow-history { margin: 0; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--navy); font-size: .76rem; }
 .workflow-feedback { border-left: 3px solid var(--success); }
 .workflow-waiting { border-left: 3px solid var(--gold); }
+.approval-steps { list-style: none; margin: 0; padding: .9rem 1.1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; border-bottom: 1px solid var(--line); }
+.approval-steps li { display: grid; gap: .15rem; align-content: start; padding-left: .8rem; border-left: 3px solid var(--line); font-size: .76rem; }
+.approval-steps li[data-state="done"] { border-left-color: var(--success); }
+.approval-steps li[data-state="current"] { border-left-color: var(--gold); }
+.approval-steps strong { color: var(--navy); }
+.approval-steps small { font-size: .72rem; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .approval-steps, .workflow-decision { grid-template-columns: minmax(0, 1fr); } }
 .review-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
 .review-inline .status { white-space: nowrap; }
 .review-schedule { margin-top: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--gold); background: var(--white); box-shadow: var(--shadow); }
@@ -351,7 +358,7 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
 .approval-summary strong { color: var(--navy); font: 700 1.45rem/1 var(--font-heading); }
 .approval-summary span { color: var(--muted); font-size: .7rem; }
 .approval-summary .approval-role strong { font-size: 1.05rem; line-height: 1.45; }
-.approval-table table { min-width: 1080px; }
+.approval-table table { min-width: 980px; }
 .approval-table td:first-child { min-width: 240px; white-space: normal; }
 .approval-table td strong, .approval-table td small { display: block; }
 .approval-table td small { margin-top: .2rem; color: var(--muted); font-size: .65rem; }

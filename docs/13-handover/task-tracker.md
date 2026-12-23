@@ -83,6 +83,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-061 | Notifikasi dalam aplikasi (FR-46): lonceng di bilah atas menampilkan tugas dan tindak lanjut milik sendiri yang mendesak, jadwal tinjau pengetahuan milik sendiri, permintaan terbit yang menunggu keputusan, dan hasil permintaan sendiri; dihitung dari data yang boleh dibaca dan hilang sendiri setelah ditangani (DEC-20261221-03) | Ruang kerja | DONE | Penanda sudah dibaca dan kanal luar aplikasi menunggu mentor. |
 | TASK-062 | Perbaikan jarak teks pada panel "Hanya sampul dan metadata" di detail pengetahuan, ditemukan saat menyiapkan video panduan | Ruang kerja | DONE | Hanya tampilan. |
 | TASK-063 | Mengganti kode `SIMULATED_DATA` yang tampil pada baris "Sumber" di detail pengetahuan menjadi "Data contoh", ditemukan saat validasi patch 0071 | Ruang kerja | DONE | Hanya teks; penanda asal data tidak berubah. |
+| TASK-064 | Dua persetujuan sebelum pengetahuan terbit: ketua tim pemilik wajib, lalu Kasi MP atau Kasubdit PMP (DEC-20261223-01) | Ruang kerja | DONE | Penunjukan ketua tiap tim perlu lengkap sebelum uji coba. |
 
 ## Urutan Eksekusi Terdekat
 

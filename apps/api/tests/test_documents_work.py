@@ -109,7 +109,11 @@ def test_dashboard_summary_uses_authorized_scope() -> None:
     assert data["attention"][0]["workStatus"] == "IN_PROGRESS"
     coordinator = client.get(f"{API}/dashboard/summary",
                              headers=login(client, "sim.coordinator")).json()["data"]
-    assert coordinator["metrics"]["pendingApprovals"] == 1
+    # Waits for the PPSUN lead first (DEC-20261223-01), so it is not the coordinator's turn yet.
+    assert coordinator["metrics"]["pendingApprovals"] == 0
+    ppsun = client.get(f"{API}/dashboard/summary",
+                       headers=login(client, "sim.lead.ppsun")).json()["data"]
+    assert ppsun["metrics"]["pendingApprovals"] == 1
     assert len(coordinator["tasksByStatus"]) == 7
 
 

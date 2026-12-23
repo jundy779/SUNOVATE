@@ -27,7 +27,7 @@ Atribut kunci, kardinalitas, dan aturan integritas per entitas. Kolom lengkap ad
 | `milestones.status` | PLANNED, ACHIEVED, MISSED, CANCELLED | CHECK |
 | `pending_matters.status` | OPEN, IN_PROGRESS, RESOLVED, CANCELLED | CHECK |
 | `follow_ups.status` | OPEN, DONE, CANCELLED | CHECK |
-| `approval_requests` | tipe 4 nilai, status 5 nilai, `decided_by <> requested_by` | CHECK + API 403 `SEPARATION_OF_DUTIES` |
+| `approval_requests` | tipe 4 nilai, status 5 nilai, `decided_by <> requested_by`; publikasi yang disetujui wajib memuat `lead_approved_by` yang berbeda dari `decided_by` | CHECK + API 403 `SEPARATION_OF_DUTIES` |
 | `ai_messages.role` | USER, ASSISTANT | CHECK |
 | `ai_feedback.rating` | HELPFUL, NOT_HELPFUL | CHECK |
 | `audit_logs` | tidak boleh UPDATE/DELETE | trigger |
@@ -94,7 +94,7 @@ erDiagram
 
 ### Pengguna simulasi tambahan yang akan dibutuhkan uji (PROPOSED)
 
-Semua fiktif, berdomain `@sunovate.local`, dan hanya memakai sebutan generik (`SIMULATED_DATA`). Saat ini ada 8 pengguna simulasi; tidak satu pun ditambahkan oleh perubahan dokumentasi ini.
+Semua fiktif, berdomain `@sunovate.local`, dan hanya memakai sebutan generik (`SIMULATED_DATA`). Saat ini ada 9 pengguna simulasi.
 
 | Pengguna simulasi (usulan) | Role | Tim | Tujuan uji |
 |---|---|---|---|
@@ -105,7 +105,7 @@ Semua fiktif, berdomain `@sunovate.local`, dan hanya memakai sebutan generik (`S
 | `sim.owner.expired.psun` | `knowledge_owner` | PSUN | Penunjukan kedaluwarsa (hanya bila Opsi B dipilih) |
 | `sim.readonly.suntematik` | `read_only` | SUN_TEMATIK | Isolasi keanggotaan tim keenam tanpa menambah perilaku atau data (OQ-01) |
 
-- **PROPOSED**: Menambah pengguna mengubah hitungan di [simulated-data-policy.md](simulated-data-policy.md) (8 pengguna) dan daftar `USERS` pada `tests/security/test_access_control.py`; keduanya diperbarui saat implementasi.
+- **PROPOSED**: Menambah pengguna mengubah hitungan di [simulated-data-policy.md](simulated-data-policy.md) (9 pengguna) dan daftar `USERS` pada `tests/security/test_access_control.py`; keduanya diperbarui saat implementasi.
 
 ### Indikator yield dan kepemilikan SBN: tidak dimodelkan
 

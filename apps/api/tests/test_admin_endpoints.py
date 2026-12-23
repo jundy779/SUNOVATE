@@ -94,7 +94,7 @@ def test_pagination_meta_and_bounds() -> None:
     admin = login(client, "sim.admin")
     body = client.get(f"{API}/users?page=1&pageSize=3", headers=admin).json()
     assert body["meta"] == {"dataLabel": "SIMULATED_DATA", "page": 1, "pageSize": 3,
-                            "total": 8, "totalPages": 3}
+                            "total": 9, "totalPages": 3}
     assert client.get(f"{API}/users?pageSize=500", headers=admin).status_code == 422
 
 

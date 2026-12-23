@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { ApprovalRequest, KnowledgeEntry, Principal } from "@sunovate/contracts";
+import { formatDateTime } from "@/lib/format";
 import { classificationLabel } from "@/lib/ui-labels";
 
 async function mutate(path: string, method: "POST" | "PATCH", body: unknown) {
@@ -13,6 +14,26 @@ async function mutate(path: string, method: "POST" | "PATCH", body: unknown) {
   });
   const result = (await response.json().catch(() => ({}))) as { message?: string };
   if (!response.ok) throw new Error(result.message ?? "Perubahan tidak dapat disimpan");
+}
+
+/** The two approvals a publication needs, with who gave each one and when. */
+function ApprovalSteps({ approval }: { approval: ApprovalRequest }) {
+  const returned = approval.status === "REJECTED";
+  const steps = [
+    { role: "Ketua tim pemilik", by: approval.leadApprovedByName, at: approval.leadApprovedAt, reason: approval.leadApprovalReason, current: approval.stage === "TEAM_LEAD" },
+    { role: "Kasi MP atau Kasubdit PMP", by: approval.status === "APPROVED" ? approval.decidedByName : null, at: approval.decidedAt, reason: approval.decisionReason, current: approval.stage === "KNOWLEDGE_MANAGEMENT" },
+  ];
+  return (
+    <ol className="approval-steps" aria-label="Dua persetujuan sebelum terbit">
+      {steps.map((step) => (
+        <li key={step.role} data-state={step.by ? "done" : step.current ? "current" : "waiting"}>
+          <strong>{step.role}</strong>
+          <span>{step.by ? `Disetujui ${step.by}${step.at ? `, ${formatDateTime(step.at)}` : ""}` : approval.status === "APPROVED" ? "Terbit sebelum aturan dua persetujuan berlaku" : returned ? "Tidak disetujui pada pengajuan ini" : step.current ? "Menunggu persetujuan" : "Setelah ketua tim menyetujui"}</span>
+          {step.by && step.reason ? <small>{step.reason}</small> : null}
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function KnowledgeWorkflow({ entry, principal, approval }: {
@@ -27,8 +48,8 @@ export function KnowledgeWorkflow({ entry, principal, approval }: {
   const isOwner = entry.ownerUserId === principal.id;
   const canEdit = entry.lifecycleStatus === "DRAFT" && isOwner && principal.permissions.includes("knowledge:update");
   const canSubmit = entry.lifecycleStatus === "DRAFT" && isOwner && principal.permissions.includes("knowledge:submit") && principal.permissions.includes("approval:request");
-  const canDecide = entry.lifecycleStatus === "IN_REVIEW" && approval?.status === "PENDING" && approval.requestedBy !== principal.id && principal.permissions.includes("approval:decide");
-  const canPublish = canDecide && principal.permissions.includes("knowledge:publish");
+  const canDecide = entry.lifecycleStatus === "IN_REVIEW" && approval?.status === "PENDING" && approval.requestedBy !== principal.id && approval.leadApprovedBy !== principal.id && principal.permissions.includes("approval:decide");
+  const atLeadStage = approval?.stage === "TEAM_LEAD";
   const classificationOrder = ["PUBLIC", "INTERNAL", "RESTRICTED", "CONFIDENTIAL"];
   const clearanceIndex = classificationOrder.indexOf(principal.clearanceCode);
   const allowedClassifications = classificationOrder.slice(0, Math.max(clearanceIndex, 0) + 1);
@@ -74,7 +95,7 @@ export function KnowledgeWorkflow({ entry, principal, approval }: {
       await mutate(`/approvals/${approval.id}/decision`, "POST", {
         decision, revision: approval.revision, reason,
       });
-      setMessage(decision === "APPROVE" ? "Pengetahuan telah disetujui dan diterbitkan." : "Draf dikembalikan untuk diperbaiki.");
+      setMessage(decision === "REJECT" ? "Draf dikembalikan untuk diperbaiki." : atLeadStage ? "Persetujuan ketua tim tercatat. Berikutnya menunggu Kasi MP atau Kasubdit PMP." : "Pengetahuan telah disetujui dan diterbitkan.");
       router.refresh();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Keputusan tidak dapat disimpan"); }
     finally { setBusy(false); }
@@ -103,18 +124,19 @@ export function KnowledgeWorkflow({ entry, principal, approval }: {
       {canSubmit && !editing ? (
         <form className="workflow-decision" onSubmit={submit}>
           <label>Catatan untuk pemeriksa<textarea name="note" maxLength={1000} placeholder="Jelaskan perubahan atau hal yang perlu diperhatikan" /></label>
-          <div><p>Setelah diajukan, draf tidak dapat diubah sampai pemeriksa memberikan keputusan.</p><button className="button" disabled={busy}>{busy ? "Mengajukan…" : "Ajukan pemeriksaan"}</button></div>
+          <div><p>Setelah diajukan, draf tidak dapat diubah sampai ada keputusan. Penerbitan memerlukan persetujuan ketua tim, lalu Kasi MP atau Kasubdit PMP.</p><button className="button" disabled={busy}>{busy ? "Mengajukan…" : "Ajukan pemeriksaan"}</button></div>
         </form>
       ) : null}
 
-      {approval?.status === "PENDING" && !canDecide ? <p className="workflow-waiting">Draf sedang menunggu keputusan pemeriksa yang berwenang.</p> : null}
+      {approval && approval.status !== "CANCELLED" ? <ApprovalSteps approval={approval} /> : null}
+      {approval?.status === "PENDING" && !approval.canApprove ? <p className="workflow-waiting">{atLeadStage ? "Draf sedang menunggu persetujuan ketua tim pemilik." : "Draf sedang menunggu persetujuan Kasi MP atau Kasubdit PMP."}</p> : null}
       {canDecide ? (
         <form className="workflow-decision" onSubmit={(event) => void decide(event)}>
           <label>Alasan keputusan<textarea name="reason" minLength={3} maxLength={1000} required placeholder="Tuliskan dasar keputusan secara jelas" /></label>
-          <div><p>Pengaju tidak dapat memutuskan permintaannya sendiri.</p><div className="workflow-actions"><button className="button secondary" disabled={busy} type="submit" name="decision" value="REJECT">Kembalikan untuk diperbaiki</button>{canPublish ? <button className="button" disabled={busy} type="submit" name="decision" value="APPROVE">Setujui dan terbitkan</button> : null}</div></div>
+          <div><p>Pengaju tidak dapat memutuskan permintaannya sendiri.</p><div className="workflow-actions"><button className="button secondary" disabled={busy} type="submit" name="decision" value="REJECT">Kembalikan untuk diperbaiki</button>{approval.canApprove ? <button className="button" disabled={busy} type="submit" name="decision" value="APPROVE">{atLeadStage ? "Setujui sebagai ketua tim" : "Setujui dan terbitkan"}</button> : null}</div></div>
         </form>
       ) : null}
-      {approval && approval.status !== "PENDING" ? <p className="workflow-history">Keputusan terakhir: {approval.status === "APPROVED" ? "Disetujui" : "Dikembalikan"}{approval.decisionReason ? ` · ${approval.decisionReason}` : ""}</p> : null}
+      {approval?.status === "REJECTED" ? <p className="workflow-history">Keputusan terakhir: Dikembalikan{approval.decidedByName ? ` oleh ${approval.decidedByName}` : ""}{approval.decisionReason ? ` · ${approval.decisionReason}` : ""}</p> : null}
     </section>
   );
 }

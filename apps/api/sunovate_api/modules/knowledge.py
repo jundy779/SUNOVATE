@@ -31,8 +31,10 @@ from ..store.records import (
     DocumentVersion,
     KnowledgeEntry,
     RegulationRelation,
+    utcnow,
 )
 from ._common import governed_view, readable_or_404
+from .approvals import is_team_lead_of
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge entries"])
 
@@ -920,6 +922,9 @@ def submit_knowledge(
             actor_id=principal.user_id,
             expected_state={"lifecycle_status": "DRAFT"},
         )
+        # A lead who submits their team's entry has approved it by doing so; the Kasi MP or the
+        # Kasubdit PMP still gives the second approval (DEC-20261223-01).
+        by_lead = is_team_lead_of(principal, updated.owner_team_id)
         request = ApprovalRequest(
             request_type="KNOWLEDGE_PUBLICATION",
             target_entity_type="knowledge_entry",
@@ -929,6 +934,8 @@ def submit_knowledge(
             owner_user_id=principal.user_id,
             classification_code=updated.classification_code,
             created_by=principal.user_id,
+            lead_approved_by=principal.user_id if by_lead else None,
+            lead_approved_at=utcnow() if by_lead else None,
             payload={"knowledgeRevision": updated.revision, "note": body.note},
             data_origin="USER_ENTERED",
         )

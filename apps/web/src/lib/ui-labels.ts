@@ -50,6 +50,7 @@ const PERMISSION_LABELS: Record<string, string> = {
   "knowledge:update": "Mengubah draf pengetahuan",
   "knowledge:submit": "Mengajukan pemeriksaan pengetahuan",
   "knowledge:review": "Memeriksa pengetahuan",
+  "knowledge:endorse": "Menyetujui pengetahuan tim sebagai ketua tim",
   "knowledge:publish": "Menyetujui penerbitan pengetahuan",
   "knowledge:archive": "Mengarsipkan pengetahuan",
   "document:read": "Melihat informasi dokumen",

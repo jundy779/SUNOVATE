@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-23 — Dua persetujuan sebelum pengetahuan terbit
+
+- Sesuai jawaban mentor (TASK-064, DEC-20261223-01, menjawab OQ-12): bahan terbit setelah disetujui ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP.
+  - Permission baru `knowledge:endorse` untuk `team_lead`, hanya di timnya sendiri. Persetujuan kedua memakai `knowledge:publish` pada `knowledge_coordinator`.
+  - Persetujuan kedua ditolak (409) sebelum ketua tim menyetujui. Kedua persetujuan harus dari orang berbeda dan bukan pengaju; migrasi `0009_two_stage_approval` ikut menjaganya di basis data. Bahan yang sudah terbit sebelum aturan ini tidak berubah.
+  - Bahan dapat dikembalikan pada tahap mana pun; pengajuan ulang mulai lagi dari ketua tim.
+  - Asumsi yang perlu dikonfirmasi mentor: ketua tim yang mengajukan bahan timnya sendiri dianggap sudah memberi persetujuan pertama.
+- Detail pengetahuan menampilkan kedua tahap beserta nama, waktu, dan alasannya. Antrean pemeriksaan menampilkan "Tahap 1 dari 2" atau "Tahap 2 dari 2". Lonceng dan hitungan "Persetujuan menunggu" hanya muncul pada orang yang gilirannya.
+- Akun contoh baru `sim.lead.ppsun` (ketua tim PPSUN). Basis data yang sudah terisi perlu `pnpm db:migrate` lalu `pnpm db:seed`; data yang ada tidak ditimpa.
+- Di layar ponsel, formulir keputusan kini satu kolom; tabel antrean tidak lagi terpotong pada lebar 1366 px.
+- Validasi aktual (Linux): backend 608 lulus, 41 dilewati; frontend 67; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:check` lulus; `pnpm db:test` 649 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 24 lulus (1 test baru).
+
 ## 2026-12-23 — Keterangan sumber tanpa istilah pengembang
 
 - Perbaikan tampilan (TASK-063): baris "Sumber" di detail pengetahuan menampilkan kode `SIMULATED_DATA`. Kini tertulis "Data contoh", sesuai AGENTS.md dan `docs/09-ui-ux/content-language.md`, dan jaraknya sejajar dengan panel di atasnya.

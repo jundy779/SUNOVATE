@@ -59,7 +59,7 @@ R = Responsible, A = Accountable, C = Consulted, I = Informed. Seluruh tabel PRO
 | Meninjau jejak audit | | | | | | R/A |
 
 - **PROPOSED**: Kolom `knowledge_owner` dan `team_lead` pada tabel RACI di atas diisi oleh PIC dan ketua tim sesuai jawaban OQ-09; ini tidak mengubah tanda PROPOSED pada tabel.
-- **OPEN QUESTION (OQ-12)**: Pemegang "A" untuk publikasi masih usulan; jawaban OQ-05 dan OQ-09 menyebut peran yang mengubah/mengunggah dan meninjau, bukan yang memutuskan publikasi; matriks permission saat ini hanya memberi `knowledge:publish` kepada `knowledge_coordinator`.
+- **CONFIRMED (mentor, DEC-20261223-01)**: Publikasi memerlukan persetujuan ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP. Di sistem: `knowledge:endorse` pada `team_lead`, lalu `knowledge:publish` pada `knowledge_coordinator`.
 - **PROPOSED**: `system_admin` tidak memiliki `knowledge:create`/`update` dan tidak berperan atas isi.
 
 ## Pengalihan Kepemilikan

@@ -161,11 +161,42 @@ def test_full_publication_flow_with_separation_of_duties() -> None:
                          json={"decision": "REJECT", "revision": 1, "reason": "Bukan tim saya"})
     assert hidden.status_code == 404
 
+    # Second approver first: refused until the owner team's lead has approved.
     coordinator = login(client, "sim.coordinator")
+    early = client.post(f"{API}/approvals/{approval_id}/decision", headers=coordinator,
+                        json={"decision": "APPROVE", "revision": 1, "reason": "Lengkap"})
+    assert early.status_code == 409
+    assert "ketua tim" in early.json()["message"]
+
+    # The lead of another team cannot even see it; the owner team's lead gives the first one.
+    other_lead = client.post(f"{API}/approvals/{approval_id}/decision",
+                             headers=login(client, "sim.lead.psun"),
+                             json={"decision": "APPROVE", "revision": 1, "reason": "Bukan tim"})
+    assert other_lead.status_code == 404
+    lead = login(client, "sim.lead.ppsun")
+    first = client.post(f"{API}/approvals/{approval_id}/decision", headers=lead,
+                        json={"decision": "APPROVE", "revision": 1, "reason": "Isi sudah benar"})
+    assert first.status_code == 200, first.text
+    first_view = first.json()["data"]
+    assert (first_view["status"], first_view["stage"]) == ("PENDING", "KNOWLEDGE_MANAGEMENT")
+    assert first_view["leadApprovedByName"] == "Ketua Tim Simulasi PPSUN"
+    assert first_view["targetLifecycleStatus"] == "IN_REVIEW"  # not published by one approval
+
+    # The same lead cannot also give the second approval.
+    twice = client.post(f"{API}/approvals/{approval_id}/decision", headers=lead,
+                        json={"decision": "APPROVE", "revision": 2, "reason": "Sekali lagi"})
+    assert twice.status_code == 409
+
     approved = client.post(f"{API}/approvals/{approval_id}/decision", headers=coordinator,
-                           json={"decision": "APPROVE", "revision": 1, "reason": "Lengkap"})
-    assert approved.status_code == 200
+                           json={"decision": "APPROVE", "revision": 2, "reason": "Lengkap"})
+    assert approved.status_code == 200, approved.text
     assert approved.json()["data"]["status"] == "APPROVED"
+    assert approved.json()["data"]["stage"] is None
+
+    logs = client.get(f"{API}/audit-logs", headers=login(client, "sim.admin")).json()["data"]
+    stages = [log["detail"].get("stage") for log in logs
+              if log["entityId"] == approval_id and log["action"] == "APPROVE"]
+    assert stages == ["KNOWLEDGE_MANAGEMENT", "TEAM_LEAD"]  # newest first
 
     # Now PUBLISHED and DIRECTORATE-shared: readable by another team.
     staff = login(client, "sim.staff.pppsun")
@@ -174,7 +205,7 @@ def test_full_publication_flow_with_separation_of_duties() -> None:
     assert detail.json()["data"]["lifecycleStatus"] == "PUBLISHED"
 
     again = client.post(f"{API}/approvals/{approval_id}/decision", headers=coordinator,
-                        json={"decision": "REJECT", "revision": 2, "reason": "Ulang"})
+                        json={"decision": "REJECT", "revision": 3, "reason": "Ulang"})
     assert again.status_code == 409
 
 
@@ -205,6 +236,44 @@ def test_reviewer_can_reject_but_not_approve_publication() -> None:
     assert reject.status_code == 200
     detail = client.get(f"{API}/knowledge/{entry['id']}", headers=reviewer).json()["data"]
     assert detail["lifecycleStatus"] == "DRAFT"
+
+
+def test_a_lead_who_submits_still_needs_the_second_approval() -> None:
+    client = make_client()
+    lead = login(client, "sim.lead.psun")
+    entry = _create(client, lead, ownerTeamId=PSUN)
+    approval_id = client.post(f"{API}/knowledge/{entry['id']}/submit", headers=lead,
+                              json={"revision": 1}).json()["data"]["approvalRequestId"]
+    coordinator = login(client, "sim.coordinator")
+    queued = {a["id"]: a for a in
+              client.get(f"{API}/approvals", headers=coordinator).json()["data"]}[approval_id]
+    assert (queued["stage"], queued["canApprove"]) == ("KNOWLEDGE_MANAGEMENT", True)
+    assert queued["leadApprovedByName"] == "Ketua Tim Simulasi PSUN"
+    approved = client.post(f"{API}/approvals/{approval_id}/decision", headers=coordinator,
+                           json={"decision": "APPROVE", "revision": 1, "reason": "Lengkap"})
+    assert approved.status_code == 200, approved.text
+
+
+def test_the_second_approver_can_return_an_entry_and_the_lead_starts_over() -> None:
+    client = make_client()
+    owner = login(client, "sim.owner.ppsun")
+    lead, coordinator = login(client, "sim.lead.ppsun"), login(client, "sim.coordinator")
+    entry = _create(client, owner)
+    url = f"{API}/knowledge/{entry['id']}"
+    first = client.post(f"{url}/submit", headers=owner,
+                        json={"revision": 1}).json()["data"]["approvalRequestId"]
+    client.post(f"{API}/approvals/{first}/decision", headers=lead,
+                json={"decision": "APPROVE", "revision": 1, "reason": "Setuju"})
+    returned = client.post(f"{API}/approvals/{first}/decision", headers=coordinator,
+                           json={"decision": "REJECT", "revision": 2, "reason": "Perlu sumber"})
+    assert returned.status_code == 200, returned.text
+    draft = client.get(url, headers=owner).json()["data"]
+    assert draft["lifecycleStatus"] == "DRAFT"
+
+    second = client.post(f"{url}/submit", headers=owner, json={"revision": draft["revision"]})
+    again = {a["id"]: a for a in client.get(f"{API}/approvals", headers=lead).json()["data"]}
+    request = again[second.json()["data"]["approvalRequestId"]]
+    assert (request["stage"], request["canApprove"]) == ("TEAM_LEAD", True)
 
 
 def test_other_team_reviewer_cannot_see_request() -> None:

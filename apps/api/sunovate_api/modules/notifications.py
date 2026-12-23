@@ -18,6 +18,7 @@ from ..authz.principal import Principal
 from ..context import AppContext
 from ..domain import deadline_state
 from ..store.records import ApprovalRequest, FollowUp, KnowledgeEntry, Task
+from .approvals import awaits
 from .knowledge import review_state
 
 router = APIRouter(tags=["notifications"])
@@ -117,8 +118,7 @@ def _approval_items(ctx: AppContext, principal: Principal) -> list[dict[str, Any
         title = _request_title(ctx, principal, request)
         if (
             request.status == "PENDING"
-            and request.requested_by != principal.user_id  # separation of duties
-            and principal.has("approval:decide")
+            and awaits(principal, request)  # own turn only: lead first, then MP
             and ctx.authz.can_read(principal, request)
         ):
             items.append(
