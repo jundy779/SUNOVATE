@@ -6,6 +6,7 @@
   - Teks data contoh (keterangan sumber dan deskripsi) serta keterangan draf dari pemeriksaan isi dokumen diganti di sumbernya. Penanda asal data (`data_origin`) tetap `SIMULATED_DATA`.
   - Basis data yang sudah terisi tidak perlu diisi ulang: tampilan menerjemahkan kode lama lewat `sourceNoteLabel`.
 - Validasi aktual (Linux): backend 606 lulus, 40 dilewati (1 test baru); frontend 67; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:test` 646 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 23 lulus.
+- Validasi aktual (Windows 11, 2026-12-23): `pnpm validate` lulus (frontend 67 test di 16 berkas; backend 605 lulus, 41 dilewati; build 34 halaman); `pnpm db:test` 645 lulus, 1 dilewati (10 menit 13 detik); `pnpm e2e` 23 lulus. Cek manual 1366×768 sebagai sim.lead.psun: pencarian "juknis penetapan" membuka *SIMULASI - Juknis Penetapan Hasil Lelang (sampul)*; di bawah "Referensi dokumen" tertulis "Sumber: Data contoh - bukan dokumen resmi; hanya sampul dan metadata", sejajar dengan judul panel (tepi kiri teks 304 px, judul 303,9 px); kata `SIMULATED_DATA` tidak ada di teks maupun HTML halaman.
 
 
 ## 2026-12-23 — Jarak teks panel dokumen hanya sampul
