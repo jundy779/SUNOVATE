@@ -20,6 +20,7 @@ const ENTRY = {
   revision: 1,
   updatedAt: "2026-10-15T00:00:00Z",
   dataOrigin: "SIMULATED_DATA",
+  downloadAllowed: true,
 } satisfies KnowledgeEntry;
 
 const OWNER = {

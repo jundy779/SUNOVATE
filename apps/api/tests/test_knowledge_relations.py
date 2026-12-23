@@ -1,7 +1,7 @@
 """Relations between knowledge entries (DEC-20261221-02, BR-40, BR-42).
 
 SIMULATED_DATA only. Seed: K10 partly revokes K8 (scope "Pasal 10 ayat (2) (contoh)"), K1
-implements K8, and the cover-only K9 (PSUN, RESTRICTED) refers to K8.
+implements K8, and K9 (PSUN, RESTRICTED) refers to K8.
 """
 
 from __future__ import annotations

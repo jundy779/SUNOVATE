@@ -328,6 +328,34 @@ _KNOWLEDGE: list[tuple[str, str, str, str, str, str, str, str, list[tuple[str, s
             ),
         ],
     ),
+    # Stored in full and readable by SAVI AI, but not downloadable (mentor, DEC-20261223-02).
+    (
+        "K9",
+        "PSUN",
+        "PLAYBOOK",
+        "RESTRICTED",
+        "TEAM",
+        "PUBLISHED",
+        "SIMULASI - Juknis Penetapan Hasil Lelang",
+        "Contoh petunjuk teknis rapat penetapan hasil lelang. Bukan juknis resmi.",
+        [
+            (
+                "Persiapan rapat penetapan",
+                "Sebelum rapat penetapan hasil lelang, petugas menyiapkan rekap penawaran yang "
+                "masuk, memeriksa kelengkapannya, dan menandai selisih yang ditemukan.",
+            ),
+            (
+                "Rapat penetapan",
+                "Peserta rapat membahas rekap penawaran, lalu pejabat yang berwenang menetapkan "
+                "hasil lelang. Hasil dan alasannya dituangkan dalam notulen rapat.",
+            ),
+            (
+                "Setelah penetapan",
+                "Hasil lelang yang sudah ditetapkan diumumkan melalui kanal resmi. Tim menyusun "
+                "close out note sebagai bahan pembelajaran.",
+            ),
+        ],
+    ),
 ]
 
 # key, team, title, status, progress, target date, classification
@@ -475,69 +503,13 @@ def _shift_dates(ds: Dataset, delta: timedelta) -> None:
                     object.__setattr__(record, item.name, value + delta)
 
 
-def _add_cover_only_entry(ds: Dataset, team_id: UUID, owner: UUID, stamp: dict[str, Any]) -> None:
-    """K9: a cover-and-metadata-only entry (meeting 2026-10-06, DEC-20261221-01).
-
-    Only a reference to the cover is kept: no document text, no sections, never a SAVI source.
-    """
-    entry = KnowledgeEntry(
-        id=sid("knowledge:K9"),
-        title="SIMULASI - Juknis Penetapan Hasil Lelang (sampul)",
-        knowledge_type="POLICY",
-        summary="Sampul contoh: nomor, tanggal, dan pemilik dokumen. Isi tidak disimpan.",
-        lifecycle_status="PUBLISHED",
-        sharing_scope="TEAM",
-        owner_team_id=team_id,
-        owner_user_id=owner,
-        classification_code="RESTRICTED",
-        version_label="v1.0",
-        source_note="Data contoh - bukan dokumen resmi; hanya sampul dan metadata",
-        tags=["simulasi"],
-        created_by=owner,
-        updated_by=owner,
-        published_at=SEED_TIME,
-        metadata_only=True,
-        **stamp,
-    )
-    ds.knowledge.append(entry)
-    doc_id, ver_id = sid("doc:K9"), sid("docver:K9:1")
-    location = "local://simulated/k9-sampul.pdf"
-    ds.documents.append(
-        DocumentReference(
-            id=doc_id,
-            knowledge_entry_id=entry.id,
-            title="Sampul - SIMULASI Juknis Penetapan Hasil Lelang",
-            provider_location=location,
-            owner_team_id=team_id,
-            owner_user_id=owner,
-            classification_code="RESTRICTED",
-            current_version_id=ver_id,
-            created_by=owner,
-            updated_by=owner,
-            **stamp,
-        )
-    )
-    ds.versions.append(
-        DocumentVersion(
-            id=ver_id,
-            document_reference_id=doc_id,
-            version_label="v1.0",
-            checksum_sha256=_checksum("K9-sampul"),
-            size_bytes=None,
-            provider_location=location,
-            created_by=owner,
-            **stamp,
-        )
-    )
-
-
 def _add_regulation_relations(
     ds: Dataset, team_id: UUID, owner: UUID, stamp: dict[str, Any]
 ) -> None:
     """K10 and three relations around K8 (DEC-20261221-02).
 
     K10 partly revokes K8, modelled on PMK 111/2024 Pasal 30 partly revoking PMK 168/2019; K1
-    implements K8; the cover-only K9 refers to K8, so readers outside PSUN see that relation
+    implements K8; K9 refers to K8, so readers outside PSUN see that relation
     hidden. SIMULATED_DATA: none of these is an official regulation.
     """
     k10 = KnowledgeEntry(
@@ -672,6 +644,7 @@ def _build() -> Dataset:  # noqa: PLR0915 - linear dataset definition
             updated_by=owner,
             published_at=SEED_TIME if status == "PUBLISHED" else None,
             next_review_date=_REVIEW_DATES.get(key),
+            download_allowed=key != "K9",
             **stamp,
         )
         entries[key] = entry
@@ -718,7 +691,6 @@ def _build() -> Dataset:  # noqa: PLR0915 - linear dataset definition
                 )
             )
 
-    _add_cover_only_entry(ds, teams["PSUN"], users["sim.lead.psun"], stamp)
     _add_regulation_relations(ds, teams["PSUN"], users["sim.lead.psun"], stamp)
 
     outputs: dict[str, WorkOutput] = {}

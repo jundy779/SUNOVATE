@@ -129,6 +129,7 @@ export function KnowledgeWorkflow({ entry, principal, approval }: {
       ) : null}
 
       {approval && approval.status !== "CANCELLED" ? <ApprovalSteps approval={approval} /> : null}
+      {approval?.status === "PENDING" && !entry.downloadAllowed ? <p className="workflow-waiting">Ketua tim mengusulkan dokumen ini tidak bisa diunduh setelah terbit.</p> : null}
       {approval?.status === "PENDING" && !approval.canApprove ? <p className="workflow-waiting">{atLeadStage ? "Draf sedang menunggu persetujuan ketua tim pemilik." : "Draf sedang menunggu persetujuan Kasi MP atau Kasubdit PMP."}</p> : null}
       {canDecide ? (
         <form className="workflow-decision" onSubmit={(event) => void decide(event)}>

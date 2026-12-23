@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-23 — Dokumen disimpan penuh, sebagian tidak bisa diunduh
+
+- Sesuai jawaban mentor (TASK-065, DEC-20261223-02): dokumen disimpan penuh, SAVI AI boleh membacanya, dan ketua tim pemilik dapat menandai dokumen "Tidak bisa diunduh".
+  - Panel "Unduhan dokumen" di detail pengetahuan: ketua tim pemilik (atau Kasi MP dan Kasubdit PMP) memasang atau mencabut penanda, juga pada bahan yang sudah terbit. Pemberi persetujuan kedua melihat usulan itu sebelum bahan terbit.
+  - Tombol "Unduh Word" untuk pengetahuan terbit yang boleh dibaca. Bahan bertanda ditolak server (403) dan dicatat di audit; unduhan yang berhasil juga dicatat.
+  - Migrasi `0010_knowledge_download_allowed`; semua entri yang sudah ada tetap boleh diunduh sampai ditandai.
+- Contoh K9 kini *SIMULASI - Juknis Penetapan Hasil Lelang* dengan isi fiktif lengkap, tidak bisa diunduh, dan dapat dijawab SAVI AI. Penanda "hanya sampul" tetap ada, tetapi tidak dipakai data contoh. Basis data yang sudah terisi tetap memuat K9 versi lama; buat ulang basis datanya bila ingin contoh baru.
+- Batas yang diketahui: teks di layar dan ringkasan SAVI masih dapat disalin. Perlu arahan mentor apakah ini juga dicegah.
+- Tampilan: jarak antarbagian pada "Isi per bagian", serta label jenis "Kebijakan" dan "Arsip".
+- Uji ujung ke ujung memakai ulang sesi login per akun, supaya tidak melewati batas 20 login per menit milik API, dan dapat dijalankan berulang tanpa menghidupkan ulang API.
+- Validasi aktual (Linux): backend 616 lulus, 41 dilewati (8 test baru); frontend 69 di 17 berkas; ESLint, Ruff, typecheck, dan mypy bersih; build 34 halaman; `pnpm db:check` lulus; `pnpm db:test` 657 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 25 lulus (1 test baru), tiga kali berturut-turut.
+
 ## 2026-12-23 — Dua persetujuan sebelum pengetahuan terbit
 
 - Sesuai jawaban mentor (TASK-064, DEC-20261223-01, menjawab OQ-12): bahan terbit setelah disetujui ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP.

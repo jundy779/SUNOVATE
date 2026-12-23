@@ -132,6 +132,9 @@ class KnowledgeEntry(Governed):
     # Cover and metadata only (meeting 2026-10-06, DEC-20261221-01): the document text is never
     # stored, so the entry has no sections, is matched by title only and is never a SAVI source.
     metadata_only: bool = False
+    # False when the owner team's lead asked for it (mentor, DEC-20261223-02): readers and SAVI AI
+    # still read the text in SUNOVATE, but no file can be taken out.
+    download_allowed: bool = True
 
     def is_directorate_shared(self) -> bool:
         return self.sharing_scope == "DIRECTORATE" and self.lifecycle_status == "PUBLISHED"

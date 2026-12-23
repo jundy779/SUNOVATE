@@ -59,6 +59,11 @@ export function CoverOnlyTag() {
   return <StatusTag>Hanya sampul</StatusTag>;
 }
 
+/** Readable in SUNOVATE, but no file can be taken out. */
+export function NoDownloadTag() {
+  return <StatusTag tone="warning">Tidak bisa diunduh</StatusTag>;
+}
+
 export function ClassificationTag({ code }: { code: string }) {
   return <span className="classification">{classificationLabel(code)}</span>;
 }

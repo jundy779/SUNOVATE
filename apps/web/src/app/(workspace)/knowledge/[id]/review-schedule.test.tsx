@@ -22,6 +22,7 @@ const ENTRY = {
   dataOrigin: "SIMULATED_DATA",
   nextReviewDate: "2026-09-30",
   reviewState: "OVERDUE",
+  downloadAllowed: true,
 } satisfies KnowledgeEntry;
 
 const OWNER = {

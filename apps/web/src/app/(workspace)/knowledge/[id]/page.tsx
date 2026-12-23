@@ -14,6 +14,7 @@ import { apiGet } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { knowledgeStatusLabel, knowledgeTypeLabel, sourceNoteLabel } from "@/lib/ui-labels";
 import { KnowledgeWorkflow } from "./knowledge-workflow";
+import { DownloadPolicy } from "./download-policy";
 import { KnowledgeRelations } from "./relations";
 import { ReviewSchedule } from "./review-schedule";
 
@@ -98,6 +99,7 @@ export default async function KnowledgeDetailPage({
       </dl>
 
       <KnowledgeWorkflow entry={entry} principal={principal} approval={approval} />
+      <DownloadPolicy entry={entry} principal={principal} />
       <ReviewSchedule entry={entry} principal={principal} />
       <KnowledgeRelations entry={entry} principal={principal} options={relationOptions} />
 

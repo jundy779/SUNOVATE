@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { apiBaseUrl, getSessionToken } from "@/lib/session";
 
 /**
- * Streams an Excel download from the API to the browser. The session token stays on the server
- * and the API decides which rows the user may receive.
+ * Streams an Excel or Word download from the API to the browser. The session token stays on the server
+ * and the API decides what the user may receive.
  */
 export async function proxyDownload(apiPath: string): Promise<Response> {
   const token = await getSessionToken();

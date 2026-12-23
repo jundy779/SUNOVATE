@@ -1,4 +1,4 @@
-"""Excel download of work-monitoring data (TASK-033).
+"""Excel download of work-monitoring data (TASK-033) and Word download of knowledge (TASK-065).
 
 Rows are exactly what the caller may already read in the application (same authorization and
 classification filter as the list endpoints). Every download is audited. RAHASIA documents are
@@ -8,9 +8,13 @@ never part of these exports: they live in the secure vault, which has no export 
 from __future__ import annotations
 
 import io
+import re
 from datetime import date, datetime
 from typing import Annotated, Any, Final, Literal
+from uuid import UUID
 
+from docx import Document
+from docx.shared import Pt, RGBColor
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from openpyxl import Workbook
@@ -21,16 +25,30 @@ from openpyxl.utils import get_column_letter
 from ..authz.dependencies import Ctx, require
 from ..authz.principal import Principal
 from ..context import AppContext
+from ..core.errors import invalid_state, permission_denied
 from ..domain import deadline_state
 from ..secure.vault import jakarta_now
-from ..store.records import FollowUp, Governed, Milestone, PendingMatter, Task, WorkOutput
+from ..store.records import (
+    FollowUp,
+    Governed,
+    KnowledgeEntry,
+    Milestone,
+    PendingMatter,
+    Task,
+    WorkOutput,
+)
+from ._common import readable_or_404
 from .dashboard import attention_items
+from .knowledge import _detail_view
 
 router = APIRouter(prefix="/exports", tags=["exports"])
 
 Kind = Literal["outputs", "tasks", "milestones", "pending", "followUps"]
 MAX_ROWS: Final = 5000
 XLSX: Final = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+DOCX_MEDIA_TYPE: Final = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+# Characters Word's XML cannot hold (control characters other than tab and line breaks).
+XML_UNSAFE: Final = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
 _KINDS: Final[dict[str, tuple[type[Governed], str, str, str]]] = {
     # kind: (record type, permission, sheet title, file slug)
@@ -240,3 +258,98 @@ def export_attention(
     )
     filename = f"SUNOVATE-perlu-ditindaklanjuti-{now:%Y%m%d}.xlsx"
     return _download(ctx, principal, "attention", len(rows), content, filename)
+
+
+def build_entry_docx(
+    view: dict[str, Any], *, classification: str, exported_by: str, exported_at: datetime
+) -> bytes:
+    """The entry as its reader sees it: title, key metadata, summary and readable sections."""
+
+    def clean(value: object) -> str:
+        return XML_UNSAFE.sub("", str(value or "-"))
+
+    document = Document()
+    normal = document.styles["Normal"]
+    normal.font.name = "Aptos"
+    normal.font.size = Pt(11)
+    for name in ("Heading 1", "Heading 2"):  # DSUN navy instead of Word's default blue
+        heading = document.styles[name]
+        heading.font.name = "Aptos Display"
+        heading.font.color.rgb = RGBColor.from_string(_NAVY)
+    document.core_properties.author = "SUNOVATE"
+    document.core_properties.title = clean(view["title"])[:200]
+
+    document.add_heading(clean(view["title"]), level=1)
+    document.add_paragraph(
+        f"Klasifikasi: {clean(classification)}. Tim pemilik: {clean(view['ownerTeamCode'])}. "
+        f"Versi: {clean(view['versionLabel'])}."
+    )
+    document.add_paragraph(clean(view["summary"]))
+    for section in view["sections"]:
+        document.add_heading(clean(section["sectionLabel"]), level=2)
+        document.add_paragraph(clean(section["content"]))
+    note = (
+        document.sections[0]
+        .footer.paragraphs[0]
+        .add_run(
+            f"Data contoh. Diunduh oleh {clean(exported_by)} pada {exported_at:%d-%m-%Y %H:%M} "
+            "WIB. Jangan diteruskan kepada pihak yang tidak berwenang."
+        )
+    )
+    note.italic = True
+    note.font.size = Pt(9)
+    buffer = io.BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
+
+
+@router.get("/knowledge/{entry_id}", response_class=Response)
+def export_knowledge(
+    entry_id: UUID,
+    ctx: Ctx,
+    principal: Annotated[Principal, Depends(require("knowledge:read", resource="knowledge"))],
+) -> Response:
+    """Word file of a published entry, unless its team lead marked it as not downloadable.
+
+    The refusal is made and audited here, so hiding the button is never the only protection.
+    """
+    entry = readable_or_404(ctx, principal, KnowledgeEntry, entry_id, "Knowledge")
+    if not entry.download_allowed:
+        ctx.store.audit_denial(
+            actor_user_id=principal.user_id,
+            action="ACCESS_DENIED",
+            entity_type="knowledge_export",
+            entity_id=entry.id,
+            detail={"reason": "download_not_allowed"},
+        )
+        raise permission_denied(
+            "Dokumen ini tidak bisa diunduh. Isinya tetap dapat dibaca di SUNOVATE."
+        )
+    if entry.metadata_only or entry.lifecycle_status != "PUBLISHED":
+        raise invalid_state("Hanya pengetahuan terbit yang isinya tersimpan yang dapat diunduh")
+    labels = {c.code: c.label for c in ctx.store.classifications()}
+    now = jakarta_now()
+    content = build_entry_docx(
+        _detail_view(ctx, principal, entry),
+        classification=labels.get(entry.classification_code, entry.classification_code),
+        exported_by=principal.display_name,
+        exported_at=now,
+    )
+    with ctx.store.transaction():
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="KNOWLEDGE_EXPORT",
+            entity_type="knowledge_entry",
+            entity_id=entry.id,
+            detail={"format": "DOCX", "revision": entry.revision},
+        )
+    filename = f"SUNOVATE-pengetahuan-{str(entry.id)[:8]}-{now:%Y%m%d}.docx"
+    return Response(
+        content=content,
+        media_type=DOCX_MEDIA_TYPE,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store, private, max-age=0",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

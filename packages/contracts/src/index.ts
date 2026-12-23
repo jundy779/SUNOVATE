@@ -88,6 +88,8 @@ export interface KnowledgeEntry {
   reviewState?: KnowledgeReviewState | null;
   /** Cover and metadata only: no document text is stored (DEC-20261221-01). */
   metadataOnly?: boolean;
+  /** False: readable here and by SAVI AI, but no file can be taken out (DEC-20261223-02). */
+  downloadAllowed: boolean;
   /** Relations whose other side the reader may see (DEC-20261221-02). */
   relations?: KnowledgeRelation[];
   sections?: { index: number; sectionLabel: string; content: string }[];

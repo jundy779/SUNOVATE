@@ -207,6 +207,9 @@ class KnowledgeEntry(Base, GovernedMixin):
     metadata_only: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false")
     )
+    download_allowed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
     source_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     superseded_by_id: Mapped[uuid.UUID | None] = _fk("knowledge_entries.id")
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

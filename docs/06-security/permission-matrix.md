@@ -127,6 +127,7 @@ Semua path relatif terhadap prefix `/api/v1`.
 | PATCH | `/knowledge/{id}` | `knowledge:update` |
 | POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request` |
 | POST | `/knowledge/{id}/review-schedule` | `knowledge:update` + tim pemilik dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT (DEC-20261208-01) |
+| POST | `/knowledge/{id}/download-policy` | `approval:decide` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:publish`; tim pemilik dalam cakupan tulis (DEC-20261223-02) |
 | POST | `/knowledge/{id}/relations` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT; entri tujuan harus dapat dibaca (DEC-20261221-02) |
 | DELETE | `/knowledge/{id}/relations/{relationId}` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; hanya keterkaitan yang dicatat dari entri itu (DEC-20261221-02) |
 | GET | `/documents` | `document:read` |
@@ -160,6 +161,7 @@ Semua path relatif terhadap prefix `/api/v1`.
 | GET | `/data-quality-issues` | `data_quality:read` |
 | GET | `/exports/work?kind=` | `work:read` (+ `pending:read` untuk `pending` dan `followUps`) |
 | GET | `/exports/attention` | `work:read` |
+| GET | `/exports/knowledge/{id}` | `knowledge:read`; 403 bila entri ditandai tidak bisa diunduh |
 | POST | `/savi/tasks/work-report` | `hermes:query` + `work:read`; draf hanya dari pekerjaan yang boleh dibaca pemanggil (DEC-20261111-02) |
 | POST | `/savi/tasks/meeting-notes` | `hermes:query` + `work:read`; draf notulen dan tindak lanjut dari catatan rapat yang ditulis pegawai, tanpa penyimpanan; audit hanya jumlah butir |
 | POST | `/savi/tasks/memo` | `hermes:query` + `work:read`; draf nota dinas atau surat dalam format umum dari poin pegawai, nomor dibiarkan kosong; audit hanya jumlah poin |

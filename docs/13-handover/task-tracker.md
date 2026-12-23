@@ -84,6 +84,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-062 | Perbaikan jarak teks pada panel "Hanya sampul dan metadata" di detail pengetahuan, ditemukan saat menyiapkan video panduan | Ruang kerja | DONE | Hanya tampilan. |
 | TASK-063 | Mengganti kode `SIMULATED_DATA` yang tampil pada baris "Sumber" di detail pengetahuan menjadi "Data contoh", ditemukan saat validasi patch 0071 | Ruang kerja | DONE | Hanya teks; penanda asal data tidak berubah. |
 | TASK-064 | Dua persetujuan sebelum pengetahuan terbit: ketua tim pemilik wajib, lalu Kasi MP atau Kasubdit PMP (DEC-20261223-01) | Ruang kerja | DONE | Penunjukan ketua tiap tim perlu lengkap sebelum uji coba. |
+| TASK-065 | Dokumen disimpan penuh dengan penanda "Tidak bisa diunduh" dari ketua tim pemilik, unduhan Word per pengetahuan, dan contoh Juknis lengkap (DEC-20261223-02) | Knowledge Hub | DONE | Penyalinan teks dari layar dan ringkasan SAVI belum dibatasi; menunggu arahan mentor. |
 
 ## Urutan Eksekusi Terdekat
 

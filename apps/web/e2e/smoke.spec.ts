@@ -1,8 +1,31 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 /**
  * Smoke flow against a running API (pnpm api:dev) and web app (pnpm dev). SIMULATED_DATA only.
  */
+const API = "http://127.0.0.1:8000/api/v1";
+const tokens = new Map<string, string>();
+
+/** One API login per account, reused across tests: the API allows 20 logins a minute. */
+async function tokenFor(request: APIRequestContext, email: string) {
+  const known = tokens.get(email);
+  if (known) return known;
+  const response = await request.post(`${API}/auth/dev/login`, { data: { email } });
+  expect(response.ok()).toBe(true);
+  const token = (await response.json()).data.accessToken as string;
+  tokens.set(email, token);
+  return token;
+}
+
+const bearer = async (request: APIRequestContext, email: string) => ({ Authorization: `Bearer ${await tokenFor(request, email)}` });
+
+/** Opens a page as this account without going through the login form. */
+async function openAs(page: Page, email: string, path: string) {
+  await page.context().clearCookies();
+  await page.context().addCookies([{ name: "sunovate_dev_token", value: await tokenFor(page.request, email), url: new URL(test.info().project.use.baseURL ?? "http://127.0.0.1:3000").origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.goto(path);
+}
+
 test("staff logs in, sees scoped dashboard, and asks SAVI AI", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
@@ -127,11 +150,7 @@ test("team lead grants and revokes read access without seeing document content",
 });
 
 test("coordinator filters, sorts, and downloads work data as Excel", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-  await page.getByLabel("Email pengguna simulasi").fill("sim.coordinator@sunovate.local");
-  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-  await page.waitForURL(/\/dashboard$/);
+  await openAs(page, "sim.coordinator@sunovate.local", "/dashboard");
 
   await page.goto("/work-monitoring");
   await page.getByRole("button", { name: /^Tugas/ }).click();
@@ -151,11 +170,7 @@ test("coordinator filters, sorts, and downloads work data as Excel", async ({ pa
 });
 
 test("dashboard downloads the full list of urgent work as Excel", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-  await page.getByLabel("Email pengguna simulasi").fill("sim.coordinator@sunovate.local");
-  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-  await page.waitForURL(/\/dashboard$/);
+  await openAs(page, "sim.coordinator@sunovate.local", "/dashboard");
 
   const section = page.locator("section[aria-labelledby='priority-heading']");
   const [download] = await Promise.all([page.waitForEvent("download"), section.getByRole("link", { name: "Unduh Excel" }).click()]);
@@ -163,11 +178,7 @@ test("dashboard downloads the full list of urgent work as Excel", async ({ page 
 });
 
 test("urgent work and knowledge tables page through results like the wireframe", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-  await page.getByLabel("Email pengguna simulasi").fill("sim.coordinator@sunovate.local");
-  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-  await page.waitForURL(/\/dashboard$/);
+  await openAs(page, "sim.coordinator@sunovate.local", "/dashboard");
 
   // The coordinator sees more urgent items than fit on one page of five.
   const section = page.locator("section[aria-labelledby='priority-heading']");
@@ -185,11 +196,7 @@ test("urgent work and knowledge tables page through results like the wireframe",
 });
 
 test("coordinator finds knowledge due for review and records the review", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-  await page.getByLabel("Email pengguna simulasi").fill("sim.coordinator@sunovate.local");
-  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-  await page.waitForURL(/\/dashboard$/);
+  await openAs(page, "sim.coordinator@sunovate.local", "/dashboard");
 
   // Seed dates put at least one entry past its review date; the focus list links to them.
   await page.getByRole("link", { name: /Pengetahuan perlu ditinjau/ }).click();
@@ -255,32 +262,19 @@ test("each account on a shared browser gets its own welcome note", async ({ page
 });
 
 test("an entry is published only after the team lead and then the coordinator approve", async ({ page, request }) => {
-  const api = "http://127.0.0.1:8000/api/v1";
-  const session = async (email: string) => {
-    const response = await request.post(`${api}/auth/dev/login`, { data: { email } });
-    return { Authorization: `Bearer ${(await response.json()).data.accessToken}` };
-  };
-  const owner = await session("sim.owner.ppsun@sunovate.local");
-  const team = (await (await request.get(`${api}/auth/me`, { headers: owner })).json()).data.teams[0].id;
-  const title = `SIMULASI - Dua persetujuan ${Date.now()}`;
-  const created = await request.post(`${api}/knowledge`, {
+  const owner = await bearer(request, "sim.owner.ppsun@sunovate.local");
+  const team = (await (await request.get(`${API}/auth/me`, { headers: owner })).json()).data.teams[0].id;
+  const title = `Data contoh - Dua persetujuan ${Date.now()}`;
+  const created = await request.post(`${API}/knowledge`, {
     headers: owner,
     data: { title, knowledgeType: "PLAYBOOK", summary: "Bahan contoh untuk menguji dua persetujuan.", ownerTeamId: team, classificationCode: "INTERNAL", sharingScope: "TEAM" },
   });
   expect(created.status()).toBe(201);
   const entry = (await created.json()).data;
-  const submitted = await request.post(`${api}/knowledge/${entry.id}/submit`, { headers: owner, data: { revision: entry.revision } });
+  const submitted = await request.post(`${API}/knowledge/${entry.id}/submit`, { headers: owner, data: { revision: entry.revision } });
   expect(submitted.ok()).toBe(true);
 
-  const open = async (email: string) => {
-    await page.context().clearCookies();
-    await page.goto("/login");
-    await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-    await page.getByLabel("Email pengguna simulasi").fill(email);
-    await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-    await page.waitForURL(/\/dashboard$/);
-    await page.goto(`/knowledge/${entry.id}`);
-  };
+  const open = (email: string) => openAs(page, email, `/knowledge/${entry.id}`);
   const steps = page.getByRole("list", { name: "Dua persetujuan sebelum terbit" });
 
   // The second approver cannot go first.
@@ -297,7 +291,7 @@ test("an entry is published only after the team lead and then the coordinator ap
   await page.getByLabel("Alasan keputusan").fill("Lengkap.");
   await page.getByRole("button", { name: "Setujui dan terbitkan" }).click();
   await expect(steps.getByText(/^Disetujui /)).toHaveCount(2);
-  const published = await request.get(`${api}/knowledge/${entry.id}`, { headers: owner });
+  const published = await request.get(`${API}/knowledge/${entry.id}`, { headers: owner });
   expect((await published.json()).data.lifecycleStatus).toBe("PUBLISHED");
 });
 
@@ -440,35 +434,61 @@ test.describe("SAVI administrative task approval", () => {
   });
 });
 
-test("a cover-only entry shows its metadata but no document text", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-  await page.getByLabel("Email pengguna simulasi").fill("sim.lead.psun@sunovate.local");
-  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-  await page.waitForURL(/\/dashboard$/);
+test("a cover-only entry shows its metadata but no document text", async ({ page, request }) => {
+  // No sample entry is cover-only (documents are stored in full), so publish one through the API.
+  const lead = await bearer(request, "sim.lead.psun@sunovate.local");
+  const team = (await (await request.get(`${API}/auth/me`, { headers: lead })).json()).data.teams[0].id;
+  const word = `sampul${Date.now()}`;
+  const created = await request.post(`${API}/knowledge`, {
+    headers: lead,
+    data: { title: `Data contoh - Naskah ${word}`, knowledgeType: "POLICY", summary: "Sampul contoh: nomor dan tanggal naskah.", ownerTeamId: team, classificationCode: "INTERNAL", metadataOnly: true },
+  });
+  const entry = (await created.json()).data;
+  const submitted = await request.post(`${API}/knowledge/${entry.id}/submit`, { headers: lead, data: { revision: entry.revision } });
+  const approvalId = (await submitted.json()).data.approvalRequestId;
+  const approved = await request.post(`${API}/approvals/${approvalId}/decision`, {
+    headers: await bearer(request, "sim.coordinator@sunovate.local"),
+    data: { decision: "APPROVE", revision: 1, reason: "Lengkap" },
+  });
+  expect(approved.ok()).toBe(true);
 
   // Search finds the cover by its title and marks it as cover-only.
-  await page.goto("/search?q=juknis%20penetapan");
-  const hit = page.locator("ol.results li", { hasText: "Juknis Penetapan Hasil Lelang (sampul)" });
+  await openAs(page, "sim.lead.psun@sunovate.local", `/search?q=${word}`);
+  const hit = page.locator("ol.results li", { hasText: word });
   await expect(hit.getByText("Hanya sampul", { exact: true })).toBeVisible();
   await expect(hit.getByText(/Isi dokumen tidak disimpan/)).toBeVisible();
   await hit.getByRole("link").click();
 
   await expect(page.getByRole("heading", { name: "Hanya sampul dan metadata" })).toBeVisible();
   await expect(page.getByText(/^Isi dokumen ini tidak disimpan/)).toHaveCSS("padding-left", "20px");
+  await expect(page.getByRole("heading", { name: "Isi per bagian" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Unduh Word" })).toHaveCount(0);
+});
+
+test("the team lead decides whether a document can be downloaded, and the server enforces it", async ({ page }) => {
+  await openAs(page, "sim.lead.psun@sunovate.local", "/search?q=juknis%20penetapan");
+  await page.locator("ol.results li", { hasText: "Juknis Penetapan Hasil Lelang" }).first().getByRole("link").click();
+  await expect(page.getByText("Tidak bisa diunduh", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rapat penetapan", exact: true })).toBeVisible();
   await expect(page.getByText(/^Sumber: Data contoh/)).toHaveCSS("padding-left", "20px");
   await expect(page.locator("main")).not.toContainText("SIMULATED_DATA");
-  await expect(page.getByRole("heading", { name: "Isi per bagian" })).toHaveCount(0);
-  await expect(page.getByText("Sampul - SIMULASI Juknis Penetapan Hasil Lelang")).toBeVisible();
+  const file = `/api/exports/knowledge/${page.url().split("/").pop()}`;
+  expect((await page.request.get(file)).status()).toBe(403);
+
+  await page.getByRole("button", { name: "Izinkan unduhan" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Unduh Word" }).click();
+  expect((await downloading).suggestedFilename()).toMatch(/^SUNOVATE-pengetahuan-.*\.docx$/);
+
+  // Block it again, which also keeps reruns clean.
+  await page.getByRole("button", { name: "Tandai tidak bisa diunduh" }).click();
+  await expect(page.getByText("Tidak bisa diunduh", { exact: true })).toBeVisible();
+  expect((await page.request.get(file)).status()).toBe(403);
 });
 
 test("regulation relations show partial revocation and hide unreadable entries", async ({ page }) => {
   const k8 = "/knowledge/bf5d89f9-b1cd-5724-b99f-fd027e3c626f";
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-  await page.getByLabel("Email pengguna simulasi").fill("sim.lead.psun@sunovate.local");
-  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-  await page.waitForURL(/\/dashboard$/);
+  await openAs(page, "sim.lead.psun@sunovate.local", "/dashboard");
 
   await page.goto(k8);
   const panel = page.locator("section.knowledge-relations");
@@ -493,13 +513,8 @@ test("regulation relations show partial revocation and hide unreadable entries",
   await expect(page.locator("section.knowledge-relations").getByRole("status")).toHaveText("Keterkaitan dihapus.");
   await expect(page.locator("ul.relation-list li", { hasText: "SOP Registrasi Metadata" })).toHaveCount(0);
 
-  // A reader outside PSUN does not see the relation from the cover-only entry.
-  await page.context().clearCookies();
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();
-  await page.getByLabel("Email pengguna simulasi").fill("sim.staff.pppsun@sunovate.local");
-  await page.getByRole("button", { name: "Masuk dengan akses pengembangan" }).click();
-  await page.waitForURL(/\/dashboard$/);
+  // A reader outside PSUN does not see the relation from the restricted Juknis.
+  await openAs(page, "sim.staff.pppsun@sunovate.local", "/dashboard");
   await page.goto(k8);
   await expect(page.locator("section.knowledge-relations li", { hasText: "Dicabut sebagian oleh" })).toBeVisible();
   await expect(page.getByText(/Juknis/)).toHaveCount(0);

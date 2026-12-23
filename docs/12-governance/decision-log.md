@@ -304,6 +304,23 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261223-02
+
+- **Open question:** Tidak ada nomor OQ (penyimpanan dan unduhan dokumen sensitif; notulen 2026-10-06 bagian 15)
+- **Tanggal jawaban:** 2026-12-23
+- **Sumber:** Jawaban mentor yang diteruskan project lead pada sesi kerja 2026-12-23: dokumen disimpan penuh, termasuk Juknis Penetapan Hasil Lelang; sebagian dokumen tidak bisa diunduh berdasarkan usulan ketua tim; SAVI tetap bisa membacanya.
+- **Jawaban:** Pembatasan memakai larangan unduh, bukan dengan tidak menyimpan isinya.
+- **Keputusan:**
+  - Kolom `download_allowed` (boolean, bawaan `true`) di `knowledge_entries` lewat migrasi `0010_knowledge_download_allowed`.
+  - Penanda dipasang ketua tim pemilik, termasuk pada bahan yang sudah terbit; Kasi MP atau Kasubdit PMP juga dapat mengubahnya. Setiap perubahan diaudit (`SET_DOWNLOAD_POLICY`). Penanda terlihat oleh pemberi persetujuan kedua sebelum bahan terbit.
+  - Unduhan Word per pengetahuan (`GET /exports/knowledge/{id}`) hanya untuk bahan terbit yang boleh dibaca pengunduh. Bahan bertanda ditolak server dengan 403 dan dicatat di audit, bukan hanya disembunyikan tombolnya.
+  - Penanda tidak mengubah hak baca. SAVI AI tetap memakai isinya untuk menjawab pembaca yang berhak.
+  - Contoh K9 kini *SIMULASI - Juknis Penetapan Hasil Lelang*: isi fiktif lengkap dan tidak bisa diunduh. Ini menggantikan contoh Juknis pada DEC-20261221-01. Penanda "hanya sampul" tetap tersedia, tetapi tidak dipakai data contoh mana pun.
+- **Status:** CONFIRMED (mentor) untuk penyimpanan penuh, larangan unduh atas usulan ketua tim, dan SAVI boleh membaca; PROPOSED untuk rincian di atas
+- **Dampak:** `modules/exports.py`, `modules/knowledge.py`, migrasi 0010, data contoh K9, detail pengetahuan, FR-64, FR-65, `data-classification.md`
+- **ADR/BR terkait:** Tidak ada
+- **Tindak lanjut:** Teks yang tampil di layar dan ringkasan buatan SAVI masih dapat disalin, dan ringkasan dapat diunduh sebagai Word. Perlu ditanyakan ke mentor apakah ini juga harus dicegah; dokumen yang tidak boleh disalin sama sekali memakai Dokumen Rahasia (ADR-020).
+
 ### DEC-20261223-01
 
 - **Open question:** OQ-12 (alur persetujuan publikasi); OQ-25 dijawab sebagian (peran Kasi MP dan Kasubdit PMP dalam persetujuan)
@@ -376,7 +393,7 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
   - pembuatannya tercatat di audit dengan `metadataOnly: true`.
 
   Hak baca tetap mengikuti tim, klasifikasi, dan cakupan berbagi seperti entri lain. Penanda dipasang saat membuat entri (`metadataOnly` di `POST /knowledge`) dan tidak dapat diubah lewat `PATCH`. Data contoh K9 (*SIMULASI - Juknis Penetapan Hasil Lelang (sampul)*, PSUN, Terbatas) menunjukkan perilakunya.
-- **Status:** CONFIRMED (project lead) untuk dikerjakan. Daftar jenis dokumen yang wajib hanya sampul, dasar penetapannya, dan siapa yang berwenang menandainya tetap PROPOSED sampai ditetapkan mentor dan ketua tim.
+- **Status:** CONFIRMED (project lead) untuk dikerjakan. Daftar jenis dokumen yang wajib hanya sampul, dasar penetapannya, dan siapa yang berwenang menandainya tetap PROPOSED sampai ditetapkan mentor dan ketua tim. Untuk Juknis Penetapan Hasil Lelang digantikan DEC-20261223-02.
 - **Dampak:** FR-64, database-schema, `knowledge.py`, `search.py`, `hermes/retrieval.py`, Basis Pengetahuan, Pencarian, dokumen secure-document-viewer
 - **ADR/BR terkait:** BR-04 (hanya bahan terbit yang dibaca SAVI), ADR-020 (dokumen RAHASIA, terpisah dari aturan ini)
 - **Tindak lanjut:** formulir pembuatan entri hanya sampul di antarmuka; daftar jenis dokumen dari mentor dan ketua tim.

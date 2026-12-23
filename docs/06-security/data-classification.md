@@ -84,8 +84,15 @@ Dokumen rancangan di luar repository (blueprint SUNOVATE v0.5, deck v2.5) memaka
 | TEAM | `sharing_scope = TEAM` (bukan tingkat klasifikasi) | sudah ada |
 | RESTRICTED | `RESTRICTED` | sama |
 | RAHASIA | perlakuan penampil hanya-baca di vault terpisah (ADR-020), dengan klasifikasi biasa pada dokumen | simulasi |
-| METADATA_ONLY | belum ada | belum diimplementasikan |
+| METADATA_ONLY | penanda `metadata_only` (bukan tingkat klasifikasi, DEC-20261221-01) | sudah ada; tidak dipakai Juknis sejak DEC-20261223-02 |
 | (tidak dipakai rancangan) | `PUBLIC`, `CONFIDENTIAL` | sudah ada |
+
+## Unduhan pengetahuan (2026-12-23)
+
+- `GET /api/v1/exports/knowledge/{id}` menghasilkan berkas Word berisi judul, metadata utama, ringkasan, dan bagian teks yang boleh dibaca pengunduh. Hanya untuk pengetahuan terbit.
+- Entri dengan `download_allowed = false` ditolak dengan 403 dan dicatat (`ACCESS_DENIED`, alasan `download_not_allowed`). Unduhan yang berhasil dicatat sebagai `KNOWLEDGE_EXPORT`, tanpa isi.
+- Penanda dipasang ketua tim pemilik atau pemegang `knowledge:publish` (DEC-20261223-02). Penanda tidak mengubah hak baca dan tidak menghalangi SAVI AI.
+- Batas yang diketahui: teks di layar dan ringkasan SAVI masih dapat disalin. Dokumen yang tidak boleh disalin memakai penampil Dokumen Rahasia (ADR-020).
 
 ## Unduhan Excel monitoring kerja (2026-10-21)
 

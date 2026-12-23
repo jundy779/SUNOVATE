@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { apiRequest, ApiRequestError } from "@/lib/api";
 
 const KNOWLEDGE_PATH = /^\/knowledge\/[0-9a-f-]{36}(\/submit)?$/;
-const REVIEW_PATH = /^\/knowledge\/[0-9a-f-]{36}\/review-schedule$/;
+const REVIEW_PATH = /^\/knowledge\/[0-9a-f-]{36}\/(review-schedule|download-policy)$/;
 const DECISION_PATH = /^\/approvals\/[0-9a-f-]{36}\/decision$/;
 const RELATION_ADD_PATH = /^\/knowledge\/[0-9a-f-]{36}\/relations$/;
 const RELATION_REMOVE_PATH = /^\/knowledge\/[0-9a-f-]{36}\/relations\/[0-9a-f-]{36}$/;

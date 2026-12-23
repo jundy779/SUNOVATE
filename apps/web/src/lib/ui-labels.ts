@@ -25,6 +25,8 @@ const KNOWLEDGE_TYPE_LABELS: Record<string, string> = {
   MEETING_MATERIAL: "Bahan rapat",
   REGULATION: "Peraturan",
   REPORT: "Laporan",
+  POLICY: "Kebijakan",
+  ARCHIVE: "Arsip",
 };
 
 const ROLE_LABELS: Record<string, string> = {
@@ -89,6 +91,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   VERSION_REGISTER: "Mendaftarkan versi",
   AI_QUERY: "Bertanya kepada SAVI",
   AI_FEEDBACK: "Menilai jawaban SAVI",
+  SET_DOWNLOAD_POLICY: "Mengatur unduhan dokumen",
+  KNOWLEDGE_EXPORT: "Mengunduh pengetahuan",
   SCHEDULE_REVIEW: "Menjadwalkan tinjau ulang",
   REVIEW_CONFIRMED: "Menyelesaikan tinjau ulang",
   RELATION_ADD: "Mencatat keterkaitan pengetahuan",

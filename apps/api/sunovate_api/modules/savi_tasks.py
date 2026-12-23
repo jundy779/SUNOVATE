@@ -34,7 +34,7 @@ from ..hermes.scope_guard import is_instruction_like
 from ..store.records import KnowledgeEntry, Task
 from ._common import readable_or_404
 from .dashboard import attention_items
-from .exports import _DEADLINE
+from .exports import _DEADLINE, DOCX_MEDIA_TYPE, XML_UNSAFE
 from .knowledge import _detail_view
 from .work import task_view
 
@@ -230,7 +230,7 @@ _DUE = re.compile(
 
 
 def _clean(text: str) -> str:
-    return _XML_UNSAFE.sub("", text).replace("\r\n", "\n").strip()
+    return XML_UNSAFE.sub("", text).replace("\r\n", "\n").strip()
 
 
 def _items(text: str) -> list[str]:
@@ -572,10 +572,7 @@ def create_document_summary(
     return _audited(ctx, principal, build_document_summary(body, ctx, principal))
 
 
-DOCX_MEDIA_TYPE: Final = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 MAX_EXPORT_CHARS: Final = 20_000
-# Characters Word's XML cannot hold (control characters other than tab and line breaks).
-_XML_UNSAFE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
 
 class WordExport(ApiModel):
@@ -588,7 +585,7 @@ def render_docx(text: str) -> bytes:
     """Word file from the employee-approved text: first line as title, "- " lines as bullets,
     short lines without a colon as section headings, everything else as plain paragraphs.
     Memos and letters use render_letter_docx instead."""
-    lines = [_XML_UNSAFE.sub("", line).rstrip() for line in text.replace("\r\n", "\n").split("\n")]
+    lines = [XML_UNSAFE.sub("", line).rstrip() for line in text.replace("\r\n", "\n").split("\n")]
     document = Document()
     normal = document.styles["Normal"]
     normal.font.name = "Aptos"
@@ -640,7 +637,7 @@ def render_letter_docx(text: str) -> bytes:
     lines become spacing; the block from "Demikian" to the sender sits on the right half with room
     to sign; SAVI's reminder stays small and italic so the employee notices and removes it.
     """
-    lines = [_XML_UNSAFE.sub("", line).rstrip() for line in text.replace("\r\n", "\n").split("\n")]
+    lines = [XML_UNSAFE.sub("", line).rstrip() for line in text.replace("\r\n", "\n").split("\n")]
     document = Document()
     normal = document.styles["Normal"]
     normal.font.name = "Aptos"

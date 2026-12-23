@@ -764,6 +764,50 @@ def schedule_review(
     return envelope(_view(ctx, updated))
 
 
+class KnowledgeDownloadPolicy(ApiModel):
+    revision: int = Field(ge=1)
+    download_allowed: bool
+
+
+@router.post("/{entry_id}/download-policy")
+def set_download_policy(
+    entry_id: UUID,
+    body: KnowledgeDownloadPolicy,
+    ctx: Ctx,
+    principal: Annotated[Principal, Depends(require("approval:decide", resource="knowledge"))],
+) -> dict[str, Any]:
+    """Mark whether readers may take the text out as a file (mentor, DEC-20261223-02).
+
+    The owner team's lead decides; the Kasi MP or the Kasubdit PMP may too. Like the review date
+    this is not content, so it also works on a published entry. It never changes who may read.
+    """
+    with ctx.store.transaction():
+        entry = readable_or_404(ctx, principal, KnowledgeEntry, entry_id, "Knowledge")
+        may_set = is_team_lead_of(principal, entry.owner_team_id) or principal.has(
+            "knowledge:publish"
+        )
+        if not may_set or not ctx.authz.can_write(principal, entry):
+            ctx.authz.deny_write(principal, entry, "knowledge_entry")
+        if entry.lifecycle_status not in _REVIEWABLE:
+            raise invalid_state("Pengetahuan yang sudah diganti atau diarsipkan tidak dapat diubah")
+        updated = ctx.store.update_revisioned(
+            KnowledgeEntry,
+            entry.id,
+            expected_revision=body.revision,
+            changes={"download_allowed": body.download_allowed},
+            actor_id=principal.user_id,
+            expected_state={"lifecycle_status": entry.lifecycle_status},
+        )
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="SET_DOWNLOAD_POLICY",
+            entity_type="knowledge_entry",
+            entity_id=updated.id,
+            detail={"downloadAllowed": body.download_allowed},
+        )
+    return envelope(_view(ctx, updated))
+
+
 RelationType = Literal["AMENDS", "REVOKES", "IMPLEMENTS", "REFERENCES", "SUPERSEDES"]
 _RELATABLE = frozenset({"DRAFT", "IN_REVIEW", "PUBLISHED"})
 

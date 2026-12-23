@@ -30,6 +30,7 @@ Daftar seluruh endpoint `/api/v1` yang diimplementasikan (scaffold, data dari ba
 | POST | `/knowledge` | `knowledge:create` | draf baru untuk tim dalam scope; `tags` duplikat dibuang (kemunculan pertama dipertahankan) |
 | PATCH | `/knowledge/{id}` | `knowledge:update` | hanya DRAFT; wajib `revision`; `null` berarti field tidak diubah; `tags` didedupe seperti POST |
 | POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request` | DRAFT ke IN_REVIEW, membuat approval `KNOWLEDGE_PUBLICATION` |
+| POST | `/knowledge/{id}/download-policy` | `approval:decide` + `knowledge:endorse` di tim pemilik atau `knowledge:publish` | `{revision, downloadAllowed}`; juga untuk bahan terbit; audit `SET_DOWNLOAD_POLICY` |
 | GET | `/approvals` | `approval:request` atau `approval:decide` | permintaan milik pengaju atau dalam cakupan pemeriksa; filter `status`, `requestType`, `teamCode`; hasil knowledge yang terbaca diperkaya dengan judul bahan, status bahan, dan nama pengaju |
 | POST | `/approvals/{id}/decision` | `approval:decide`; APPROVE publikasi memerlukan `knowledge:endorse` di tim pemilik, lalu `knowledge:publish` | keputusan manusia dengan alasan; persetujuan ketua tim membiarkan status PENDING dan mengubah `stage` menjadi `KNOWLEDGE_MANAGEMENT`; 409 bila belum giliran; pengaju tidak boleh memutuskan permintaannya sendiri |
 | GET | `/documents` | `document:read` | referensi yang terbaca |
@@ -61,6 +62,7 @@ Daftar seluruh endpoint `/api/v1` yang diimplementasikan (scaffold, data dari ba
 | GET | `/data-quality-issues` | `data_quality:read` | |
 | GET | `/exports/work?kind=` | `work:read` (+ `pending:read` untuk `pending`/`followUps`) | berkas `.xlsx` berisi baris yang boleh dibaca; `kind` = `outputs`, `tasks`, `milestones`, `pending`, `followUps`; audit `WORK_EXPORT` |
 | GET | `/exports/attention` | `work:read` | berkas `.xlsx` seluruh daftar "Perlu ditindaklanjuti"; audit `WORK_EXPORT` |
+| GET | `/exports/knowledge/{id}` | `knowledge:read` | berkas `.docx` pengetahuan terbit; 403 bila ditandai tidak bisa diunduh; audit `KNOWLEDGE_EXPORT` |
 | GET | `/secure-documents` | `document:read` | hanya dokumen RAHASIA yang diberikan kepada pemanggil; tanpa isi (ADR-020) |
 | GET | `/secure-documents/manageable` | `secure_document:manage_team` atau `secure_document:manage_all` | dokumen yang pembacanya boleh dikelola pemanggil |
 | GET | `/secure-documents/{id}` | `document:read` + pembaca terdaftar | metadata; 404 bila tidak diberikan |
