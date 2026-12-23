@@ -11,6 +11,7 @@
 - Tampilan: jarak antarbagian pada "Isi per bagian", serta label jenis "Kebijakan" dan "Arsip".
 - Uji ujung ke ujung memakai ulang sesi login per akun, supaya tidak melewati batas 20 login per menit milik API, dan dapat dijalankan berulang tanpa menghidupkan ulang API.
 - Validasi aktual (Linux): backend 616 lulus, 41 dilewati (8 test baru); frontend 69 di 17 berkas; ESLint, Ruff, typecheck, dan mypy bersih; build 34 halaman; `pnpm db:check` lulus; `pnpm db:test` 657 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 25 lulus (1 test baru), tiga kali berturut-turut.
+- Validasi aktual (Windows 11, 23 Des 2026), setelah patch 0073 dan 0074 terpasang bersama: `pnpm validate` lulus (frontend 69 di 17 berkas; backend 615 lulus, 42 dilewati; build 34 halaman); `pnpm db:sql` merender `0010_knowledge_download_allowed`; `pnpm db:test` 656 lulus, 1 dilewati (9:02); `pnpm e2e` 25 lulus. Cek manual 1366x768 dengan API baru: sim.lead.psun membuka *SIMULASI - Juknis Penetapan Hasil Lelang*, isi per bagian tampil, ada tanda "Tidak bisa diunduh" dan tidak ada tombol "Unduh Word"; SAVI AI menjawab "Bagaimana rapat penetapan hasil lelang dilakukan?" dengan 3 rujukan, semuanya dari Juknis itu; sim.staff.pppsun mengunduh Word dari *SIMULASI - Catatan Materi Edukasi SUN Ritel* (200, 37.638 bita) dan berkasnya terbuka di Microsoft Word 16.0.
 
 ## 2026-12-23 — Dua persetujuan sebelum pengetahuan terbit
 
@@ -23,6 +24,7 @@
 - Akun contoh baru `sim.lead.ppsun` (ketua tim PPSUN). Basis data yang sudah terisi perlu `pnpm db:migrate` lalu `pnpm db:seed`; data yang ada tidak ditimpa.
 - Di layar ponsel, formulir keputusan kini satu kolom; tabel antrean tidak lagi terpotong pada lebar 1366 px.
 - Validasi aktual (Linux): backend 608 lulus, 41 dilewati; frontend 67; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:check` lulus; `pnpm db:test` 649 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 24 lulus (1 test baru).
+- Validasi aktual (Windows 11, 23 Des 2026), setelah patch 0073 dan 0074 terpasang bersama: `pnpm validate` lulus (frontend 69 di 17 berkas; backend 615 lulus, 42 dilewati; build 34 halaman); `pnpm db:sql` merender `0009_two_stage_approval`; `pnpm db:test` 656 lulus, 1 dilewati (9:02); `pnpm e2e` 25 lulus. Cek manual 1366x768 dengan API baru: sim.coordinator melihat *SIMULASI - SOP Pencatatan Tindak Lanjut Rapat* di antrean sebagai "Tahap 1 dari 2, Menunggu ketua tim" tanpa tombol terbit; sim.lead.ppsun menekan "Setujui sebagai ketua tim" dan bahan tetap "Dalam pemeriksaan"; sim.coordinator menekan "Setujui dan terbitkan", status menjadi "Diterbitkan", dan kedua nama tampil (Ketua Tim Simulasi PPSUN dan Koordinator Pengetahuan Simulasi).
 
 ## 2026-12-23 — Keterangan sumber tanpa istilah pengembang
 
