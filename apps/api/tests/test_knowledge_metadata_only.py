@@ -14,7 +14,7 @@ from sunovate_api.authz.service import AuthorizationService
 from sunovate_api.context import build_runtime
 from sunovate_api.hermes.retrieval import RetrievalService
 from sunovate_api.main import create_app
-from sunovate_api.store.dataset import sid
+from sunovate_api.store.dataset import build_dataset, sid
 from sunovate_api.store.records import DocumentChunk, KnowledgeEntry
 from sunovate_api.store.simulated import SimulatedBackend, SimulatedStore
 from sunovate_api.testing import REFERENCE_DATE, login, make_client, make_settings
@@ -175,3 +175,10 @@ def test_normal_entries_keep_the_long_summary_limit() -> None:
     )
     assert response.status_code == 201, response.text
     assert response.json()["data"]["metadataOnly"] is False
+
+
+def test_user_facing_seed_text_has_no_internal_label() -> None:
+    dataset = build_dataset()
+    texts = [entry.source_note or "" for entry in dataset.knowledge]
+    assert any(text.startswith("Data contoh") for text in texts)
+    assert not [text for text in texts if "SIMULATED_DATA" in text]

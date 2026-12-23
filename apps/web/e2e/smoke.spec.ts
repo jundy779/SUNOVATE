@@ -409,6 +409,8 @@ test("a cover-only entry shows its metadata but no document text", async ({ page
 
   await expect(page.getByRole("heading", { name: "Hanya sampul dan metadata" })).toBeVisible();
   await expect(page.getByText(/^Isi dokumen ini tidak disimpan/)).toHaveCSS("padding-left", "20px");
+  await expect(page.getByText(/^Sumber: Data contoh/)).toHaveCSS("padding-left", "20px");
+  await expect(page.locator("main")).not.toContainText("SIMULATED_DATA");
   await expect(page.getByRole("heading", { name: "Isi per bagian" })).toHaveCount(0);
   await expect(page.getByText("Sampul - SIMULASI Juknis Penetapan Hasil Lelang")).toBeVisible();
 });

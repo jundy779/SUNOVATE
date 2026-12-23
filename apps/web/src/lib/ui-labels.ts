@@ -182,3 +182,8 @@ export function relationLabel(type: string, direction: "OUTGOING" | "INCOMING", 
   if (type === "REVOKES" && scope) return direction === "OUTGOING" ? "Mencabut sebagian" : "Dicabut sebagian oleh";
   return direction === "OUTGOING" ? label.outgoing : label.incoming;
 }
+
+/** Older records may still carry the internal origin code; readers see "Data contoh". */
+export function sourceNoteLabel(note: string | null | undefined): string {
+  return note ? note.replaceAll("SIMULATED_DATA", "Data contoh") : "-";
+}

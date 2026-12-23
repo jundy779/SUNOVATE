@@ -73,7 +73,7 @@ def test_coordinator_saves_reviewed_preview_as_non_retrievable_draft() -> None:
     data = response.json()["data"]
     assert data["lifecycleStatus"] == "DRAFT"
     assert [section["sectionLabel"] for section in data["sections"]] == ["Pasal 1", "Pasal 2"]
-    assert data["sourceNote"].startswith("SIMULATED_DATA")
+    assert data["sourceNote"].startswith("Data contoh")  # no internal label in user-facing text
 
     search = client.get("/api/v1/search", params={"q": "Ketentuan pertama"}, headers=headers)
     assert data["id"] not in {item["knowledgeEntryId"] for item in search.json()["data"]}

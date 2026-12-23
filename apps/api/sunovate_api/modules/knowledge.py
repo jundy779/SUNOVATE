@@ -480,7 +480,7 @@ def create_chunk_draft(
         owner_user_id=principal.user_id,
         created_by=principal.user_id,
         updated_by=principal.user_id,
-        source_note="SIMULATED_DATA - draf hasil pemeriksaan pembagian isi",
+        source_note="Data contoh - draf hasil pemeriksaan pembagian isi",
         tags=["simulasi", "hasil-pemeriksaan"],
     )
     document = DocumentReference(

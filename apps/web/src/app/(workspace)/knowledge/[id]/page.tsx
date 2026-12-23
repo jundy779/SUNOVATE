@@ -12,7 +12,7 @@ import {
 } from "@/components/page-elements";
 import { apiGet } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { knowledgeStatusLabel, knowledgeTypeLabel } from "@/lib/ui-labels";
+import { knowledgeStatusLabel, knowledgeTypeLabel, sourceNoteLabel } from "@/lib/ui-labels";
 import { KnowledgeWorkflow } from "./knowledge-workflow";
 import { KnowledgeRelations } from "./relations";
 import { ReviewSchedule } from "./review-schedule";
@@ -141,7 +141,7 @@ export default async function KnowledgeDetailPage({
           <EmptyState title="Belum ada referensi dokumen" />
         )}
       </Panel>
-      <p className="muted">Sumber: {entry.sourceNote ?? "-"}</p>
+      <p className="source-note">Sumber: {sourceNoteLabel(entry.sourceNote)}</p>
     </>
   );
 }

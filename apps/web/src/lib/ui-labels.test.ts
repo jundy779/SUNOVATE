@@ -12,11 +12,14 @@ import {
   providerLabel,
   providerModeLabel,
   roleLabel,
+  sourceNoteLabel,
 } from "./ui-labels";
 
 describe("plain-language interface labels", () => {
   it("translates internal codes before they reach users", () => {
     expect(classificationLabel("RESTRICTED")).toBe("Terbatas");
+    expect(sourceNoteLabel("SIMULATED_DATA - bukan dokumen resmi")).toBe("Data contoh - bukan dokumen resmi");
+    expect(sourceNoteLabel(null)).toBe("-");
     expect(knowledgeStatusLabel("IN_REVIEW")).toBe("Dalam pemeriksaan");
     expect(knowledgeTypeLabel("LESSON_LEARNED")).toBe("Catatan pembelajaran");
     expect(roleLabel("knowledge_coordinator")).toBe("Koordinator pengetahuan");

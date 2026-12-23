@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 — Keterangan sumber tanpa istilah pengembang
+
+- Perbaikan tampilan (TASK-063): baris "Sumber" di detail pengetahuan menampilkan kode `SIMULATED_DATA`. Kini tertulis "Data contoh", sesuai AGENTS.md dan `docs/09-ui-ux/content-language.md`, dan jaraknya sejajar dengan panel di atasnya.
+  - Teks data contoh (keterangan sumber dan deskripsi) serta keterangan draf dari pemeriksaan isi dokumen diganti di sumbernya. Penanda asal data (`data_origin`) tetap `SIMULATED_DATA`.
+  - Basis data yang sudah terisi tidak perlu diisi ulang: tampilan menerjemahkan kode lama lewat `sourceNoteLabel`.
+- Validasi aktual (Linux): backend 606 lulus, 40 dilewati (1 test baru); frontend 67; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:test` 646 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 23 lulus.
+
+
 ## 2026-12-23 — Jarak teks panel dokumen hanya sampul
 
 - Perbaikan tampilan (TASK-062): kalimat "Isi dokumen ini tidak disimpan di SUNOVATE…" pada panel "Hanya sampul dan metadata" menempel ke tepi kotak. Kini teksnya diberi jarak dan sejajar dengan judul panel (`.panel-text`). Tidak ada perubahan API, data, atau hak akses.

@@ -82,6 +82,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-060 | Keterkaitan antarperaturan (FR-16): catat, lihat, dan hapus relasi AMENDS, REVOKES, IMPLEMENTS, REFERENCES, SUPERSEDES dengan cakupan Pasal/ayat (migrasi 0008); relasi ke entri yang tidak boleh dibaca disembunyikan; tidak mengubah status entri; data contoh K10 dan tiga relasi (DEC-20261221-02) | Knowledge Hub | DONE | Peringatan di jawaban SAVI dan pemetaan relasi regulasi Kompilasi menyusul. |
 | TASK-061 | Notifikasi dalam aplikasi (FR-46): lonceng di bilah atas menampilkan tugas dan tindak lanjut milik sendiri yang mendesak, jadwal tinjau pengetahuan milik sendiri, permintaan terbit yang menunggu keputusan, dan hasil permintaan sendiri; dihitung dari data yang boleh dibaca dan hilang sendiri setelah ditangani (DEC-20261221-03) | Ruang kerja | DONE | Penanda sudah dibaca dan kanal luar aplikasi menunggu mentor. |
 | TASK-062 | Perbaikan jarak teks pada panel "Hanya sampul dan metadata" di detail pengetahuan, ditemukan saat menyiapkan video panduan | Ruang kerja | DONE | Hanya tampilan. |
+| TASK-063 | Mengganti kode `SIMULATED_DATA` yang tampil pada baris "Sumber" di detail pengetahuan menjadi "Data contoh", ditemukan saat validasi patch 0071 | Ruang kerja | DONE | Hanya teks; penanda asal data tidak berubah. |
 
 ## Urutan Eksekusi Terdekat
 

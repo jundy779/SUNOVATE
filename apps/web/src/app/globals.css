@@ -145,6 +145,7 @@ tbody tr:hover { background: var(--paper); }
 .classification { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--navy); padding: .16rem .5rem; font-size: .7rem; font-weight: 700; }
 .empty-state { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
 .panel .empty-state { margin: 0; border: 0; box-shadow: none; }
+.source-note { margin: 1rem 0 0; padding: 0 1.25rem; color: var(--muted); }
 .panel-text { margin: 0; padding: 1rem 1.25rem 1.25rem; line-height: 1.6; }
 .empty-state h2 { margin-top: 0; }
 .data-label { display: inline-flex; align-items: center; min-height: 28px; margin: 0; border: 1px solid var(--gold); border-radius: var(--radius); padding: .28rem .5rem; color: var(--navy); background: rgb(201 162 39 / 7%); font-size: .68rem; font-weight: 700; letter-spacing: .055em; white-space: nowrap; }
