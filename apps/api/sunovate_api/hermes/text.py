@@ -97,8 +97,15 @@ _PREFIXES = (
 )
 
 
+# "Terbatas" is a classification level here; stripped to "batas" it would match any limit
+# or deadline ("batas minimal", "batas waktu").
+_KEEP_WHOLE = frozenset({"terbatas"})
+
+
 def normalize_term(word: str) -> str:
     term = word.lower()
+    if term in _KEEP_WHOLE:
+        return term
     for suffix in _SUFFIXES:
         if term.endswith(suffix) and len(term) - len(suffix) >= 4:
             term = term[: -len(suffix)]

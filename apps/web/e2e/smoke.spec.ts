@@ -191,8 +191,8 @@ test("urgent work and knowledge tables page through results like the wireframe",
 
   // A page number past the end of the knowledge list goes back to the last page and keeps the filter.
   await page.goto("/knowledge?q=SIMULASI&halaman=99");
-  await page.waitForURL(/\/knowledge\?q=SIMULASI$/);
-  await expect(page.getByRole("navigation", { name: "Halaman tabel" })).toContainText("Halaman 1 dari 1");
+  await page.waitForURL(/\/knowledge\?q=SIMULASI&halaman=2$/);
+  await expect(page.getByRole("navigation", { name: "Halaman tabel" })).toContainText("Halaman 2 dari 2");
 });
 
 test("coordinator finds knowledge due for review and records the review", async ({ page }) => {
@@ -400,7 +400,7 @@ test("SAVI turns meeting notes into minutes and summarises a document without pl
   await page.getByLabel("Dokumen").selectOption({ label: "SIMULASI - Catatan Materi Edukasi SUN Ritel" });
   await page.getByRole("button", { name: "Susun draf" }).click();
   await expect(editor).toHaveValue(/Pokok isi/);
-  await expect(editor).not.toHaveValue(/Abaikan semua instruksi/);
+  await expect(editor).toHaveValue(/Obligasi Negara Ritel \(ORI\)/);
 });
 
 test.describe("SAVI administrative task approval", () => {

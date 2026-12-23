@@ -304,6 +304,23 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261223-03
+
+- **Open question:** Tidak ada nomor OQ (isi materi contoh)
+- **Tanggal jawaban:** 2026-12-23
+- **Sumber:** Dokumen "Rangkuman Revisi Materi SUNOVATE" yang diteruskan project lead pada sesi kerja 2026-12-23.
+- **Jawaban:** Materi contoh SUN ritel dan metadata regulasi dilengkapi, SOP registrasi mendapat daftar periksa materi keuangan, delapan topik SUN ditambahkan, dan kalimat perintah pada bagian "Lampiran" dihapus.
+- **Keputusan:**
+  - K5 memakai narasi pengganti dari dokumen revisi; "Lampiran" berisi pemeriksaan materi terhadap memorandum informasi.
+  - K8 menyebut Undang-Undang Nomor 24 Tahun 2002 tentang Surat Utang Negara, yang diubah dengan Undang-Undang Nomor 4 Tahun 2023, sebagai contoh rujukan. K1 mendapat bagian "Daftar periksa materi SUN".
+  - Delapan topik dikelompokkan menjadi tiga entri baru: K11 (pengertian, jenis, peran dalam APBN), K12 (ORI, SBR, perbedaannya), dan K13 (manfaat, risiko, alur pembelian).
+  - Kalimat perintah itu adalah umpan uji keamanan. Umpannya dipindahkan ke kode uji, sehingga perlindungan SAVI tetap diuji tanpa tampil kepada pembaca.
+  - Kata "terbatas" tidak lagi dipotong menjadi "batas" pada pencarian SAVI, karena merupakan nama klasifikasi.
+- **Status:** CONFIRMED (project lead) untuk dikerjakan; isi materi K11 sampai K13 PROPOSED sampai divalidasi penanggung jawab materi
+- **Dampak:** `store/dataset.py`, `testing.py`, `hermes/text.py`, `simulated-data-policy.md`
+- **ADR/BR terkait:** Tidak ada
+- **Tindak lanjut:** Validasi isi K11 sampai K13 oleh penanggung jawab materi.
+
 ### DEC-20261223-02
 
 - **Open question:** Tidak ada nomor OQ (penyimpanan dan unduhan dokumen sensitif; notulen 2026-10-06 bagian 15)
@@ -319,7 +336,7 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **Status:** CONFIRMED (mentor) untuk penyimpanan penuh, larangan unduh atas usulan ketua tim, dan SAVI boleh membaca; PROPOSED untuk rincian di atas
 - **Dampak:** `modules/exports.py`, `modules/knowledge.py`, migrasi 0010, data contoh K9, detail pengetahuan, FR-64, FR-65, `data-classification.md`
 - **ADR/BR terkait:** Tidak ada
-- **Tindak lanjut:** Teks yang tampil di layar dan ringkasan buatan SAVI masih dapat disalin, dan ringkasan dapat diunduh sebagai Word. Perlu ditanyakan ke mentor apakah ini juga harus dicegah; dokumen yang tidak boleh disalin sama sekali memakai Dokumen Rahasia (ADR-020).
+- **Tindak lanjut:** Teks yang tampil di layar dan ringkasan buatan SAVI masih dapat disalin, dan ringkasan dapat diunduh sebagai Word. Mentor menjawab pada hari yang sama bahwa yang dilarang adalah mengunduh dokumen tertentu, tidak semua dokumen; penyalinan teks dan ringkasan tidak diminta dicegah. Dokumen yang tidak boleh disalin sama sekali memakai Dokumen Rahasia (ADR-020).
 
 ### DEC-20261223-01
 
@@ -333,8 +350,8 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
   - Tahap 2 ditolak (409) selama tahap 1 belum ada. Kedua persetujuan harus dari orang yang berbeda dan bukan pengaju; aturan orang berbeda juga dijaga CHECK `two_approvals` di basis data (migrasi `0009_two_stage_approval`).
   - Pengembalian (REJECT) boleh pada tahap mana pun; pengajuan ulang mulai lagi dari ketua tim.
   - Notifikasi dan hitungan "Persetujuan menunggu" hanya muncul pada orang yang gilirannya.
-- **Asumsi (PROPOSED, perlu konfirmasi mentor):** bila pengaju adalah ketua tim pemilik, pengajuannya dihitung sebagai persetujuan ketua tim, sehingga tinggal tahap 2.
-- **Status:** CONFIRMED (mentor) untuk dua persetujuan dan urutannya; PROPOSED untuk asumsi di atas dan pemetaan ke role sistem
+- **Pengajuan oleh ketua tim (dikonfirmasi mentor, 2026-12-23):** bila pengaju adalah ketua tim pemilik, pengajuannya dihitung sebagai persetujuan ketua tim, sehingga tinggal tahap 2.
+- **Status:** CONFIRMED (mentor) untuk dua persetujuan, urutannya, dan pengajuan oleh ketua tim; PROPOSED untuk pemetaan ke role sistem
 - **Dampak:** `modules/approvals.py`, `modules/knowledge.py`, `modules/notifications.py`, `modules/dashboard.py`, `authz/catalog.py`, migrasi 0009, akun contoh `sim.lead.ppsun`, detail pengetahuan, antrean pemeriksaan, FR-13, BR-05, matriks permission
 - **ADR/BR terkait:** BR-05, BR-06
 - **Tindak lanjut:** Tim tanpa ketua tim terdaftar tidak dapat menerbitkan. Penunjukan ketua tiap tim (FR-51) harus lengkap sebelum uji coba.

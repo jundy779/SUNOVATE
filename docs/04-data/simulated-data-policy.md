@@ -14,9 +14,9 @@ Aturan pembuatan dan penggunaan data contoh.
 1. Satu sumber dataset: `apps/api/sunovate_api/store/dataset.py`, dipakai oleh store runtime dan seed PostgreSQL.
 2. Setiap record memiliki `data_origin = SIMULATED_DATA`; judul diawali `SIMULASI -`; email memakai domain `@sunovate.local`; nama pengguna generik ("Staf Simulasi PPPSUN").
 3. Tidak ada angka keuangan, yield, nilai lelang, nomor surat, NIK, atau nama orang.
-4. Isi knowledge contoh menggambarkan proses umum knowledge management, bukan isi peraturan resmi.
+4. Isi knowledge contoh menggambarkan proses umum knowledge management dan materi umum SUN yang sudah terbuka untuk publik (DEC-20261223-03), bukan isi peraturan resmi. Peraturan hanya disebut nomor dan judulnya. Tidak ada kupon, tenor, tanggal, atau syarat dari seri tertentu.
 5. Deskripsi tim mengikuti Proposal v2.4 slide 10 dan diberi `validation_status = NEEDS_MENTOR_VALIDATION`; SUN Tematik `OPEN_QUESTION` tanpa record kerja atau knowledge.
-6. Kasus uji khusus disengaja: entri CONFIDENTIAL (K6), draf (K4), entri IN_REVIEW (K7), dan satu passage injeksi prompt (K5 bagian "Lampiran").
+6. Kasus uji khusus disengaja: entri CONFIDENTIAL (K6), draf (K4), dan entri IN_REVIEW (K7). Passage injeksi prompt tidak lagi ada di data contoh; uji menanamnya sendiri lewat `make_client_with_planted_instruction` (`testing.py`).
 7. Seed menolak berjalan bila `APP_ENV=production`.
 8. Respons API selalu membawa `meta.dataLabel = SIMULATED_DATA` dan UI menampilkan label yang sama.
 9. File sumber biner di root tidak di-commit (ADR-014) dan tidak dipakai sebagai seed.
@@ -29,7 +29,7 @@ Aturan pembuatan dan penggunaan data contoh.
 - **PROPOSED**: Pengujian dengan dokumen asli hanya setelah persetujuan eksplisit tertulis dan klasifikasi ada; prosedurnya di [rag-testing.md](../10-testing/rag-testing.md). Dokumen asli tidak menjadi fixture, seed, atau isi repository Git (ADR-014, OQ-18).
 
 ## Isi dataset
-9 pengguna, 6 tim, 8 role, 35 permission, 4 klasifikasi, 8 knowledge entry dengan dokumen, versi, dan 12 chunk, 5 output, 7 tugas, 3 milestone, 3 pending matter, 2 tindak lanjut, 1 approval, 2 isu kualitas data.
+9 pengguna, 6 tim, 8 role, 35 permission, 4 klasifikasi, 13 knowledge entry dengan dokumen dan versi (K1 sampai K13), 5 output, 7 tugas, 3 milestone, 3 pending matter, 2 tindak lanjut, 1 approval, 2 isu kualitas data.
 
 ## Related Documents
 - [glossary.md](../00-project/glossary.md)

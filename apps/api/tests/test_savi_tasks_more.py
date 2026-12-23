@@ -9,7 +9,7 @@ from io import BytesIO
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-from sunovate_api.testing import login, make_client
+from sunovate_api.testing import login, make_client, make_client_with_planted_instruction
 
 API = "/api/v1"
 
@@ -185,7 +185,7 @@ def test_new_tasks_require_savi_permission_and_valid_input() -> None:
 
 
 def test_document_summary_leaves_out_planted_instructions() -> None:
-    client = make_client()
+    client = make_client_with_planted_instruction()
     staff = login(client, "sim.staff.pppsun")
     entries = client.get(f"{API}/knowledge?pageSize=100", headers=staff).json()["data"]
     planted = next(e for e in entries if "Edukasi SUN Ritel" in e["title"])

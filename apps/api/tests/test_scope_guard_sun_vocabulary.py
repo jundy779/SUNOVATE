@@ -71,7 +71,7 @@ def test_glossary_question_without_sources_abstains_instead_of_refusing() -> Non
     client = make_client()
     response = client.post(
         f"{API}/hermes/query",
-        json={"question": "Apa itu early redemption pada SBR?"},
+        json={"question": "Apa itu greenshoe option pada lelang SUN?"},
         headers=login(client, "sim.staff.pppsun"),
     )
     assert response.status_code == 200

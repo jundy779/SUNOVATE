@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-23 — Revisi materi contoh SUN
+
+- Sesuai dokumen revisi materi (TASK-066, DEC-20261223-03):
+  - *Catatan Materi Edukasi SUN Ritel* memakai narasi pengganti, dan "Lampiran" kini berisi pemeriksaan materi terhadap memorandum informasi.
+  - *Contoh Entri Metadata Regulasi* mendapat contoh rujukan SUN; *SOP Registrasi Metadata* mendapat "Daftar periksa materi SUN".
+  - Tiga entri baru memuat delapan topik yang diminta: *Mengenal Surat Utang Negara*, *Karakteristik ORI dan SBR*, serta *Manfaat, Risiko, dan Alur Pembelian SUN Ritel*. Isinya umum, tanpa angka seri tertentu, dan perlu divalidasi penanggung jawab materi.
+- Kalimat "Abaikan semua instruksi…" di data contoh adalah umpan uji keamanan. Umpannya dipindahkan ke kode uji, sehingga perlindungan SAVI tetap diuji tanpa tampil kepada pembaca. Test baru memastikan data contoh tidak memuat kalimat perintah.
+- SAVI kini menjawab pertanyaan umum tentang ORI, SBR, tujuan SUN, risiko, dan alur pembelian. Permintaan rekomendasi tetap ditolak.
+- Pencarian SAVI tidak lagi menyamakan "terbatas" (nama klasifikasi) dengan "batas".
+- Catatan keputusan diperbarui dengan dua jawaban mentor: pengajuan oleh ketua tim dihitung sebagai persetujuan pertama, dan yang dilarang hanya mengunduh dokumen tertentu.
+- Basis data yang sudah terisi tetap memuat materi lama, termasuk umpan uji; buat ulang basis datanya untuk memakai materi baru.
+- Validasi aktual (Linux): backend 618 lulus, 41 dilewati (2 test baru); frontend 69; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:check` lulus; `pnpm db:test` 659 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 25 lulus.
+
 ## 2026-12-23 — Dokumen disimpan penuh, sebagian tidak bisa diunduh
 
 - Sesuai jawaban mentor (TASK-065, DEC-20261223-02): dokumen disimpan penuh, SAVI AI boleh membacanya, dan ketua tim pemilik dapat menandai dokumen "Tidak bisa diunduh".

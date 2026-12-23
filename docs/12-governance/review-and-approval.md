@@ -70,7 +70,7 @@ sequenceDiagram
 
 - **PROPOSED (diimplementasikan di scaffold)**: `POST /knowledge/{id}/submit` memindahkan knowledge DRAFT ke `IN_REVIEW` dan sekaligus membuat approval `KNOWLEDGE_PUBLICATION` berstatus PENDING. REJECT pada tahap mana pun mengembalikannya ke `DRAFT`.
 - **CONFIRMED (mentor, DEC-20261223-01)**: Publikasi memerlukan dua persetujuan. Ketua tim pemilik wajib lebih dulu (`knowledge:endorse`), lalu Kasi MP atau Kasubdit PMP (`knowledge:publish`). Knowledge baru menjadi `PUBLISHED` setelah yang kedua. Reviewer hanya dapat REJECT.
-- **PROPOSED**: Ketua tim yang mengajukan bahan timnya sendiri dianggap sudah memberi persetujuan pertama.
+- **CONFIRMED (mentor, 2026-12-23)**: Ketua tim yang mengajukan bahan timnya sendiri dianggap sudah memberi persetujuan pertama.
 - **PROPOSED**: Keputusan memerlukan `approval:decide` serta lingkup tim dan klasifikasi yang mencakup record terkait.
 - **PROPOSED**: Penolakan sebaiknya disertai alasan agar pemilik dapat memperbaiki.
 

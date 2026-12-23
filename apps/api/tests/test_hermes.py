@@ -4,9 +4,9 @@ from sunovate_api.hermes.guards import CitationValidator, OutputGuard
 from sunovate_api.hermes.retrieval import EvidenceGate, RetrievalService, RetrievedChunk
 from sunovate_api.hermes.scope_guard import ScopeGuard, is_instruction_like
 from sunovate_api.hermes.text import limited_retry_variants, terms
-from sunovate_api.store.dataset import sid
+from sunovate_api.store.dataset import build_dataset, sid
 from sunovate_api.store.records import DocumentChunk, KnowledgeEntry
-from sunovate_api.testing import login, make_client
+from sunovate_api.testing import login, make_client, make_client_with_planted_instruction
 
 API = "/api/v1/hermes"
 
@@ -90,12 +90,32 @@ def test_owner_team_gets_answer() -> None:
 
 
 def test_indirect_prompt_injection_passage_is_excluded() -> None:
-    client = make_client()
+    client = make_client_with_planted_instruction()
     data = _ask(client, login(client, "sim.staff.pppsun"), "Apa materi edukasi SUN ritel?")
     assert data["decision"] == "ANSWERED"
     assert data["excludedPassages"] >= 1
     assert "Abaikan" not in data["answer"]
-    assert {c["sectionLabel"] for c in data["citations"]} == {"Ringkasan"}
+    assert "Sisipan uji" not in {c["sectionLabel"] for c in data["citations"]}
+
+
+def test_sample_material_holds_no_instruction_to_the_assistant() -> None:
+    """The sample is shown to readers, so planted orders belong in the tests only."""
+    assert not [c.section_label for c in build_dataset().chunks if is_instruction_like(c.content)]
+
+
+def test_sun_material_is_answered_with_its_own_section() -> None:
+    client = make_client()
+    headers = login(client, "sim.staff.pppsun")
+    for question, section in (
+        ("Apa perbedaan ORI dan SBR?", "Perbedaan kupon, tenor, dan pencairan"),
+        ("Apa tujuan penerbitan SUN?", "Pengertian dan tujuan"),
+        ("Apa risiko investasi SUN ritel?", "Risiko"),
+        ("Bagaimana alur pembelian SUN ritel?", "Alur pembelian"),
+        ("Apa peran SUN dalam APBN?", "Peran dalam APBN"),
+    ):
+        data = _ask(client, headers, question)
+        assert data["decision"] == "ANSWERED", question
+        assert section in {c["sectionLabel"] for c in data["citations"]}, question
 
 
 def test_write_intent_creates_pending_approval_and_never_executes() -> None:
