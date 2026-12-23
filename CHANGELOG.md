@@ -5,6 +5,7 @@
 - Perbaikan tampilan (TASK-062): kalimat "Isi dokumen ini tidak disimpan di SUNOVATE…" pada panel "Hanya sampul dan metadata" menempel ke tepi kotak. Kini teksnya diberi jarak dan sejajar dengan judul panel (`.panel-text`). Tidak ada perubahan API, data, atau hak akses.
 - Skenario ujung ke ujung untuk entri hanya sampul kini juga memeriksa jarak teks itu.
 - Validasi aktual (Linux): ESLint dan typecheck bersih; frontend 67 test lulus; `pnpm e2e` 23 lulus. Backend tidak berubah, jadi tidak diuji ulang.
+- Validasi aktual (Windows 11, 2026-12-23): `pnpm validate` lulus (frontend 67 test di 16 berkas; backend 604 lulus, 41 dilewati; build 34 halaman); `pnpm e2e` 23 lulus; `pnpm db:test` tidak dijalankan karena tidak ada migrasi baru. Cek manual 1366×768 sebagai sim.lead.psun: pencarian "juknis penetapan" membuka *SIMULASI - Juknis Penetapan Hasil Lelang (sampul)*; teks "Isi dokumen ini tidak disimpan…" pada panel "Hanya sampul dan metadata" berjarak dari tepi kotak (padding 16 px 20 px 20 px) dan sejajar dengan judul panel (tepi kiri teks 304,7 px, judul 303,9 px, kotak 284 px).
 
 ## 2026-12-21 — Notifikasi dalam aplikasi
 
