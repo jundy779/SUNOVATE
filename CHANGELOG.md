@@ -12,6 +12,7 @@
 - Catatan keputusan diperbarui dengan dua jawaban mentor: pengajuan oleh ketua tim dihitung sebagai persetujuan pertama, dan yang dilarang hanya mengunduh dokumen tertentu.
 - Basis data yang sudah terisi tetap memuat materi lama, termasuk umpan uji; buat ulang basis datanya untuk memakai materi baru.
 - Validasi aktual (Linux): backend 618 lulus, 41 dilewati (2 test baru); frontend 69; ESLint, Ruff, typecheck, dan mypy bersih; `pnpm db:check` lulus; `pnpm db:test` 659 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 25 lulus.
+- Validasi aktual (Windows 11, 23 Des 2026): `pnpm validate` lulus (frontend 69 di 17 berkas; backend 617 lulus, 42 dilewati; build 34 halaman); `pnpm db:sql` merender sampai `0010_knowledge_download_allowed`; `pnpm db:test` 658 lulus, 1 dilewati (7:02); `pnpm e2e` 25 lulus setelah API dihidupkan ulang. Cek manual 1366x768 sebagai `sim.staff.pppsun` (data contoh di memori, `DATA_BACKEND=simulated`): Basis Pengetahuan menampilkan 7 entri termasuk 3 materi SUN baru; *Catatan Materi Edukasi SUN Ritel* menampilkan narasi baru tanpa kalimat "Abaikan semua instruksi"; *Contoh Entri Metadata Regulasi* memuat "Contoh rujukan SUN"; *SOP Registrasi Metadata* memuat "Daftar periksa materi SUN"; SAVI menjawab "Apa perbedaan ORI dan SBR?" dengan 3 rujukan dan menolak "Apakah saya sebaiknya beli ORI atau SBR?".
 
 ## 2026-12-23 — Dokumen disimpan penuh, sebagian tidak bisa diunduh
 
