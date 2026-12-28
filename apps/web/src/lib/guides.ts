@@ -55,7 +55,7 @@ export const GUIDES: Guide[] = [
     steps: [
       { title: "Buat versi baru", detail: "Buka pengetahuan yang sudah terbit, lalu tekan Buat versi baru. Versi lama tetap tampil bagi pembaca selama versi baru disusun." },
       { title: "Ubah isinya, lalu ajukan", detail: "Tekan Ubah isi pada Isi per bagian, simpan, lalu tekan Ajukan pemeriksaan. Setelah dua persetujuan, versi baru otomatis menggantikan versi lama." },
-      { title: "Arsipkan bila tidak dipakai lagi", detail: "Ketua tim, Kasi MP, atau Kasubdit PMP menekan Arsipkan dan menulis alasannya. Bahan itu hilang dari pencarian dan jawaban SAVI AI, tetapi riwayatnya tetap tersimpan." },
+      { title: "Arsipkan bila tidak dipakai lagi", detail: "Ketua tim menekan Ajukan arsip dan menulis alasannya. Setelah Kasi MP atau Kasubdit PMP menyetujui, bahan itu hilang dari pencarian dan jawaban SAVI AI, tetapi riwayatnya tetap tersimpan." },
     ],
   },
   {

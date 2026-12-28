@@ -304,6 +304,23 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261228-05
+
+- **Open question:** Tidak ada nomor OQ (tindak lanjut DEC-20261228-01)
+- **Tanggal jawaban:** 2026-12-28
+- **Sumber:** Jawaban mentor ("B") lewat pesan, diteruskan project lead pada sesi kerja 2026-12-28, atas pilihan A (cukup ketua tim) atau B (ketua tim, lalu disetujui Kasi MP atau Kasubdit PMP, seperti waktu menerbitkan).
+- **Jawaban:** Arsip pengetahuan terbit memerlukan dua persetujuan.
+- **Keputusan:**
+  - Ketua tim pemilik mengajukan arsip dengan alasan; pengajuannya dihitung sebagai persetujuan pertama, sama seperti penerbitan. Kasi MP atau Kasubdit PMP (`knowledge:archive`) menyetujui atau menolak.
+  - Bahan tetap terbit, dapat dicari, dan dipakai SAVI AI sampai persetujuan kedua. Bila ditolak, bahan tetap terbit dan ketua tim dapat mengajukan lagi.
+  - Permintaan memakai `approval_requests` dengan jenis `KNOWLEDGE_ARCHIVE` (migrasi `0012_two_approvals_to_archive`). CHECK `two_approvals` ikut menjaganya, dan hanya satu permintaan arsip terbuka per bahan.
+  - Bila versi baru terbit lebih dulu, permintaan arsip versi lama dibatalkan otomatis.
+  - Draf belum pernah berlaku, jadi tetap dapat diarsipkan langsung oleh penulisnya, ketua tim, atau pemegang `knowledge:archive`.
+- **Status:** CONFIRMED (mentor) untuk dua persetujuan; PROPOSED untuk rincian lain
+- **Dampak:** `modules/approvals.py`, `modules/knowledge_versions.py`, `modules/notifications.py`, migrasi 0012, detail pengetahuan, antrean pemeriksaan, FR-66, BR-46, matriks permission
+- **ADR/BR terkait:** BR-05, BR-06, BR-46
+- **Tindak lanjut:** Tidak ada.
+
 ### DEC-20261228-04
 
 - **Open question:** OQ-25 (sebagian: batas hak staf biasa)
@@ -333,7 +350,7 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **Status:** CONFIRMED (mentor) untuk hak menulis draf; PROPOSED untuk rincian di atas
 - **Dampak:** `modules/knowledge.py`, `modules/knowledge_versions.py`, `modules/knowledge_text.py`, data contoh, halaman `/knowledge/new`, panduan dalam aplikasi, FR-50, FR-67, BR-33, AC-17, OQ-25, R-17, matriks permission
 - **ADR/BR terkait:** BR-05, BR-18, BR-33
-- **Tindak lanjut:** Jawaban mentor tentang siapa yang boleh mengarsipkan pengetahuan terbit (DEC-20261228-01).
+- **Tindak lanjut:** Tidak ada; pertanyaan arsip dijawab lewat DEC-20261228-05.
 
 ### DEC-20261228-02
 
@@ -358,12 +375,12 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
   - Versi lama tetap tampil sampai versi baru mendapat dua persetujuan (DEC-20261223-01). Dalam transaksi yang sama, versi lama menjadi SUPERSEDED.
   - Isi per bagian pada draf dapat diubah pemiliknya. Setiap simpanan menjadi versi dokumen baru sehingga teks sebelumnya tidak hilang. Teks yang berisi perintah untuk AI ditolak dan diaudit.
   - Membuat versi baru dan mengubah isi memerlukan `document:version`, yang tidak dimiliki `staff`. Ini sejalan dengan jawaban knowledge owner (BR-33) dan tidak mendahului OQ-25.
-  - Arsip bahan terbit dilakukan ketua tim pemilik, Kasi MP, atau Kasubdit PMP (`knowledge:archive`) dengan alasan wajib. Pemilik dapat mengarsipkan drafnya sendiri. Arsip tidak menghapus data dan tidak dapat dibatalkan dari aplikasi.
+  - (Diganti DEC-20261228-05: kini dua persetujuan.) Arsip bahan terbit dilakukan ketua tim pemilik, Kasi MP, atau Kasubdit PMP (`knowledge:archive`) dengan alasan wajib. Pemilik dapat mengarsipkan drafnya sendiri. Arsip tidak menghapus data dan tidak dapat dibatalkan dari aplikasi.
   - Bahan yang digantikan atau diarsipkan hanya dapat dibuka tim pemilik dan pengguna lintas tim, dan hanya muncul di daftar bila statusnya dipilih.
-- **Status:** CONFIRMED (project lead) untuk dikerjakan; PROPOSED untuk kewenangan arsip tanpa persetujuan kedua sampai dikonfirmasi mentor
+- **Status:** CONFIRMED (project lead) untuk dikerjakan; kewenangan arsip dijawab mentor pada hari yang sama (DEC-20261228-05)
 - **Dampak:** `modules/knowledge_versions.py`, `modules/approvals.py`, `modules/knowledge.py`, migrasi 0011, detail pengetahuan, panduan dalam aplikasi, FR-12, FR-66, BR-46, KL-08 sampai KL-11
 - **ADR/BR terkait:** BR-04, BR-05, BR-46
-- **Tindak lanjut:** Tanyakan kepada mentor apakah arsip cukup oleh ketua tim, dan berapa lama versi lama disimpan (OQ-13).
+- **Tindak lanjut:** Berapa lama versi lama disimpan (OQ-13).
 
 ### DEC-20261223-03
 

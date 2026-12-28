@@ -239,6 +239,39 @@ def test_open_version_index_maps_to_409() -> None:
     assert (caught.value.status_code, caught.value.code) == (409, "INVALID_STATE")
 
 
+def test_archiving_constraints() -> None:
+    """One open request per entry, and never approved by the lead alone."""
+    backend = _backend()
+    with backend.session() as repo:
+        entry = next(e for e in repo.list_governed(KnowledgeEntry) if e.owner_user_id)
+        people = [u.id for u in repo.users()][:2]
+
+    def request() -> ApprovalRequest:
+        return ApprovalRequest(
+            request_type="KNOWLEDGE_ARCHIVE",
+            target_entity_type="knowledge_entry",
+            target_entity_id=entry.id,
+            requested_by=people[0],
+            owner_team_id=entry.owner_team_id,
+            classification_code=entry.classification_code,
+            data_origin="USER_ENTERED",
+        )
+
+    first = request()
+    with backend.session() as repo, repo.transaction():
+        repo.insert(first)
+    with backend.session() as repo, pytest.raises(ApiError) as caught, repo.transaction():
+        repo.insert(request())
+    assert (caught.value.status_code, caught.value.code) == (409, "INVALID_STATE")
+    with pytest.raises(IntegrityError) as violated, backend.engine.begin() as conn:
+        conn.execute(
+            text("UPDATE approval_requests SET status='APPROVED', decided_by=:d WHERE id=:i"),
+            {"d": people[1], "i": first.id},
+        )
+    orig: Any = violated.value.orig
+    assert orig.diag.constraint_name == "ck_approval_requests_two_approvals"
+
+
 def test_separation_of_duties_constraint_maps_to_403() -> None:
     """M2: repository level; decided_by = requested_by is written directly."""
     backend = _backend()

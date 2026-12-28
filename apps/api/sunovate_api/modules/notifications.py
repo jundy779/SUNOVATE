@@ -18,7 +18,7 @@ from ..authz.principal import Principal
 from ..context import AppContext
 from ..domain import deadline_state
 from ..store.records import ApprovalRequest, FollowUp, KnowledgeEntry, Task
-from .approvals import awaits, is_team_lead_of
+from .approvals import ARCHIVING, awaits, is_team_lead_of
 from .knowledge import review_state
 
 router = APIRouter(tags=["notifications"])
@@ -30,6 +30,15 @@ _DEADLINE_TEXT = {
     "OVERDUE": "Terlambat",
     "DUE_TODAY": "Jatuh tempo hari ini",
     "DUE_SOON": "Jatuh tempo dekat",
+}
+
+
+# (archiving, approved) -> text
+_RESULT_TEXT = {
+    (False, True): "Disetujui dan terbit",
+    (False, False): "Dikembalikan pemeriksa",
+    (True, True): "Disetujui dan diarsipkan",
+    (True, False): "Arsip tidak disetujui",
 }
 
 
@@ -128,6 +137,7 @@ def _approval_items(ctx: AppContext, principal: Principal) -> list[dict[str, Any
         if request.deleted_at is not None:
             continue
         title = _request_title(ctx, principal, request)
+        archiving = request.request_type == ARCHIVING
         if (
             request.status == "PENDING"
             and awaits(principal, request)  # own turn only: lead first, then MP
@@ -139,7 +149,11 @@ def _approval_items(ctx: AppContext, principal: Principal) -> list[dict[str, Any
                     "type": "REVIEW_REQUEST",
                     "severity": "WARNING",
                     "title": title,
-                    "detail": "Menunggu pemeriksaan Anda",
+                    "detail": (
+                        "Arsip menunggu persetujuan Anda"
+                        if archiving
+                        else "Menunggu pemeriksaan Anda"
+                    ),
                     "date": request.created_at.date().isoformat(),
                     "href": "/approvals",
                 }
@@ -157,7 +171,7 @@ def _approval_items(ctx: AppContext, principal: Principal) -> list[dict[str, Any
                     "type": "REVIEW_RESULT",
                     "severity": "INFO" if approved else "WARNING",
                     "title": title,
-                    "detail": "Disetujui dan terbit" if approved else "Dikembalikan pemeriksa",
+                    "detail": _RESULT_TEXT[archiving, approved],
                     "date": request.decided_at.date().isoformat(),
                     "href": "/approvals",
                 }

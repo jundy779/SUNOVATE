@@ -37,7 +37,9 @@ export default async function KnowledgeDetailPage({
     principal.permissions.includes("knowledge:update")
       ? (await apiGet<KnowledgeEntry[]>("/knowledge?pageSize=100")).data.map((item) => ({ id: item.id, title: item.title }))
       : [];
-  const approval = approvals.find((item) => item.requestType === "KNOWLEDGE_PUBLICATION" && item.targetEntityId === entry.id) ?? null;
+  // Newest first, so this is the latest request of each kind.
+  const latest = (requestType: string) => approvals.find((item) => item.requestType === requestType && item.targetEntityId === entry.id) ?? null;
+  const approval = latest("KNOWLEDGE_PUBLICATION");
 
   return (
     <>
@@ -100,7 +102,7 @@ export default async function KnowledgeDetailPage({
         </div>
       </dl>
 
-      <KnowledgeVersions entry={entry} principal={principal} />
+      <KnowledgeVersions entry={entry} principal={principal} archiveRequest={latest("KNOWLEDGE_ARCHIVE")} />
       <KnowledgeWorkflow entry={entry} principal={principal} approval={approval} />
       <DownloadPolicy entry={entry} principal={principal} />
       <ReviewSchedule entry={entry} principal={principal} />

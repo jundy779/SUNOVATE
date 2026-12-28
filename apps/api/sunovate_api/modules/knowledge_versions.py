@@ -18,9 +18,10 @@ from pydantic import Field, field_validator
 from ..authz.dependencies import Ctx, require
 from ..authz.principal import Principal
 from ..context import AppContext
-from ..core.errors import invalid_state
+from ..core.errors import invalid_state, permission_denied, revision_conflict
 from ..core.responses import ApiModel, envelope
 from ..store.records import (
+    ApprovalRequest,
     DocumentReference,
     DocumentVersion,
     KnowledgeEntry,
@@ -28,7 +29,7 @@ from ..store.records import (
     utcnow,
 )
 from ._common import readable_or_404
-from .approvals import is_team_lead_of
+from .approvals import ARCHIVING, is_team_lead_of, pending_archiving
 from .knowledge import _detail_view, check_draft_author, open_version, reject_instruction_like
 from .knowledge_text import (
     MAX_SECTIONS,
@@ -235,25 +236,26 @@ def archive_knowledge(
     ctx: Ctx,
     principal: Annotated[Principal, Depends(require("knowledge:update", resource="knowledge"))],
 ) -> dict[str, Any]:
-    """Withdraw an entry from search and SAVI AI. Nothing is deleted.
+    """Withdraw a draft, or ask for a published entry to be archived. Nothing is deleted.
 
-    The owner team's lead decides, or the Kasi MP or the Kasubdit PMP (``knowledge:archive``).
-    An author may also withdraw their own draft.
+    A draft was never in use, so its author, the team lead or the Kasi MP withdraws it directly.
+    A published entry stays in force until the Kasi MP or the Kasubdit PMP approves the request of
+    the owner team's lead (mentor, DEC-20261228-05).
     """
     with ctx.store.transaction():
         entry = _writable(ctx, principal, entry_id)
+        if entry.lifecycle_status == "PUBLISHED":
+            request = _request_archiving(ctx, principal, entry, body)
+            return envelope(
+                _detail_view(ctx, principal, entry), approvalRequestId=str(request.id)
+            )
         own_draft = entry.lifecycle_status == "DRAFT" and entry.owner_user_id == principal.user_id
-        if not (
-            own_draft
-            or is_team_lead_of(principal, entry.owner_team_id)
-            or principal.has("knowledge:archive")
-        ):
+        if not (own_draft or is_team_lead_of(principal, entry.owner_team_id)):
             ctx.authz.require(principal, "knowledge:archive", resource="knowledge_entry")
         if entry.lifecycle_status == "IN_REVIEW":
             raise invalid_state("Kembalikan dahulu pengajuannya sebelum mengarsipkan")
-        if entry.lifecycle_status not in {"DRAFT", "PUBLISHED"}:
+        if entry.lifecycle_status != "DRAFT":
             raise invalid_state("Pengetahuan ini sudah diganti atau diarsipkan")
-        previous = entry.lifecycle_status
         updated = ctx.store.update_revisioned(
             KnowledgeEntry,
             entry.id,
@@ -265,14 +267,58 @@ def archive_knowledge(
                 "archive_reason": body.reason,
             },
             actor_id=principal.user_id,
-            expected_state={"lifecycle_status": previous},
+            expected_state={"lifecycle_status": "DRAFT"},
         )
         ctx.store.audit(
             actor_user_id=principal.user_id,
             action="ARCHIVE",
             entity_type="knowledge_entry",
             entity_id=updated.id,
-            detail={"previousStatus": previous},
+            detail={"previousStatus": "DRAFT"},
         )
         view = _detail_view(ctx, principal, updated)
     return envelope(view)
+
+
+def _request_archiving(
+    ctx: AppContext, principal: Principal, entry: KnowledgeEntry, body: KnowledgeArchive
+) -> ApprovalRequest:
+    """The lead's request counts as the first of the two approvals."""
+    if not is_team_lead_of(principal, entry.owner_team_id):
+        ctx.store.audit_denial(
+            actor_user_id=principal.user_id,
+            action="ACCESS_DENIED",
+            entity_type="knowledge_entry",
+            entity_id=entry.id,
+            detail={"reason": "archiving_starts_with_team_lead"},
+        )
+        raise permission_denied("Arsip bahan terbit diajukan oleh ketua tim pemilik")
+    ctx.authz.require(principal, "approval:request", resource="approval_request")
+    if body.revision != entry.revision:
+        raise revision_conflict(entry.revision)
+    if pending_archiving(ctx, entry) is not None:
+        raise invalid_state("Arsip bahan ini sudah diajukan dan menunggu persetujuan")
+    request = ApprovalRequest(
+        request_type=ARCHIVING,
+        target_entity_type="knowledge_entry",
+        target_entity_id=entry.id,
+        requested_by=principal.user_id,
+        owner_team_id=entry.owner_team_id,
+        owner_user_id=principal.user_id,
+        classification_code=entry.classification_code,
+        created_by=principal.user_id,
+        lead_approved_by=principal.user_id,
+        lead_approved_at=utcnow(),
+        lead_approval_reason=body.reason,
+        payload={"knowledgeRevision": entry.revision},
+        data_origin="USER_ENTERED",
+    )
+    ctx.store.insert(request)
+    ctx.store.audit(
+        actor_user_id=principal.user_id,
+        action="REQUEST_ARCHIVE",
+        entity_type="knowledge_entry",
+        entity_id=entry.id,
+        detail={"approvalRequestId": str(request.id)},
+    )
+    return request

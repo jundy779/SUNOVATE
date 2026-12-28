@@ -506,8 +506,8 @@ class ApprovalRequest(Base, GovernedMixin):
     __tablename__ = "approval_requests"
     __table_args__ = (
         CheckConstraint(
-            "request_type IN ('KNOWLEDGE_PUBLICATION','HERMES_WRITE_ACTION','DOCUMENT_VERSION',"
-            "'ACCESS_EXCEPTION')",
+            "request_type IN ('KNOWLEDGE_PUBLICATION','KNOWLEDGE_ARCHIVE','HERMES_WRITE_ACTION',"
+            "'DOCUMENT_VERSION','ACCESS_EXCEPTION')",
             name="request_type",
         ),
         CheckConstraint(
@@ -517,9 +517,17 @@ class ApprovalRequest(Base, GovernedMixin):
             "decided_by IS NULL OR decided_by <> requested_by", name="separation_of_duties"
         ),
         CheckConstraint(
-            "status <> 'APPROVED' OR request_type <> 'KNOWLEDGE_PUBLICATION'"
+            "status <> 'APPROVED'"
+            " OR request_type NOT IN ('KNOWLEDGE_PUBLICATION','KNOWLEDGE_ARCHIVE')"
             " OR (lead_approved_by IS NOT NULL AND lead_approved_by <> decided_by)",
             name="two_approvals",
+        ),
+        # Revision 0012: one open request to archive per entry.
+        Index(
+            "uq_approval_requests_open_archive",
+            "target_entity_id",
+            unique=True,
+            postgresql_where=text("request_type = 'KNOWLEDGE_ARCHIVE' AND status = 'PENDING'"),
         ),
     )
     request_type: Mapped[str] = mapped_column(String(32))

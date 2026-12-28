@@ -3,6 +3,8 @@
 Separation of duties: a requester can never decide their own request (BR-06).
 A publication needs two approvals (DEC-20261223-01): first the owner team's lead
 (``knowledge:endorse``), then the Kasi MP or the Kasubdit PMP (``knowledge:publish``).
+Archiving a published entry needs the same two people (DEC-20261228-05): the lead asks for it,
+which is the first approval, then the Kasi MP or the Kasubdit PMP decides (``knowledge:archive``).
 HERMES_WRITE_ACTION approval records the decision only; execution is NOT implemented.
 """
 
@@ -25,11 +27,14 @@ from ._common import governed_view
 router = APIRouter(prefix="/approvals", tags=["approvals"])
 
 PUBLICATION = "KNOWLEDGE_PUBLICATION"
+ARCHIVING = "KNOWLEDGE_ARCHIVE"
+# Permission of the second approver, per request type that needs two approvals.
+_SECOND_APPROVAL = {PUBLICATION: "knowledge:publish", ARCHIVING: "knowledge:archive"}
 
 
 def approval_stage(request: ApprovalRequest) -> str | None:
-    """Whose approval a pending publication waits for; None for anything else."""
-    if request.request_type != PUBLICATION or request.status != "PENDING":
+    """Whose approval a pending publication or archiving waits for; None for anything else."""
+    if request.request_type not in _SECOND_APPROVAL or request.status != "PENDING":
         return None
     return "TEAM_LEAD" if request.lead_approved_by is None else "KNOWLEDGE_MANAGEMENT"
 
@@ -50,7 +55,8 @@ def can_approve(principal: Principal, request: ApprovalRequest) -> bool:
         return is_team_lead_of(principal, request.owner_team_id)
     if stage == "KNOWLEDGE_MANAGEMENT":
         return (
-            principal.has("knowledge:publish") and request.lead_approved_by != principal.user_id
+            principal.has(_SECOND_APPROVAL[request.request_type])
+            and request.lead_approved_by != principal.user_id
         )
     return True
 
@@ -81,7 +87,7 @@ def _view(ctx: AppContext, request: ApprovalRequest, principal: Principal) -> di
     requester = ctx.store.user(request.requested_by)
     target = (
         ctx.store.get_governed(KnowledgeEntry, request.target_entity_id)
-        if request.request_type == PUBLICATION and request.target_entity_id
+        if request.request_type in _SECOND_APPROVAL and request.target_entity_id
         else None
     )
     target_title = None
@@ -111,7 +117,7 @@ def list_approvals(
     principal: CurrentPrincipal,
     pagination: Annotated[Pagination, Depends()],
     status: Annotated[str | None, Query(pattern="^(PENDING|APPROVED|REJECTED|CANCELLED)$")] = None,
-    request_type: Annotated[str | None, Query(alias="requestType", max_length=64)] = None,
+    request_type: Annotated[list[str] | None, Query(alias="requestType", max_length=8)] = None,
     team_code: Annotated[str | None, Query(alias="teamCode", max_length=32)] = None,
 ) -> dict[str, Any]:
     if not (principal.has("approval:decide") or principal.has("approval:request")):
@@ -126,7 +132,7 @@ def list_approvals(
     if status:
         items = [item for item in items if item.status == status]
     if request_type:
-        items = [item for item in items if item.request_type == request_type]
+        items = [item for item in items if item.request_type in request_type]
     if team_code:
         items = [item for item in items if ctx.store.team_code(item.owner_team_id) == team_code]
     items.sort(key=lambda a: a.created_at, reverse=True)
@@ -142,7 +148,9 @@ def _check_stage(ctx: AppContext, principal: Principal, request: ApprovalRequest
         raise invalid_state("Permintaan ini menunggu persetujuan ketua tim pemilik terlebih dahulu")
     if principal.has("knowledge:endorse"):
         raise invalid_state("Persetujuan ketua tim sudah ada; menunggu Kasi MP atau Kasubdit PMP")
-    ctx.authz.require(principal, "knowledge:publish", resource="knowledge_entry")
+    ctx.authz.require(
+        principal, _SECOND_APPROVAL[request.request_type], resource="knowledge_entry"
+    )
     raise ApiError(
         403, "SEPARATION_OF_DUTIES", "Dua persetujuan harus diberikan oleh dua orang yang berbeda"
     )
@@ -184,6 +192,63 @@ def _supersede(
         entity_id=old.id,
         detail={"supersededBy": str(new.id)},
     )
+    pending = pending_archiving(ctx, old)
+    if pending is not None:  # the old version is retired, so there is nothing left to decide
+        ctx.store.update_revisioned(
+            ApprovalRequest,
+            pending.id,
+            expected_revision=pending.revision,
+            changes={"status": "CANCELLED", "decision_reason": "Sudah digantikan versi baru"},
+            actor_id=principal.user_id,
+            expected_state={"status": "PENDING"},
+        )
+        ctx.store.audit(
+            actor_user_id=principal.user_id,
+            action="CANCEL",
+            entity_type="approval_request",
+            entity_id=pending.id,
+            detail={"requestType": pending.request_type, "reason": "superseded"},
+        )
+
+
+def pending_archiving(ctx: AppContext, entry: KnowledgeEntry) -> ApprovalRequest | None:
+    """The open request to archive ``entry``, if any."""
+    found = ctx.store.list_governed(
+        ApprovalRequest,
+        where={"request_type": ARCHIVING, "target_entity_id": entry.id, "status": "PENDING"},
+    )
+    return found[0] if found else None
+
+
+def _archive(
+    ctx: AppContext, principal: Principal, request: ApprovalRequest, entry: KnowledgeEntry
+) -> None:
+    """Withdraw the entry in the transaction that approves the request."""
+    try:
+        ctx.store.update_revisioned(
+            KnowledgeEntry,
+            entry.id,
+            expected_revision=entry.revision,
+            changes={
+                "lifecycle_status": "ARCHIVED",
+                "archived_at": utcnow(),
+                "archived_by": principal.user_id,
+                "archive_reason": request.lead_approval_reason,
+            },
+            actor_id=principal.user_id,
+            expected_state={"lifecycle_status": "PUBLISHED"},
+        )
+    except ApiError as exc:
+        if exc.code != "REVISION_CONFLICT":
+            raise
+        raise invalid_state("Pengetahuan ini baru saja berubah. Muat ulang lalu coba lagi") from exc
+    ctx.store.audit(
+        actor_user_id=principal.user_id,
+        action="ARCHIVE",
+        entity_type="knowledge_entry",
+        entity_id=entry.id,
+        detail={"previousStatus": "PUBLISHED", "approvalRequestId": str(request.id)},
+    )
 
 
 @router.post("/{approval_id}/decision")
@@ -210,16 +275,23 @@ def decide(
             raise invalid_state("Permintaan persetujuan sudah diputuskan atau tidak aktif")
         approve = body.decision == "APPROVE"
         entry: KnowledgeEntry | None = None
-        if request.request_type == PUBLICATION:
-            if approve:
+        if request.request_type in _SECOND_APPROVAL:
+            archiving = request.request_type == ARCHIVING
+            # A reviewer may return a publication; keeping an entry in force is for the approver.
+            if approve or archiving:
                 _check_stage(ctx, principal, request)
             entry = (
                 ctx.store.get_governed(KnowledgeEntry, request.target_entity_id)
                 if request.target_entity_id
                 else None
             )
-            if entry is None or entry.lifecycle_status != "IN_REVIEW":
-                raise invalid_state("Pengetahuan yang dituju tidak sedang diperiksa")
+            expected = "PUBLISHED" if archiving else "IN_REVIEW"
+            if entry is None or entry.lifecycle_status != expected:
+                raise invalid_state(
+                    "Pengetahuan yang dituju sudah tidak terbit"
+                    if archiving
+                    else "Pengetahuan yang dituju tidak sedang diperiksa"
+                )
             if not ctx.authz.can_write(principal, entry):
                 raise permission_denied("Pengetahuan yang dituju berada di luar cakupan akses Anda")
         replaced = _replaced_entry(ctx, principal, entry) if approve and entry else None
@@ -260,7 +332,10 @@ def decide(
             expected_state={"status": "PENDING"},
         )
         # (2) The knowledge target, in the same transaction.
-        if entry is not None:
+        if entry is not None and decided.request_type == ARCHIVING:
+            if approve:
+                _archive(ctx, principal, decided, entry)
+        elif entry is not None:
             try:
                 ctx.store.update_revisioned(
                     KnowledgeEntry,
@@ -287,7 +362,7 @@ def decide(
             entity_id=decided.id,
             detail=(
                 {"requestType": decided.request_type, "stage": "KNOWLEDGE_MANAGEMENT"}
-                if approve and decided.request_type == PUBLICATION
+                if approve and decided.request_type in _SECOND_APPROVAL
                 else {"requestType": decided.request_type}
             ),
         )

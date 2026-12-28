@@ -53,7 +53,7 @@ R = Responsible, A = Accountable, C = Consulted, I = Informed. Seluruh tabel PRO
 | Memutuskan publikasi | I | C | C | A | | I |
 | Mendaftarkan versi baru | R | A | I | I | | |
 | Menangani isu kualitas data | R | A | | C | | I |
-| Mengarsipkan pengetahuan terbit | C | R/A | | R | | I |
+| Mengarsipkan pengetahuan terbit | C | R (mengajukan) | | A (menyetujui) | | I |
 | Menandai `SUPERSEDED` (otomatis saat versi baru terbit) | R | C | | A | | I |
 | Mengalihkan kepemilikan | C | R | | A | C | I |
 | Mengelola akun dan role | | | | | R/A | I |
@@ -77,7 +77,7 @@ flowchart LR
 
 - **PROPOSED**: Alih pemilik dalam tim yang sama dilakukan melalui pembaruan record dengan `revision` terbaru dan permission `knowledge:update` atau `document:update`.
 - **PROPOSED**: Alih ke tim lain mengubah lingkup akses; perlu tinjauan klasifikasi dan `sharing_scope`.
-- **OPEN QUESTION**: Tipe approval khusus alih kepemilikan belum ada. Tipe yang tersedia: `KNOWLEDGE_PUBLICATION`, `HERMES_WRITE_ACTION`, `DOCUMENT_VERSION`, `ACCESS_EXCEPTION`. Penambahan tipe baru mengikuti [change-management](change-management.md).
+- **OPEN QUESTION**: Tipe approval khusus alih kepemilikan belum ada. Tipe yang tersedia: `KNOWLEDGE_PUBLICATION`, `KNOWLEDGE_ARCHIVE`, `HERMES_WRITE_ACTION`, `DOCUMENT_VERSION`, `ACCESS_EXCEPTION`. Penambahan tipe baru mengikuti [change-management](change-management.md).
 - **PROPOSED**: Endpoint khusus pengalihan kepemilikan belum ada di scaffold.
 
 ## Dokumen Tanpa Pemilik Aktif

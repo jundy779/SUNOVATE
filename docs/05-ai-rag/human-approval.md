@@ -10,7 +10,7 @@ Menetapkan bahwa setiap aksi tulis yang diminta melalui Hermes memerlukan perset
 ## Confirmed Information
 
 - **CONFIRMED** Write intent yang terdeteksi Hermes menghasilkan decision `REQUIRES_HUMAN_APPROVAL`, membuat approval request berstatus PENDING, dan tidak pernah dieksekusi oleh Hermes (sumber: fact sheet bagian 9).
-- **CONFIRMED** Tipe approval request: KNOWLEDGE_PUBLICATION, HERMES_WRITE_ACTION, DOCUMENT_VERSION, ACCESS_EXCEPTION. Status: PENDING, APPROVED, REJECTED, CANCELLED, EXPIRED (sumber: fact sheet bagian 6).
+- **CONFIRMED** Tipe approval request: KNOWLEDGE_PUBLICATION, KNOWLEDGE_ARCHIVE, HERMES_WRITE_ACTION, DOCUMENT_VERSION, ACCESS_EXCEPTION. Status: PENDING, APPROVED, REJECTED, CANCELLED, EXPIRED (sumber: fact sheet bagian 6).
 - **CONFIRMED** Hermes tidak mengakses database secara langsung (sumber: brief sesi 2026-10-01).
 - **PROPOSED** Approver tidak pernah boleh memutuskan permintaannya sendiri (separation of duties) (sumber: fact sheet bagian 5).
 

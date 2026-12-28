@@ -371,9 +371,17 @@ test("a published entry is corrected through a new version and then archived", a
   await page.locator(".knowledge-versions").getByRole("link").click();
   await page.waitForURL(new RegExp(`/knowledge/${second}$`));
 
-  await page.getByRole("button", { name: "Arsipkan", exact: true }).click();
+  await page.getByRole("button", { name: "Ajukan arsip" }).click();
   await page.getByLabel("Alasan diarsipkan").fill("Contoh sudah tidak dipakai.");
-  await page.getByRole("button", { name: "Ya, arsipkan" }).click();
+  await page.getByRole("button", { name: "Ajukan ke Kasi MP atau Kasubdit PMP" }).click();
+  await expect(page.getByText(/Menunggu persetujuan Kasi MP atau Kasubdit PMP; bahan ini masih berlaku/)).toBeVisible();
+  await expect(status.getByText("Diterbitkan", { exact: true })).toBeVisible();
+
+  await openAs(page, "sim.coordinator@sunovate.local", "/approvals?status=PENDING");
+  await page.getByRole("row", { name: /Permintaan arsip/ }).getByRole("link", { name: "Periksa bahan" }).first().click();
+  await page.waitForURL(new RegExp(`/knowledge/${second}$`));
+  await page.getByLabel("Alasan keputusan").fill("Sudah diperiksa.");
+  await page.getByRole("button", { name: "Setujui arsip" }).click();
   await expect(status.getByText("Diarsipkan", { exact: true })).toBeVisible();
   await expect(page.getByText(/Alasan: Contoh sudah tidak dipakai\./)).toBeVisible();
   await expect(page.getByText(/^Menggantikan /)).toBeVisible();

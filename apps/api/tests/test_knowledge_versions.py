@@ -68,6 +68,28 @@ def _publish(client: TestClient, draft: dict[str, Any], lead: dict[str, str]) ->
     assert response.status_code == 200, response.text
 
 
+def _archive(client: TestClient, entry_id: str, lead: dict[str, str], reason: str) -> None:
+    """The lead asks (first approval) and the coordinator gives the second."""
+    revision = _get(client, entry_id, lead)["revision"]
+    asked = _post(
+        client, f"/knowledge/{entry_id}/archive", lead, {"revision": revision, "reason": reason}
+    )
+    assert asked.status_code == 200, asked.text
+    decided = _decide_archive(client, asked, login(client, "sim.coordinator"))
+    assert decided.status_code == 200, decided.text
+
+
+def _decide_archive(
+    client: TestClient, asked: Any, headers: dict[str, str], decision: str = "APPROVE"
+) -> Any:
+    return _post(
+        client,
+        f"/approvals/{asked.json()['meta']['approvalRequestId']}/decision",
+        headers,
+        {"decision": decision, "revision": 1, "reason": "Sudah diperiksa."},
+    )
+
+
 def _search_ids(client: TestClient, query: str, headers: dict[str, str]) -> set[str]:
     response = client.get(f"{API}/search", params={"q": query, "pageSize": 50}, headers=headers)
     assert response.status_code == 200, response.text
@@ -187,9 +209,7 @@ def test_new_version_is_published_when_the_old_one_was_archived_meanwhile() -> N
     client = make_client()
     lead = login(client, "sim.lead.psun")
     draft = _new_version(client, K9, lead)
-    old = _get(client, K9, lead)
-    body = {"revision": old["revision"], "reason": "Sudah tidak berlaku."}
-    assert _post(client, f"/knowledge/{K9}/archive", lead, body).status_code == 200
+    _archive(client, K9, lead, "Sudah tidak berlaku.")
     _publish(client, draft, lead)
     assert _get(client, draft["id"], lead)["lifecycleStatus"] == "PUBLISHED"
     assert _get(client, K9, lead)["lifecycleStatus"] == "ARCHIVED"
@@ -305,21 +325,35 @@ def test_every_published_sample_can_be_copied_and_saved_again() -> None:
     assert copied >= 5
 
 
-def test_archiving_hides_the_entry_and_records_the_reason() -> None:
+def test_archiving_needs_the_lead_and_then_the_coordinator() -> None:
     client = make_client()
-    lead = login(client, "sim.lead.psun")
+    lead, coordinator = login(client, "sim.lead.psun"), login(client, "sim.coordinator")
     entry = _get(client, K9, lead)
-    assert K9 in _search_ids(client, "penetapan hasil lelang", lead)
     url = f"/knowledge/{K9}/archive"
     assert _post(client, url, lead, {"revision": 1, "reason": "   "}).status_code == 422
+    stale = _post(client, url, lead, {"revision": 99, "reason": "Basi."})
+    assert (stale.status_code, stale.json()["code"]) == (409, "REVISION_CONFLICT")
     body = {"revision": entry["revision"], "reason": "Aturannya sudah diganti."}
-    response = _post(client, url, lead, body)
-    assert response.status_code == 200, response.text
-    data = response.json()["data"]
+    asked = _post(client, url, lead, body)
+    assert asked.status_code == 200, asked.text
+
+    # Still in force until the second approval, and asked for only once.
+    assert asked.json()["data"]["lifecycleStatus"] == "PUBLISHED"
+    assert K9 in _search_ids(client, "penetapan hasil lelang", lead)
+    assert _post(client, url, lead, body).status_code == 409
+    waiting = client.get(f"{API}/notifications", headers=coordinator).json()["data"]
+    assert "Arsip menunggu persetujuan Anda" in {n["detail"] for n in waiting}
+    assert _decide_archive(client, asked, lead).status_code == 403  # never both approvals
+
+    decided = _decide_archive(client, asked, coordinator)
+    assert decided.status_code == 200, decided.text
+    data = _get(client, K9, lead)
     assert (data["lifecycleStatus"], data["archiveReason"]) == ("ARCHIVED", body["reason"])
     assert data["archivedByName"]
     assert "archivedBy" not in data
-    assert "ARCHIVE" in _audit_actions(client, K9)
+    assert {"REQUEST_ARCHIVE", "ARCHIVE"} <= _audit_actions(client, K9)
+    results = client.get(f"{API}/notifications", headers=lead).json()["data"]
+    assert "Disetujui dan diarsipkan" in {n["detail"] for n in results}
 
     assert K9 not in _search_ids(client, "penetapan hasil lelang", lead)
     assert client.get(f"{API}/exports/knowledge/{K9}", headers=lead).status_code in {403, 409}
@@ -336,19 +370,49 @@ def test_archiving_hides_the_entry_and_records_the_reason() -> None:
     assert _post(client, f"/knowledge/{K9}/new-version", lead).status_code == 409
 
 
-def test_who_may_archive() -> None:
+def test_a_refused_archive_request_leaves_the_entry_published() -> None:
+    client = make_client()
+    lead = login(client, "sim.lead.psun")
+    body = {"revision": 1, "reason": "Sudah lama."}
+    asked = _post(client, f"/knowledge/{K9}/archive", lead, body)
+    refused = _decide_archive(client, asked, login(client, "sim.coordinator"), "REJECT")
+    assert refused.status_code == 200, refused.text
+    assert _get(client, K9, lead)["lifecycleStatus"] == "PUBLISHED"
+    results = client.get(f"{API}/notifications", headers=lead).json()["data"]
+    assert "Arsip tidak disetujui" in {n["detail"] for n in results}
+    # It may be asked for again.
+    assert _post(client, f"/knowledge/{K9}/archive", lead, body).status_code == 200
+
+
+def test_a_new_version_closes_the_open_archive_request() -> None:
+    client = make_client()
+    lead, coordinator = login(client, "sim.lead.psun"), login(client, "sim.coordinator")
+    draft = _new_version(client, K9, lead)
+    asked = _post(
+        client, f"/knowledge/{K9}/archive", lead, {"revision": 1, "reason": "Sudah lama."}
+    )
+    assert asked.status_code == 200, asked.text
+    _publish(client, draft, lead)
+    assert _get(client, K9, lead)["lifecycleStatus"] == "SUPERSEDED"
+    rows = client.get(
+        f"{API}/approvals", params={"requestType": "KNOWLEDGE_ARCHIVE"}, headers=lead
+    ).json()["data"]
+    assert [row["status"] for row in rows] == ["CANCELLED"]
+    assert _decide_archive(client, asked, coordinator).status_code == 409
+
+
+def test_who_may_ask_to_archive_a_published_entry() -> None:
     client = make_client()
     body = {"revision": 1, "reason": "Uji hak akses."}
     for user, entry_id, expected in (
         ("sim.lead.ppsun", K9, 404),  # cannot see an entry of another team
         ("sim.staff.pppsun", K1, 403),  # shared with the directorate, but not theirs
         ("sim.auditor", K1, 403),
+        ("sim.coordinator", K9, 403),  # gives the second approval, does not start it
     ):
         response = _post(client, f"/knowledge/{entry_id}/archive", login(client, user), body)
         assert response.status_code == expected, user
-    coordinator = login(client, "sim.coordinator")
-    allowed = _post(client, f"/knowledge/{K9}/archive", coordinator, body)
-    assert allowed.status_code == 200, allowed.text
+    assert _get(client, K9, login(client, "sim.lead.psun"))["lifecycleStatus"] == "PUBLISHED"
 
 
 def test_an_owner_withdraws_only_their_own_draft() -> None:

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { KnowledgeEntry, Principal } from "@sunovate/contracts";
+import type { ApprovalRequest, KnowledgeEntry, Principal } from "@sunovate/contracts";
 import { SectionEditor } from "./section-editor";
 import { KnowledgeVersions } from "./versions";
 
@@ -49,7 +49,7 @@ afterEach(() => { vi.restoreAllMocks(); refresh.mockReset(); push.mockReset(); }
 describe("KnowledgeVersions", () => {
   it("membuka draf versi baru setelah dibuat", async () => {
     const mock = reply({ data: { id: "baru" } });
-    render(<KnowledgeVersions entry={ENTRY} principal={OWNER} />);
+    render(<KnowledgeVersions entry={ENTRY} principal={OWNER} archiveRequest={null} />);
     expect(screen.queryByRole("button", { name: "Arsipkan" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Buat versi baru" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/knowledge/baru"));
@@ -58,35 +58,53 @@ describe("KnowledgeVersions", () => {
 
   it("tidak menawarkan versi baru saat satu versi sedang disusun, dan tidak tampil bagi pembaca", () => {
     const inProgress = { id: "draf", title: "Juknis contoh", versionLabel: "v2.0", lifecycleStatus: "DRAFT" as const };
-    const view = render(<KnowledgeVersions entry={{ ...ENTRY, versions: { ...NONE, inProgress } }} principal={LEAD} />);
+    const view = render(<KnowledgeVersions entry={{ ...ENTRY, versions: { ...NONE, inProgress } }} principal={LEAD} archiveRequest={null} />);
     expect(screen.queryByRole("button", { name: "Buat versi baru" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Juknis contoh (v2.0)" })).toHaveAttribute("href", "/knowledge/draf");
-    view.rerender(<KnowledgeVersions entry={ENTRY} principal={READER} />);
+    view.rerender(<KnowledgeVersions entry={ENTRY} principal={READER} archiveRequest={null} />);
     expect(view.container).toBeEmptyDOMElement();
   });
 
-  it("meminta alasan sebelum ketua tim mengarsipkan", async () => {
+  it("mengajukan arsip dengan alasan, bukan langsung mengarsipkan", async () => {
     const mock = reply({ data: { id: ENTRY.id } });
-    render(<KnowledgeVersions entry={ENTRY} principal={LEAD} />);
-    fireEvent.click(screen.getByRole("button", { name: "Arsipkan" }));
+    render(<KnowledgeVersions entry={ENTRY} principal={LEAD} archiveRequest={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ajukan arsip" }));
     expect(mock).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText("Alasan diarsipkan"), { target: { value: "Aturannya sudah diganti." } });
-    fireEvent.click(screen.getByRole("button", { name: "Ya, arsipkan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajukan ke Kasi MP atau Kasubdit PMP" }));
     await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
     expect(sent(mock).body).toEqual({ revision: 4, reason: "Aturannya sudah diganti." });
+    expect(screen.getByRole("status")).toHaveTextContent("Arsip diajukan");
+  });
+
+  it("memberi tombol keputusan hanya kepada pemberi persetujuan kedua", async () => {
+    const request = {
+      id: "arsip", requestType: "KNOWLEDGE_ARCHIVE", status: "PENDING", revision: 1, canApprove: false, createdAt: "2026-12-28T00:00:00Z",
+      leadApprovedByName: "Ketua Tim", leadApprovalReason: "Aturannya sudah diganti.",
+    } as ApprovalRequest;
+    const view = render(<KnowledgeVersions entry={ENTRY} principal={LEAD} archiveRequest={request} />);
+    expect(screen.getByText(/Menunggu persetujuan Kasi MP atau Kasubdit PMP/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /arsip/i })).not.toBeInTheDocument();
+
+    const mock = reply({ data: { id: "arsip" } });
+    view.rerender(<KnowledgeVersions entry={ENTRY} principal={READER} archiveRequest={{ ...request, canApprove: true }} />);
+    fireEvent.change(screen.getByLabelText("Alasan keputusan"), { target: { value: "Sudah benar." } });
+    fireEvent.click(screen.getByRole("button", { name: "Setujui arsip" }));
+    await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+    expect(sent(mock)).toEqual({ path: "/approvals/arsip/decision", method: "POST", body: { decision: "APPROVE", revision: 1, reason: "Sudah benar." } });
   });
 
   it("menyebut versi yang pernah terbit sebagai pengganti, juga setelah diarsipkan", () => {
     const replaces = { id: "lama", title: "Juknis contoh", versionLabel: "v1.0", lifecycleStatus: "SUPERSEDED" as const };
     const archived = { ...ENTRY, lifecycleStatus: "ARCHIVED" as const, versions: { ...NONE, replaces } };
-    const view = render(<KnowledgeVersions entry={{ ...archived, publishedAt: "2026-12-28T00:00:00Z" }} principal={LEAD} />);
+    const view = render(<KnowledgeVersions entry={{ ...archived, publishedAt: "2026-12-28T00:00:00Z" }} principal={LEAD} archiveRequest={null} />);
     expect(screen.getByText(/^Menggantikan/)).toBeInTheDocument();
-    view.rerender(<KnowledgeVersions entry={{ ...archived, publishedAt: null }} principal={LEAD} />);
+    view.rerender(<KnowledgeVersions entry={{ ...archived, publishedAt: null }} principal={LEAD} archiveRequest={null} />);
     expect(screen.getByText(/^Disusun untuk menggantikan/)).toBeInTheDocument();
   });
 
   it("menampilkan alasan arsip tanpa tombol", () => {
-    render(<KnowledgeVersions entry={{ ...ENTRY, lifecycleStatus: "ARCHIVED", archiveReason: "Sudah diganti.", archivedByName: "Ketua Tim" }} principal={LEAD} />);
+    render(<KnowledgeVersions entry={{ ...ENTRY, lifecycleStatus: "ARCHIVED", archiveReason: "Sudah diganti.", archivedByName: "Ketua Tim" }} principal={LEAD} archiveRequest={null} />);
     expect(screen.getByText(/Diarsipkan oleh Ketua Tim.*Sudah diganti\./)).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

@@ -146,6 +146,7 @@ _KNOWLEDGE_TAGS = _table(m.KnowledgeTag)
 
 _DUPLICATE_CHECKSUM = "uq_document_versions_reference_checksum"
 _OPEN_VERSION = "uq_knowledge_entries_open_version"
+_OPEN_ARCHIVE = "uq_approval_requests_open_archive"
 _SEPARATION_OF_DUTIES = "ck_approval_requests_separation_of_duties"
 _FTS_WORD = re.compile(r"[a-z0-9]+")
 
@@ -202,6 +203,9 @@ def _integrity_error(exc: IntegrityError) -> ApiError | None:
     if name == _OPEN_VERSION:
         logger.info("constraint violation", extra={"constraint": name})
         return invalid_state("Versi baru untuk pengetahuan ini sedang disusun")
+    if name == _OPEN_ARCHIVE:
+        logger.info("constraint violation", extra={"constraint": name})
+        return invalid_state("Arsip bahan ini sudah diajukan dan menunggu persetujuan")
     if name == _SEPARATION_OF_DUTIES:
         logger.warning("constraint violation", extra={"constraint": name})
         return ApiError(

@@ -107,7 +107,7 @@ Aturan BR-46 berasal dari DEC-20261228-01. Aturan BR-40 sampai BR-45 berasal dar
 | BR-43 | Judul dan nomor regulasi diambil dari kepala naskah. Bila berbeda dari indeks sumber, kedua nilai disimpan dan ditandai NEEDS LEGAL CONFIRMATION; nilai yang rusak oleh ekstraksi tidak diperbaiki diam-diam. | PROPOSED | Kompilasi Peraturan SUN, PMK 165/2022, judul, hal. 49 (berbeda dari indeks, hal. 2); OQ-27 |
 | BR-44 | Rujukan tak bernomor dalam regulasi (mis. "peraturan menteri mengenai dealer utama SUN") tidak dipetakan otomatis ke regulasi bernomor. Pemetaan bersifat PROPOSED sampai divalidasi. | PROPOSED | Telaah relasi Kompilasi Peraturan SUN; OQ-30 |
 | BR-45 | `effectiveDate` regulasi diturunkan dari tanggal pengundangan dengan tinjauan manusia. Tanggal yang tidak terbaca pada sumber dibiarkan kosong dengan penanda, bukan diisi dari dugaan. | PROPOSED | Kompilasi Peraturan SUN, UU 24/2002, Pasal 22, hal. 10; PMK 111/2024, hal. 48 (tanggal pengundangan tidak terbaca); OQ-28 |
-| BR-46 | Pengetahuan `PUBLISHED` tidak diubah di tempat. Perbaikan terbit sebagai versi baru yang menggantikan versi lama setelah dua persetujuan; penarikan dilakukan lewat arsip dengan alasan. Tidak ada versi yang dihapus. | PROPOSED | DEC-20261228-01 |
+| BR-46 | Pengetahuan `PUBLISHED` tidak diubah di tempat. Perbaikan terbit sebagai versi baru yang menggantikan versi lama setelah dua persetujuan; penarikan dilakukan lewat arsip, yang diajukan ketua tim pemilik dengan alasan lalu disetujui Kasi MP atau Kasubdit PMP. Tidak ada versi yang dihapus. | CONFIRMED (mentor) untuk arsip; PROPOSED untuk versi baru | DEC-20261228-01, DEC-20261228-05 |
 
 ## Open Questions Terkait
 

@@ -16,7 +16,12 @@ const STATUS_LABELS: Record<string, string> = {
   CANCELLED: "Dibatalkan",
 };
 
-/** The two approvals of a publication: which step it is at and who it waits for. */
+const REQUEST_LABELS: Record<string, string> = {
+  KNOWLEDGE_PUBLICATION: "Pemeriksaan sebelum penerbitan",
+  KNOWLEDGE_ARCHIVE: "Permintaan arsip",
+};
+
+/** The two approvals of a publication or an archive request: which step it is at and who it waits for. */
 const STAGES = {
   TEAM_LEAD: { step: "Tahap 1 dari 2", waitsFor: "Menunggu ketua tim" },
   KNOWLEDGE_MANAGEMENT: { step: "Tahap 2 dari 2", waitsFor: "Menunggu Kasi MP atau Kasubdit PMP" },
@@ -34,7 +39,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
     apiGet<Principal>("/auth/me"),
     apiGet<{ id: string; code: string; name: string }[]>("/teams"),
   ]);
-  const params = new URLSearchParams({ pageSize: "100", requestType: "KNOWLEDGE_PUBLICATION" });
+  const params = new URLSearchParams({ pageSize: "100" });
+  for (const requestType of Object.keys(REQUEST_LABELS)) params.append("requestType", requestType);
   if (["PENDING", "APPROVED", "REJECTED", "CANCELLED"].includes(status)) params.set("status", status);
   if (teamCode) params.set("teamCode", teamCode);
   const { data, meta } = await apiGet<ApprovalRequest[]>(`/approvals?${params.toString()}`);
@@ -62,7 +68,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
       {data.length ? (
         <div className="table-wrap panel approval-table"><table><thead><tr><th>Bahan pengetahuan</th><th>Pengaju</th><th>Tim</th><th>Status</th><th>Klasifikasi</th><th>Diajukan</th><th>Tindak lanjut</th></tr></thead>
           <tbody>{data.map((item) => <tr key={item.id}>
-            <td><strong>{item.targetTitle ?? "Bahan tidak tersedia"}</strong><small>{item.requestType === "KNOWLEDGE_PUBLICATION" ? "Pemeriksaan sebelum penerbitan" : "Permintaan tindakan"}</small></td>
+            <td><strong>{item.targetTitle ?? "Bahan tidak tersedia"}</strong><small>{REQUEST_LABELS[item.requestType] ?? "Permintaan tindakan"}</small></td>
             <td>{item.requestedByName ?? "Pengguna tidak tersedia"}{item.requestedBy === principal.id ? <small>Pengajuan saya</small> : null}</td>
             <td>{item.ownerTeamCode ?? "-"}</td>
             <td><StatusTag tone={tone(item.status)}>{item.stage ? STAGES[item.stage].step : STATUS_LABELS[item.status] ?? "Status belum dikenal"}</StatusTag>{item.stage ? <small>{STAGES[item.stage].waitsFor}</small> : null}</td>
@@ -72,7 +78,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
           </tr>)}</tbody>
         </table></div>
       ) : <EmptyState title="Tidak ada permintaan yang cocok" description="Ubah filter atau periksa kembali setelah ada bahan yang diajukan." />}
-      <p className="approval-policy-note">Bahan terbit setelah dua persetujuan: ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP. Keputusan dilakukan pada detail bahan, dan pengaju tidak dapat memutuskan permintaannya sendiri.</p>
+      <p className="approval-policy-note">Bahan terbit atau diarsipkan setelah dua persetujuan: ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP. Keputusan dilakukan pada detail bahan, dan pengaju tidak dapat memutuskan permintaannya sendiri.</p>
     </>
   );
 }

@@ -30,7 +30,7 @@ Menetapkan daftar permission, pemberiannya ke role pengembangan, dan permission 
 | `knowledge:review` | Mereview knowledge entry yang diajukan |
 | `knowledge:endorse` | Memberi persetujuan pertama atas knowledge timnya sendiri sebagai ketua tim |
 | `knowledge:publish` | Memberi persetujuan kedua (Kasi MP atau Kasubdit PMP) sehingga knowledge terbit |
-| `knowledge:archive` | Mengarsipkan knowledge entry |
+| `knowledge:archive` | Memberi persetujuan kedua untuk arsip pengetahuan terbit, dan mengarsipkan draf |
 | `document:read` | Membaca document reference dan versinya |
 | `document:create` | Mendaftarkan document reference baru |
 | `document:update` | Mengubah metadata document reference |
@@ -130,7 +130,7 @@ Semua path relatif terhadap prefix `/api/v1`.
 | POST | `/knowledge/{id}/download-policy` | `approval:decide` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:publish`; tim pemilik dalam cakupan tulis (DEC-20261223-02) |
 | POST | `/knowledge/{id}/new-version` | `knowledge:create` + `document:create` + `document:version`; tim pemilik dalam cakupan tulis (DEC-20261228-01) |
 | PUT | `/knowledge/{id}/sections` | `knowledge:update` + `document:create`; draf orang lain memerlukan `document:version`; tim pemilik dalam cakupan tulis; status DRAF (DEC-20261228-01, DEC-20261228-03) |
-| POST | `/knowledge/{id}/archive` | `knowledge:update` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:archive`; pemilik hanya untuk drafnya sendiri (DEC-20261228-01) |
+| POST | `/knowledge/{id}/archive` | `knowledge:update`; draf: penulisnya, ketua tim pemilik, atau `knowledge:archive`; bahan terbit: hanya ketua tim pemilik, lalu disetujui pemegang `knowledge:archive` (DEC-20261228-05) |
 | POST | `/knowledge/{id}/relations` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT; entri tujuan harus dapat dibaca (DEC-20261221-02); bagi pengguna tanpa `document:version` hanya untuk drafnya sendiri (DEC-20261228-04) |
 | DELETE | `/knowledge/{id}/relations/{relationId}` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; hanya keterkaitan yang dicatat dari entri itu (DEC-20261221-02); bagi pengguna tanpa `document:version` hanya untuk drafnya sendiri (DEC-20261228-04) |
 | GET | `/documents` | `document:read` |

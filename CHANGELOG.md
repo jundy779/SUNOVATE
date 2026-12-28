@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28 — Arsip pengetahuan terbit lewat dua persetujuan
+
+- Sesuai jawaban mentor (TASK-072, DEC-20261228-05): ketua tim pemilik menekan "Ajukan arsip" dengan alasan, lalu Kasi MP atau Kasubdit PMP menyetujui atau menolak.
+  - Bahan tetap terbit dan dipakai SAVI AI sampai persetujuan kedua. Kasi MP atau Kasubdit PMP tidak lagi dapat mengarsipkan bahan terbit sendirian.
+  - Permintaan arsip tampil di Antrean Pemeriksaan dan lonceng. Bila versi baru terbit lebih dulu, permintaan arsip versi lama dibatalkan otomatis.
+  - Draf tetap dapat diarsipkan langsung oleh penulisnya.
+- Migrasi `0012_two_approvals_to_archive`: jenis permintaan `KNOWLEDGE_ARCHIVE`, dan aturan dua orang berbeda ikut dijaga di basis data. Basis data yang sudah terisi cukup `pnpm db:migrate`.
+- Validasi aktual (Linux), bersama entri "Tinjau ulang dan keterkaitan" di bawah: `pnpm validate` lulus (frontend 81 di 20 berkas; backend 651 lulus, 43 dilewati); `pnpm db:check` lulus; `pnpm db:test` 694 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 28 lulus.
+
 ## 2026-12-28 — Tinjau ulang dan keterkaitan bukan hak staf biasa
 
 - Temuan validasi patch 0079 (TASK-071, DEC-20261228-04): staf biasa masih dapat menandai pengetahuan terbit "sudah ditinjau" dan mencatat keterkaitannya. Mentor hanya mengizinkan staf menulis draf.

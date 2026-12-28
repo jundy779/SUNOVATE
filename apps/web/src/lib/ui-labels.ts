@@ -97,6 +97,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   NEW_VERSION: "Membuat versi baru",
   UPDATE_SECTIONS: "Mengubah isi draf",
   SUPERSEDE: "Mengganti dengan versi baru",
+  REQUEST_ARCHIVE: "Mengajukan arsip",
+  CANCEL: "Membatalkan permintaan",
   ARCHIVE: "Mengarsipkan",
   SET_DOWNLOAD_POLICY: "Mengatur unduhan dokumen",
   KNOWLEDGE_EXPORT: "Mengunduh pengetahuan",
