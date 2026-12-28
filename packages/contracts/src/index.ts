@@ -106,6 +106,8 @@ export interface KnowledgeEntry {
     supersededBy: KnowledgeVersionRef | null;
     inProgress: KnowledgeVersionRef | null;
   };
+  /** Set once the entry has been published; stays when it is replaced or archived. */
+  publishedAt?: string | null;
   archivedAt?: string | null;
   archivedByName?: string | null;
   archiveReason?: string | null;

@@ -89,7 +89,7 @@ export function KnowledgeVersions({ entry, principal }: { entry: KnowledgeEntry;
           ) : null}
           {status === "SUPERSEDED" ? <p>Versi ini sudah digantikan dan disimpan sebagai riwayat.</p> : null}
           {supersededBy ? <VersionLine label="Digantikan oleh" version={supersededBy} /> : null}
-          {replaces ? <VersionLine label={status === "PUBLISHED" ? "Menggantikan" : "Disusun untuk menggantikan"} version={replaces} /> : null}
+          {replaces ? <VersionLine label={entry.publishedAt ? "Menggantikan" : "Disusun untuk menggantikan"} version={replaces} /> : null}
           {inProgress ? <VersionLine label="Versi baru sedang disusun:" version={inProgress} /> : null}
           {canStart ? <p>Bila isinya perlu diperbaiki, buat versi baru. Versi ini tetap tampil sampai versi baru disetujui.</p> : null}
           {message ? <p role="status"><strong>{message}</strong></p> : null}

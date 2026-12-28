@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 — Perapian ponsel dan keterangan versi
+
+- Temuan saat validasi patch 0076 dan 0077 (TASK-069):
+  - Versi baru yang sudah pernah terbit kini tetap tertulis "Menggantikan" setelah diganti atau diarsipkan. Sebelumnya tertulis "Disusun untuk menggantikan".
+  - Di ponsel, ruang kosong sekitar 290 px di bawah kolom cari hilang, baik di Basis Pengetahuan maupun Pencarian draf.
+- Hasil pemeriksaan semua halaman pada lebar 390 px: kolom pertama tabel lebih lebar sehingga judul tidak terpecah menjadi banyak baris, dan petunjuk di Periksa isi dokumen tidak lagi menyebut "di sebelah kiri".
+- Validasi aktual (Linux): `pnpm validate` lulus (frontend 77 di 19 berkas; backend 640 lulus, 42 dilewati); `pnpm e2e` 27 lulus, dua kali berturut-turut. Uji kolom cari terbukti gagal bila perbaikannya dicabut. Tidak ada migrasi, jadi `pnpm db:test` tidak diulang.
+
 ## 2026-12-28 — Menu ponsel lebih rapi
 
 - Perbaikan tampilan (TASK-068, DEC-20261228-02) untuk layar 767 px ke bawah:

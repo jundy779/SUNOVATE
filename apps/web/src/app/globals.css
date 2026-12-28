@@ -532,6 +532,9 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
   main:not(.site, .login, .auth-page) { padding-inline: 1rem; }
   .metrics { grid-template-columns: 1fr; }
   .toolbar { align-items: stretch; flex-direction: column; }
+  /* In a column the 20rem basis would become a height. */
+  .toolbar label:has(input) { flex: none; }
+  .table-wrap th:first-child, .table-wrap td:first-child { min-width: 11rem; }
   .toolbar input, .toolbar select, .search-form input { width: 100%; min-width: 0; }
   .detail-grid { grid-template-columns: 1fr; }
   .detail-grid div { border-right: 0; border-bottom: 1px solid var(--line); }

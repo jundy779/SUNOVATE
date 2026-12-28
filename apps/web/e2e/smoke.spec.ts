@@ -344,6 +344,7 @@ test("a published entry is corrected through a new version and then archived", a
   await page.getByRole("button", { name: "Ya, arsipkan" }).click();
   await expect(status.getByText("Diarsipkan", { exact: true })).toBeVisible();
   await expect(page.getByText(/Alasan: Contoh sudah tidak dipakai\./)).toBeVisible();
+  await expect(page.getByText(/^Menggantikan /)).toBeVisible();
   await expect(page.getByRole("button", { name: "Buat versi baru" })).toHaveCount(0);
 });
 
@@ -417,6 +418,13 @@ test("on a phone the menu opens from one button and closes after choosing a page
   await nav.getByRole("link", { name: "Basis Pengetahuan" }).click();
   await page.waitForURL(/\/knowledge$/);
   await expect(nav).toBeHidden();
+  // Stacked filters leave no empty space under the search field.
+  for (const path of ["/knowledge", "/knowledge/drafts"]) {
+    await page.goto(path);
+    const field = page.locator(".toolbar label").first();
+    await expect(field).toBeVisible();
+    expect((await field.boundingBox())?.height, path).toBeLessThan(60);
+  }
   for (const path of ["/work-monitoring", "/panduan"]) {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(path);

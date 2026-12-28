@@ -76,6 +76,15 @@ describe("KnowledgeVersions", () => {
     expect(sent(mock).body).toEqual({ revision: 4, reason: "Aturannya sudah diganti." });
   });
 
+  it("menyebut versi yang pernah terbit sebagai pengganti, juga setelah diarsipkan", () => {
+    const replaces = { id: "lama", title: "Juknis contoh", versionLabel: "v1.0", lifecycleStatus: "SUPERSEDED" as const };
+    const archived = { ...ENTRY, lifecycleStatus: "ARCHIVED" as const, versions: { ...NONE, replaces } };
+    const view = render(<KnowledgeVersions entry={{ ...archived, publishedAt: "2026-12-28T00:00:00Z" }} principal={LEAD} />);
+    expect(screen.getByText(/^Menggantikan/)).toBeInTheDocument();
+    view.rerender(<KnowledgeVersions entry={{ ...archived, publishedAt: null }} principal={LEAD} />);
+    expect(screen.getByText(/^Disusun untuk menggantikan/)).toBeInTheDocument();
+  });
+
   it("menampilkan alasan arsip tanpa tombol", () => {
     render(<KnowledgeVersions entry={{ ...ENTRY, lifecycleStatus: "ARCHIVED", archiveReason: "Sudah diganti.", archivedByName: "Ketua Tim" }} principal={LEAD} />);
     expect(screen.getByText(/Diarsipkan oleh Ketua Tim.*Sudah diganti\./)).toBeInTheDocument();
