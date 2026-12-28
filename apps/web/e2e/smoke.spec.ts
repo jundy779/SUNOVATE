@@ -295,6 +295,58 @@ test("an entry is published only after the team lead and then the coordinator ap
   expect((await published.json()).data.lifecycleStatus).toBe("PUBLISHED");
 });
 
+test("a published entry is corrected through a new version and then archived", async ({ page, request }) => {
+  const lead = await bearer(request, "sim.lead.ppsun@sunovate.local");
+  const coordinator = await bearer(request, "sim.coordinator@sunovate.local");
+  const team = (await (await request.get(`${API}/auth/me`, { headers: lead })).json()).data.teams[0].id;
+  /** The lead submits (first approval) and the coordinator gives the second. */
+  const publish = async (id: string) => {
+    const revision = (await (await request.get(`${API}/knowledge/${id}`, { headers: lead })).json()).data.revision;
+    const submitted = await request.post(`${API}/knowledge/${id}/submit`, { headers: lead, data: { revision } });
+    expect(submitted.ok()).toBe(true);
+    const approval = (await submitted.json()).data.approvalRequestId;
+    const decided = await request.post(`${API}/approvals/${approval}/decision`, { headers: coordinator, data: { decision: "APPROVE", revision: 1, reason: "Isi sudah sesuai." } });
+    expect(decided.ok()).toBe(true);
+  };
+  const created = await request.post(`${API}/knowledge`, {
+    headers: lead,
+    data: { title: `Data contoh - Versi baru ${Date.now()}`, knowledgeType: "PLAYBOOK", summary: "Bahan contoh untuk menguji versi baru.", ownerTeamId: team, classificationCode: "INTERNAL", sharingScope: "TEAM" },
+  });
+  const first = (await created.json()).data.id as string;
+  await publish(first);
+
+  const status = page.locator(".detail-grid");
+  await openAs(page, "sim.lead.ppsun@sunovate.local", `/knowledge/${first}`);
+  await page.getByRole("button", { name: "Buat versi baru" }).click();
+  await page.waitForURL((url) => url.pathname.startsWith("/knowledge/") && !url.pathname.endsWith(first), { timeout: 30_000 });
+  const second = page.url().split("/").pop() as string;
+  await expect(page.getByText("Disusun untuk menggantikan")).toBeVisible();
+
+  await page.getByRole("button", { name: "Ubah isi", exact: true }).click();
+  await page.getByLabel("Judul bagian").fill("Tujuan");
+  await page.getByLabel("Isi", { exact: true }).fill("Isi yang sudah diperbaiki.");
+  await page.getByRole("button", { name: "Simpan isi" }).click();
+  await expect(page.getByText("Isi draf disimpan.")).toBeVisible();
+  await expect(page.locator("ol.sections").getByText("Isi yang sudah diperbaiki.")).toBeVisible();
+
+  // The first version stays in force until the second one has both approvals.
+  await page.goto(`/knowledge/${first}`);
+  await expect(status.getByText("Diterbitkan", { exact: true })).toBeVisible();
+  await expect(page.getByText("Versi baru sedang disusun:")).toBeVisible();
+  await publish(second);
+  await page.reload();
+  await expect(status.getByText("Digantikan", { exact: true })).toBeVisible();
+  await page.locator(".knowledge-versions").getByRole("link").click();
+  await page.waitForURL(new RegExp(`/knowledge/${second}$`));
+
+  await page.getByRole("button", { name: "Arsipkan", exact: true }).click();
+  await page.getByLabel("Alasan diarsipkan").fill("Contoh sudah tidak dipakai.");
+  await page.getByRole("button", { name: "Ya, arsipkan" }).click();
+  await expect(status.getByText("Diarsipkan", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Alasan: Contoh sudah tidak dipakai\./)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Buat versi baru" })).toHaveCount(0);
+});
+
 test("signing out revokes the session token on the server", async ({ page, context, request }) => {
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "Masuk dengan akses pengembangan" })).toBeEnabled();

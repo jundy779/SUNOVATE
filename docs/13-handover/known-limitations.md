@@ -2,7 +2,7 @@
 
 **Status:** DRAFT
 
-**Last Updated:** 2026-10-27
+**Last Updated:** 2026-12-28
 
 ## Purpose
 
@@ -25,10 +25,10 @@ Daftar jujur keterbatasan scaffold SUNOVATE per 2026-10-02, agar tidak ada fitur
 | KL-07 | Dokumen | Ekstraksi di memori hanya tersedia untuk TXT/MD/PDF/DOCX/XLSX/XLS simulasi maksimal 2 MB. Excel membaca nilai tersimpan tanpa menjalankan rumus. Berkas sumber tidak disimpan; belum ada unggah dokumen resmi, OCR, pemindai malware, penyimpanan objek, atau pipeline ingestion produksi | Konten resmi belum dapat diolah atau disimpan otomatis; PDF hasil pindai tidak terbaca tanpa OCR; hasil rumus Excel tanpa nilai tersimpan dapat kosong | OQ-04, OQ-06, OQ-11, AC-39 |
 | KL-25 | Ekstraksi | Status `FAILED` dan `QUARANTINED` pada preview hanya dikembalikan pada respons dan audit; tidak ada record versi dokumen karena berkas yang ditolak sengaja tidak disimpan | Antrean karantina persisten baru dapat dibuat setelah provider, retensi, dan kebijakan berkas produksi disetujui | AC-40, OQ-04, OQ-06 |
 | KL-26 | Keamanan isi | Deteksi prompt injection saat ingestion memakai pola deterministik yang sama dengan filter retrieval. Parafrase baru dapat lolos dan kalimat kebijakan yang sah dapat tertandai | Temuan wajib diperiksa manusia; evaluasi korpus dokumen representatif diperlukan sebelum produksi | AC-41, R-07 |
-| KL-08 | Dokumen | Document automation berbasis template belum diimplementasikan | Tujuan (7) brief belum terpenuhi | OQ-16 |
-| KL-09 | Notifikasi | Tabel `notifications` ada, tetapi pengiriman notifikasi belum ada; `NOTIFICATION_PROVIDER=disabled` | Pengguna tidak menerima pemberitahuan | Prioritas P1 |
-| KL-10 | Integrasi | Tidak ada integrasi SharePoint, Power BI, Telegram, WhatsApp, Kemenkeu Satu, atau data pasar; provider produksi hanya placeholder nonaktif | Tidak ada pertukaran data dengan sistem lain | Prioritas P2, OQ-06, OQ-08 |
-| KL-11 | Approval | Keputusan approval tercatat, tetapi eksekusi aksi setelah disetujui (mis. aksi tulis dari Hermes) belum diimplementasikan | Approval belum memicu perubahan | OQ-12 |
+| KL-08 | Dokumen | SAVI menyiapkan draf laporan, notulen, nota dinas, close out note, dan ringkasan yang dapat diunduh sebagai Word, tetapi template resmi naskah dinas dan format notulen belum ditetapkan | Pegawai masih menyesuaikan format sebelum dipakai resmi | OQ-16, FR-61 |
+| KL-09 | Notifikasi | Notifikasi hanya tampil di dalam aplikasi (lonceng, FR-46) dan dihitung saat dibuka; belum ada email, Teams, atau kanal lain (`NOTIFICATION_PROVIDER=disabled`) | Pengguna yang tidak membuka SUNOVATE tidak mendapat pemberitahuan | DEC-20261221-03 |
+| KL-10 | Integrasi | Tidak ada integrasi SharePoint, Power BI, Telegram, WhatsApp, Kemenkeu Satu, login Microsoft, atau data pasar; provider produksi hanya placeholder nonaktif | Pertukaran data dengan sistem lain hanya lewat unduhan Word dan Excel | Prioritas P2, OQ-06, OQ-08 |
+| KL-11 | Approval | Persetujuan publikasi langsung menerbitkan pengetahuan dan mengganti versi lamanya. Persetujuan aksi tulis dari Hermes hanya mencatat keputusan; aksinya belum dijalankan | SAVI tidak dapat mengubah data | ADR-004 |
 | KL-12 | Hermes | ScopeGuard dan filter prompt injection berbasis aturan | Variasi bahasa baru dapat lolos atau tertolak keliru | R-07 |
 | KL-13 | Infrastruktur | Docker tidak terpasang di mesin pengembangan saat ini; jalur Docker Compose belum divalidasi di mesin tersebut. Migration divalidasi lewat `pgserver` | Jalur Docker perlu diuji di mesin lain | ADR-003 |
 | KL-14 | UI | shadcn/ui tidak dipasang karena belum ada kebutuhan konkret | Komponen UI dibangun manual | AGENTS.md |
@@ -45,6 +45,7 @@ Daftar jujur keterbatasan scaffold SUNOVATE per 2026-10-02, agar tidak ada fitur
 | KL-27 | Keamanan | Penampil RAHASIA memakai kunci sementara per proses dan isi tersegel di memori (daftar pembaca sudah permanen di PostgreSQL); detail dokumen yang ditolak berstatus HTTP 200 (soft 404) karena streaming area kerja | Hanya untuk `SIMULATED_DATA`; dokumen asli dilarang | [secure-document-viewer.md](../06-security/secure-document-viewer.md), ADR-020 |
 | KL-28 | minimatch 10.2.6 yang dipakai alat lint (typescript-eslint lewat eslint-config-next) terkena GHSA-g3hv-75wg-m249 (moderate, DoS lewat pola glob). Perbaikannya ada di typescript-eslint 8.73.0 yang baru dirilis 2026-11-16, sehingga belum memenuhi usia rilis minimal tujuh hari. Pustaka ini hanya dipakai saat pengembangan dan polanya berasal dari konfigurasi pengembang, bukan dari pengguna. | Rendah | Selesai 2026-11-24: typescript-eslint dinaikkan ke 8.73.0 sehingga minimatch menjadi 11.0.9; `pnpm deps:audit` 0 temuan. |
 | KL-29 | Batas gabungan `API_GLOBAL_RATE_LIMIT` (bawaan 600 permintaan per menit) dihitung per alamat IP. Di server kantor semua pegawai menghubungi API lewat server web, sehingga terbaca sebagai satu alamat dan berbagi batas itu; satu pembukaan halaman memicu beberapa permintaan API. Uji alur kerja dengan 25 pengguna yang sibuk (sekitar 1.400 permintaan per menit) menghasilkan 45% permintaan ditolak 429 walaupun API sendiri menjawab dengan P95 8 ms. Batas per pengguna (`API_DEFAULT_RATE_LIMIT` dan lainnya) tidak terdampak karena dihitung per token. | Sedang | Ukur di komputer kantor dengan `pnpm demo:workload`, lalu tetapkan nilai `API_GLOBAL_RATE_LIMIT` untuk server kantor (misalnya 25 pengguna x 180 = 4.500) atau teruskan alamat asli pegawai dari server web dengan `API_TRUSTED_PROXY_CIDRS`; keduanya memerlukan keputusan mentor dan TIK |
+| KL-30 | Versi pengetahuan | Keterkaitan yang dicatat dari entri lain tetap menunjuk ke versi lama setelah digantikan. Tim lain tidak dapat membuka versi lama yang sudah digantikan. Arsip tidak dapat dibatalkan dari aplikasi, dan perbandingan isi dua versi belum tersedia | Keterkaitan perlu dicatat ulang ke versi baru; pemeriksa membuka kedua versi untuk membandingkan | FR-66, DEC-20261228-01, OQ-13 |
 
 Hasil validasi terbaru (lint, typecheck, test, build): lihat laporan validasi terbaru di CHANGELOG.md.
 

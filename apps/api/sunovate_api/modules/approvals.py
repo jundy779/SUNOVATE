@@ -148,6 +148,44 @@ def _check_stage(ctx: AppContext, principal: Principal, request: ApprovalRequest
     )
 
 
+def _replaced_entry(
+    ctx: AppContext, principal: Principal, entry: KnowledgeEntry
+) -> KnowledgeEntry | None:
+    """The published entry that ``entry`` replaces; None when it is no longer published."""
+    old = ctx.store.get_governed(KnowledgeEntry, entry.replaces_id) if entry.replaces_id else None
+    if old is None or old.lifecycle_status != "PUBLISHED":
+        return None
+    if not ctx.authz.can_write(principal, old):
+        raise permission_denied("Versi yang digantikan berada di luar cakupan akses Anda")
+    return old
+
+
+def _supersede(
+    ctx: AppContext, principal: Principal, old: KnowledgeEntry, new: KnowledgeEntry
+) -> None:
+    """Retire the old version in the transaction that publishes the new one."""
+    try:
+        ctx.store.update_revisioned(
+            KnowledgeEntry,
+            old.id,
+            expected_revision=old.revision,
+            changes={"lifecycle_status": "SUPERSEDED", "superseded_by_id": new.id},
+            actor_id=principal.user_id,
+            expected_state={"lifecycle_status": "PUBLISHED"},
+        )
+    except ApiError as exc:
+        if exc.code != "REVISION_CONFLICT":
+            raise
+        raise invalid_state("Versi lama baru saja berubah. Muat ulang lalu coba lagi") from exc
+    ctx.store.audit(
+        actor_user_id=principal.user_id,
+        action="SUPERSEDE",
+        entity_type="knowledge_entry",
+        entity_id=old.id,
+        detail={"supersededBy": str(new.id)},
+    )
+
+
 @router.post("/{approval_id}/decision")
 def decide(
     approval_id: UUID, body: DecisionRequest, ctx: Ctx, principal: CurrentPrincipal
@@ -184,6 +222,7 @@ def decide(
                 raise invalid_state("Pengetahuan yang dituju tidak sedang diperiksa")
             if not ctx.authz.can_write(principal, entry):
                 raise permission_denied("Pengetahuan yang dituju berada di luar cakupan akses Anda")
+        replaced = _replaced_entry(ctx, principal, entry) if approve and entry else None
         if approve and approval_stage(request) == "TEAM_LEAD":
             # First approval: the request stays pending and the entry stays in review.
             endorsed = ctx.store.update_revisioned(
@@ -239,6 +278,8 @@ def decide(
                     raise
                 # Never leak the knowledge revision as if it were the approval revision.
                 raise invalid_state("Pengetahuan yang dituju tidak sedang diperiksa") from exc
+            if replaced is not None:
+                _supersede(ctx, principal, replaced, entry)
         ctx.store.audit(
             actor_user_id=principal.user_id,
             action="APPROVE" if approve else "REJECT",

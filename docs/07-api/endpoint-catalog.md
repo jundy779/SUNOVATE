@@ -1,7 +1,7 @@
 # Endpoint Catalog
 
 **Status:** PROPOSED
-**Last Updated:** 2026-10-23
+**Last Updated:** 2026-12-28
 
 ## Purpose
 Daftar seluruh endpoint `/api/v1` yang diimplementasikan (scaffold, data dari backend `DATA_BACKEND`: `simulated` default atau `postgres`; kontrak identik pada keduanya, ADR-015). Sumber: `apps/api/sunovate_api/modules/`. OpenAPI hidup: `http://localhost:8000/docs`.
@@ -21,7 +21,7 @@ Daftar seluruh endpoint `/api/v1` yang diimplementasikan (scaffold, data dari ba
 | GET | `/roles` | `role:read` | role + permission |
 | GET | `/permissions` | `role:read` | katalog permission |
 | GET | `/classifications` | Auth | empat tingkat |
-| GET | `/knowledge` | `knowledge:read` | filter `q`, `status`, `type`, `teamCode`; paginasi |
+| GET | `/knowledge` | `knowledge:read` | filter `q`, `status`, `type`, `teamCode`; paginasi; tanpa `status`, bahan yang digantikan atau diarsipkan tidak ikut |
 | POST | `/knowledge/chunk-preview` | `knowledge:review` | membagi teks contoh secara deterministik; hanya preview di memori, tidak menyimpan atau menerbitkan |
 | POST | `/knowledge/extract-preview` | `knowledge:review` | membaca TXT/MD/PDF/DOCX/XLSX/XLS simulasi secara terbatas di memori; indikasi instruksi AI menghasilkan `QUARANTINED`; berkas sumber tidak disimpan |
 | POST | `/knowledge/chunk-drafts` | `knowledge:review` + `knowledge:create` + `document:create` + `document:version` | menyimpan hasil review sebagai knowledge DRAFT; indikasi instruksi AI dikarantina sebelum persistence; judul wajib diawali `SIMULASI -`; tidak masuk SAVI |
@@ -31,6 +31,9 @@ Daftar seluruh endpoint `/api/v1` yang diimplementasikan (scaffold, data dari ba
 | PATCH | `/knowledge/{id}` | `knowledge:update` | hanya DRAFT; wajib `revision`; `null` berarti field tidak diubah; `tags` didedupe seperti POST |
 | POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request` | DRAFT ke IN_REVIEW, membuat approval `KNOWLEDGE_PUBLICATION` |
 | POST | `/knowledge/{id}/download-policy` | `approval:decide` + `knowledge:endorse` di tim pemilik atau `knowledge:publish` | `{revision, downloadAllowed}`; juga untuk bahan terbit; audit `SET_DOWNLOAD_POLICY` |
+| POST | `/knowledge/{id}/new-version` | `knowledge:create` + `document:create` + `document:version` | hanya dari PUBLISHED; menyalin isi ke draf baru; 409 bila versi baru lain sedang disusun; audit `NEW_VERSION` |
+| PUT | `/knowledge/{id}/sections` | `knowledge:update` + `document:create` + `document:version` | `{revision, sections: [{sectionLabel, content}]}`; hanya DRAFT; tiap simpanan menjadi versi dokumen baru; teks berisi perintah untuk AI ditolak 422; audit `UPDATE_SECTIONS` |
+| POST | `/knowledge/{id}/archive` | `knowledge:update` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:archive`; pemilik untuk drafnya sendiri | `{revision, reason}`; dari PUBLISHED atau DRAFT; audit `ARCHIVE` |
 | GET | `/approvals` | `approval:request` atau `approval:decide` | permintaan milik pengaju atau dalam cakupan pemeriksa; filter `status`, `requestType`, `teamCode`; hasil knowledge yang terbaca diperkaya dengan judul bahan, status bahan, dan nama pengaju |
 | POST | `/approvals/{id}/decision` | `approval:decide`; APPROVE publikasi memerlukan `knowledge:endorse` di tim pemilik, lalu `knowledge:publish` | keputusan manusia dengan alasan; persetujuan ketua tim membiarkan status PENDING dan mengubah `stage` menjadi `KNOWLEDGE_MANAGEMENT`; 409 bila belum giliran; pengaju tidak boleh memutuskan permintaannya sendiri |
 | GET | `/documents` | `document:read` | referensi yang terbaca |

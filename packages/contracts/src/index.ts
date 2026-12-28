@@ -68,6 +68,14 @@ export interface KnowledgeRelation {
   entry: { id: string; title: string; knowledgeType: string; lifecycleStatus: KnowledgeStatus };
 }
 
+/** Another version of an entry, named only when the reader may open it. */
+export interface KnowledgeVersionRef {
+  id: string;
+  title: string;
+  versionLabel: string;
+  lifecycleStatus: KnowledgeStatus;
+}
+
 export interface KnowledgeEntry {
   id: string;
   title: string;
@@ -92,6 +100,15 @@ export interface KnowledgeEntry {
   downloadAllowed: boolean;
   /** Relations whose other side the reader may see (DEC-20261221-02). */
   relations?: KnowledgeRelation[];
+  /** Versions next to this one (DEC-20261228-01); detail view only. */
+  versions?: {
+    replaces: KnowledgeVersionRef | null;
+    supersededBy: KnowledgeVersionRef | null;
+    inProgress: KnowledgeVersionRef | null;
+  };
+  archivedAt?: string | null;
+  archivedByName?: string | null;
+  archiveReason?: string | null;
   sections?: { index: number; sectionLabel: string; content: string }[];
   documents?: { id: string; title: string; provider: string; providerLocation: string }[];
 }

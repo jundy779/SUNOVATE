@@ -1,7 +1,7 @@
 # Permission Matrix
 
 **Status:** CONFIRMED (mentor, DEC-20261110-01) untuk daftar peran dan lingkupnya; rincian permission per endpoint mengikuti kode
-**Last Updated:** 2026-10-28
+**Last Updated:** 2026-12-28
 
 ## Purpose
 
@@ -128,6 +128,9 @@ Semua path relatif terhadap prefix `/api/v1`.
 | POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request` |
 | POST | `/knowledge/{id}/review-schedule` | `knowledge:update` + tim pemilik dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT (DEC-20261208-01) |
 | POST | `/knowledge/{id}/download-policy` | `approval:decide` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:publish`; tim pemilik dalam cakupan tulis (DEC-20261223-02) |
+| POST | `/knowledge/{id}/new-version` | `knowledge:create` + `document:create` + `document:version`; tim pemilik dalam cakupan tulis (DEC-20261228-01) |
+| PUT | `/knowledge/{id}/sections` | `knowledge:update` + `document:create` + `document:version`; tim pemilik dalam cakupan tulis; status DRAF (DEC-20261228-01) |
+| POST | `/knowledge/{id}/archive` | `knowledge:update` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:archive`; pemilik hanya untuk drafnya sendiri (DEC-20261228-01) |
 | POST | `/knowledge/{id}/relations` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT; entri tujuan harus dapat dibaca (DEC-20261221-02) |
 | DELETE | `/knowledge/{id}/relations/{relationId}` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; hanya keterkaitan yang dicatat dari entri itu (DEC-20261221-02) |
 | GET | `/documents` | `document:read` |
@@ -180,7 +183,7 @@ Catatan:
 
 - Endpoint yang membaca atau mengubah rekaman tunggal juga menerapkan team scope dan klasifikasi; rekaman yang tidak boleh dibaca menghasilkan 404.
 - **CONFIRMED (mentor, DEC-20261223-01)**: `KNOWLEDGE_PUBLICATION` memerlukan dua persetujuan. Pertama `team_lead` tim pemilik (`knowledge:endorse`), lalu `knowledge_coordinator` yang mewakili Kasi MP atau Kasubdit PMP (`knowledge:publish`). `reviewer` hanya dapat mengembalikan.
-- Permission `user:manage`, `team:manage`, `role:manage`, `knowledge:review`, `knowledge:archive`, `document:create`, `document:update`, dan `data_quality:manage` sudah didefinisikan tetapi belum dipakai oleh endpoint scaffold. `work:create` dan `pending:manage` dipakai endpoint monitoring sejak 2026-10-10.
+- Permission `user:manage`, `team:manage`, `role:manage`, `document:update`, dan `data_quality:manage` sudah didefinisikan tetapi belum dipakai endpoint. `work:create` dan `pending:manage` dipakai endpoint monitoring sejak 2026-10-10.
 
 ## Usulan Perubahan: Pembatasan Hak Ubah/Unggah (PROPOSED, belum diimplementasikan)
 

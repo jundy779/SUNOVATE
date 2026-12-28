@@ -13,7 +13,7 @@ Mencatat mekanisme teknis yang mendukung retensi. Tidak ada periode retensi yang
 | Data | Mekanisme | Status |
 |---|---|---|
 | Record bisnis | soft delete `deleted_at`; record terhapus tidak terbaca API | Kolom ada; endpoint hapus belum dibuat |
-| Knowledge | status ARCHIVED dan SUPERSEDED | Nilai status ada; alur arsip belum dibuat |
+| Knowledge | status ARCHIVED dan SUPERSEDED | Alur arsip dan versi baru tersedia (DEC-20261228-01); tidak ada penghapusan otomatis |
 | File dokumen | tetap di document provider; SUNOVATE hanya referensi | Prinsip CONFIRMED |
 | Audit log | append-only; tidak ada penghapusan via aplikasi | Trigger ada |
 | Percakapan Hermes | `ai_conversations`, `ai_messages` | `DATA_BACKEND=simulated` (default): in-memory, hilang saat restart; `DATA_BACKEND=postgres`: tersimpan di tabel tersebut (ADR-015, PROPOSED); retensi belum ditetapkan |

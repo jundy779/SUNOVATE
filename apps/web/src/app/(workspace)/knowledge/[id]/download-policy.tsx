@@ -13,8 +13,8 @@ export function DownloadPolicy({ entry, principal }: { entry: KnowledgeEntry; pr
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const isLead = principal.permissions.includes("knowledge:endorse") && principal.teams.some((team) => team.code === entry.ownerTeamCode);
-  const canSet = SETTABLE.has(entry.lifecycleStatus) && (isLead || principal.permissions.includes("knowledge:publish"));
-  if (entry.metadataOnly) return null;
+  const canSet = isLead || principal.permissions.includes("knowledge:publish");
+  if (entry.metadataOnly || !SETTABLE.has(entry.lifecycleStatus)) return null;
 
   async function toggle() {
     const downloadAllowed = !entry.downloadAllowed;

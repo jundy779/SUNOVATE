@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-28 — Versi baru dan arsip pengetahuan
+
+- Pengetahuan yang sudah terbit kini dapat diperbaiki dan ditarik (TASK-067, DEC-20261228-01):
+  - "Buat versi baru" menyalin bahan terbit ke draf. Versi lama tetap tampil sampai versi baru mendapat dua persetujuan, lalu otomatis berstatus "Digantikan". Penanda "Tidak bisa diunduh" ikut tersalin. Hanya satu versi baru per bahan pada satu waktu.
+  - "Ubah isi" pada draf mengubah, menambah, atau menghapus isi per bagian. Sebelumnya hanya judul dan ringkasan yang dapat diubah. Teks yang berisi perintah untuk AI ditolak dan diaudit.
+  - "Arsipkan" oleh ketua tim pemilik, Kasi MP, atau Kasubdit PMP dengan alasan wajib. Pemilik dapat mengarsipkan drafnya sendiri. Bahan arsip hilang dari pencarian dan jawaban SAVI AI, tetapi tidak dihapus.
+  - Versi baru dan ubah isi tidak tersedia bagi staf biasa (`document:version`). Kewenangan ketua tim mengarsipkan tanpa persetujuan kedua perlu dikonfirmasi mentor.
+- Daftar Basis Pengetahuan tidak lagi memuat bahan yang digantikan atau diarsipkan, kecuali statusnya dipilih.
+- Panduan dalam aplikasi mendapat "Memperbaiki atau mengarsipkan pengetahuan".
+- Migrasi `0011_knowledge_versions_archive`. Basis data yang sudah terisi cukup `pnpm db:migrate`; data yang ada tidak berubah.
+- Catatan yang usang diperbarui: FR-12, FR-17, FR-39, FR-41, FR-50, KL-08 sampai KL-11, dan TASK-005. Batas baru dicatat di KL-30.
+- Validasi aktual (Linux): `pnpm validate` lulus (frontend 75 di 18 berkas; backend 640 lulus, 42 dilewati); `pnpm db:check` lulus; `pnpm db:test` 682 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 26 lulus (1 test baru), dua kali berturut-turut.
+
 ## 2026-12-23 — Revisi materi contoh SUN
 
 - Sesuai dokumen revisi materi (TASK-066, DEC-20261223-03):

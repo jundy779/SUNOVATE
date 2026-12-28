@@ -215,6 +215,30 @@ def test_duplicate_checksum_constraint_maps_to_409() -> None:
         assert len(repo.versions_of(DOC_K2)) == len(versions)
 
 
+def test_open_version_index_maps_to_409() -> None:
+    """Two people starting a new version at once: the database lets only one through."""
+    backend = _backend()
+    with backend.session() as repo:
+        old = next(e for e in repo.list_governed(KnowledgeEntry))
+
+    def draft() -> KnowledgeEntry:
+        return KnowledgeEntry(
+            title="Data contoh - versi baru",
+            knowledge_type=old.knowledge_type,
+            summary="Ringkasan contoh.",
+            owner_team_id=old.owner_team_id,
+            classification_code=old.classification_code,
+            replaces_id=old.id,
+            data_origin="USER_ENTERED",
+        )
+
+    with backend.session() as repo, repo.transaction():
+        repo.insert(draft())
+    with backend.session() as repo, pytest.raises(ApiError) as caught, repo.transaction():
+        repo.insert(draft())
+    assert (caught.value.status_code, caught.value.code) == (409, "INVALID_STATE")
+
+
 def test_separation_of_duties_constraint_maps_to_403() -> None:
     """M2: repository level; decided_by = requested_by is written directly."""
     backend = _backend()

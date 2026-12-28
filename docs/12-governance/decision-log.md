@@ -1,7 +1,7 @@
 # Decision Log
 
 **Status:** PROPOSED
-**Last Updated:** 2026-11-11
+**Last Updated:** 2026-12-28
 
 ## Purpose
 
@@ -303,6 +303,24 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **Dampak:** FR-61, permission-matrix, halaman SAVI AI, modul `savi_tasks`
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
+
+### DEC-20261228-01
+
+- **Open question:** Tidak ada nomor OQ (perbaikan dan penarikan pengetahuan terbit); OQ-13 (retensi) tetap terbuka
+- **Tanggal jawaban:** 2026-12-28
+- **Sumber:** Persetujuan project lead pada sesi kerja 2026-12-28 atas usulan pengembang, setelah audit menemukan status SUPERSEDED dan ARCHIVED belum dapat dicapai.
+- **Jawaban:** Pengetahuan terbit dapat diperbaiki lewat versi baru dan ditarik lewat arsip.
+- **Keputusan:**
+  - Bahan terbit tidak diubah di tempat. "Buat versi baru" menyalin isi, klasifikasi, keterkaitan, dan penanda "Tidak bisa diunduh" ke draf baru. Hanya satu versi baru per bahan pada satu waktu, dijaga indeks unik di basis data (migrasi `0011_knowledge_versions_archive`).
+  - Versi lama tetap tampil sampai versi baru mendapat dua persetujuan (DEC-20261223-01). Dalam transaksi yang sama, versi lama menjadi SUPERSEDED.
+  - Isi per bagian pada draf dapat diubah pemiliknya. Setiap simpanan menjadi versi dokumen baru sehingga teks sebelumnya tidak hilang. Teks yang berisi perintah untuk AI ditolak dan diaudit.
+  - Membuat versi baru dan mengubah isi memerlukan `document:version`, yang tidak dimiliki `staff`. Ini sejalan dengan jawaban knowledge owner (BR-33) dan tidak mendahului OQ-25.
+  - Arsip bahan terbit dilakukan ketua tim pemilik, Kasi MP, atau Kasubdit PMP (`knowledge:archive`) dengan alasan wajib. Pemilik dapat mengarsipkan drafnya sendiri. Arsip tidak menghapus data dan tidak dapat dibatalkan dari aplikasi.
+  - Bahan yang digantikan atau diarsipkan hanya dapat dibuka tim pemilik dan pengguna lintas tim, dan hanya muncul di daftar bila statusnya dipilih.
+- **Status:** CONFIRMED (project lead) untuk dikerjakan; PROPOSED untuk kewenangan arsip tanpa persetujuan kedua sampai dikonfirmasi mentor
+- **Dampak:** `modules/knowledge_versions.py`, `modules/approvals.py`, `modules/knowledge.py`, migrasi 0011, detail pengetahuan, panduan dalam aplikasi, FR-12, FR-66, BR-46, KL-08 sampai KL-11
+- **ADR/BR terkait:** BR-04, BR-05, BR-46
+- **Tindak lanjut:** Tanyakan kepada mentor apakah arsip cukup oleh ketua tim, dan berapa lama versi lama disimpan (OQ-13).
 
 ### DEC-20261223-03
 

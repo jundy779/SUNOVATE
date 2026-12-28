@@ -53,7 +53,8 @@ R = Responsible, A = Accountable, C = Consulted, I = Informed. Seluruh tabel PRO
 | Memutuskan publikasi | I | C | C | A | | I |
 | Mendaftarkan versi baru | R | A | I | I | | |
 | Menangani isu kualitas data | R | A | | C | | I |
-| Mengarsipkan atau menandai `SUPERSEDED` | C | C | | R/A | | I |
+| Mengarsipkan pengetahuan terbit | C | R/A | | R | | I |
+| Menandai `SUPERSEDED` (otomatis saat versi baru terbit) | R | C | | A | | I |
 | Mengalihkan kepemilikan | C | R | | A | C | I |
 | Mengelola akun dan role | | | | | R/A | I |
 | Meninjau jejak audit | | | | | | R/A |

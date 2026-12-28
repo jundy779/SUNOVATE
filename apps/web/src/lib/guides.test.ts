@@ -14,6 +14,11 @@ describe("quick guides", () => {
     expect(visibleGuides(["secure_document:manage_all"]).map((g) => g.id)).toEqual(["akses-rahasia"]);
   });
 
+  it("shows the new-version guide only to those who may write document text", () => {
+    expect(visibleGuides(["document:version"]).map((g) => g.id)).toEqual(["versi"]);
+    expect(visibleGuides(["knowledge:create", "knowledge:update"]).map((g) => g.id)).toEqual([]);
+  });
+
   it("keeps every guide short, linked, and free of technical terms", () => {
     for (const guide of GUIDES) {
       expect(guide.steps.length).toBeGreaterThanOrEqual(3);

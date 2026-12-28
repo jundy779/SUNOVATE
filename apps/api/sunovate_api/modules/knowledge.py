@@ -203,7 +203,49 @@ def _chunk_preview_payload(
 
 
 def _view(ctx: AppContext, entry: KnowledgeEntry) -> dict[str, Any]:
-    return governed_view(ctx, entry, reviewState=review_state(entry, ctx.clock()))
+    view = governed_view(ctx, entry, reviewState=review_state(entry, ctx.clock()))
+    # Ids of other versions could point at an entry the reader may not see (BR-20); the detail
+    # view names them only after an access check. The archiving person is shown by name.
+    for key in ("replacesId", "supersededById", "archivedBy"):
+        view.pop(key)
+    return view
+
+
+def _versions_view(
+    ctx: AppContext, principal: Principal, entry: KnowledgeEntry
+) -> dict[str, dict[str, Any] | None]:
+    """The versions next to this one, each only when the reader may open it."""
+
+    def reference(other: KnowledgeEntry | None) -> dict[str, Any] | None:
+        if other is None or not ctx.authz.can_read(principal, other):
+            return None
+        return {
+            "id": other.id,
+            "title": other.title,
+            "versionLabel": other.version_label,
+            "lifecycleStatus": other.lifecycle_status,
+        }
+
+    def by_id(entry_id: UUID | None) -> KnowledgeEntry | None:
+        return ctx.store.get_governed(KnowledgeEntry, entry_id) if entry_id else None
+
+    return {
+        "replaces": reference(by_id(entry.replaces_id)),
+        "supersededBy": reference(by_id(entry.superseded_by_id)),
+        "inProgress": reference(open_version(ctx, entry)),
+    }
+
+
+def open_version(ctx: AppContext, entry: KnowledgeEntry) -> KnowledgeEntry | None:
+    """The new version of ``entry`` that is still being written or reviewed, if any."""
+    return next(
+        (
+            other
+            for other in ctx.store.list_governed(KnowledgeEntry, where={"replaces_id": entry.id})
+            if other.lifecycle_status in {"DRAFT", "IN_REVIEW"} and other.deleted_at is None
+        ),
+        None,
+    )
 
 
 def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -> dict[str, Any]:
@@ -230,6 +272,9 @@ def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -
     }
     view["documents"] = [serialize(d, exclude=("deleted_at",)) for d in allowed]
     view["relations"] = _relations_view(ctx, principal, entry)
+    view["versions"] = _versions_view(ctx, principal, entry)
+    archiver = ctx.store.user(entry.archived_by) if entry.archived_by else None
+    view["archivedByName"] = archiver.display_name if archiver else None
     # Defense in depth: a cover-only entry never shows text, even if a section slipped in.
     view["sections"] = (
         []
@@ -271,6 +316,8 @@ def list_knowledge(
         items = [e for e in items if needle in f"{e.title} {e.summary}".lower()]
     if status:
         items = [e for e in items if e.lifecycle_status == status]
+    else:  # replaced and archived entries are history: listed only when asked for
+        items = [e for e in items if e.lifecycle_status in _REVIEWABLE]
     if knowledge_type:
         items = [e for e in items if e.knowledge_type == knowledge_type]
     if team_code:
@@ -425,6 +472,31 @@ def _reject_duplicate_content(ctx: AppContext, principal: Principal, checksum: s
         )
 
 
+def reject_instruction_like(ctx: AppContext, principal: Principal, text: str) -> None:
+    """Refuse text that reads like an order to an AI; nothing is stored."""
+    if not is_instruction_like(text):
+        return
+    ctx.store.audit(
+        actor_user_id=principal.user_id,
+        action="KNOWLEDGE_DRAFT_QUARANTINED",
+        entity_type="simulated_document",
+        detail={
+            "extractionStatus": "QUARANTINED",
+            "reasonCode": "PROMPT_INJECTION_SUSPECTED",
+        },
+    )
+    raise ApiError(
+        422,
+        "DOCUMENT_REQUIRES_SECURITY_REVIEW",
+        "Isi bahan memerlukan pemeriksaan keamanan oleh petugas berwenang",
+        {
+            "extractionStatus": "QUARANTINED",
+            "reasonCode": "PROMPT_INJECTION_SUSPECTED",
+            "persisted": False,
+        },
+    )
+
+
 @router.post("/chunk-drafts", status_code=201)
 def create_chunk_draft(
     body: ChunkDraftCreate,
@@ -444,26 +516,7 @@ def create_chunk_draft(
 ) -> dict[str, Any]:
     """Persist a reviewed SIMULATED_DATA preview as a non-retrievable draft."""
     _check_target(ctx, principal, body.owner_team_id, body.classification_code)
-    if is_instruction_like(body.extracted_text):
-        ctx.store.audit(
-            actor_user_id=principal.user_id,
-            action="KNOWLEDGE_DRAFT_QUARANTINED",
-            entity_type="simulated_document",
-            detail={
-                "extractionStatus": "QUARANTINED",
-                "reasonCode": "PROMPT_INJECTION_SUSPECTED",
-            },
-        )
-        raise ApiError(
-            422,
-            "DOCUMENT_REQUIRES_SECURITY_REVIEW",
-            "Isi bahan memerlukan pemeriksaan keamanan oleh petugas berwenang",
-            {
-                "extractionStatus": "QUARANTINED",
-                "reasonCode": "PROMPT_INJECTION_SUSPECTED",
-                "persisted": False,
-            },
-        )
+    reject_instruction_like(ctx, principal, body.extracted_text)
     chunks = chunk_text(
         body.extracted_text,
         body.knowledge_type,

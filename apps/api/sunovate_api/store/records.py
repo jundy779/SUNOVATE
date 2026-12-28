@@ -135,6 +135,13 @@ class KnowledgeEntry(Governed):
     # False when the owner team's lead asked for it (mentor, DEC-20261223-02): readers and SAVI AI
     # still read the text in SUNOVATE, but no file can be taken out.
     download_allowed: bool = True
+    # Versions (DEC-20261228-01): a new version points at the entry it will replace; the old entry
+    # gets ``superseded_by_id`` and SUPERSEDED only when the new one has both approvals.
+    replaces_id: UUID | None = None
+    superseded_by_id: UUID | None = None
+    archived_at: datetime | None = None
+    archived_by: UUID | None = None
+    archive_reason: str | None = None
 
     def is_directorate_shared(self) -> bool:
         return self.sharing_scope == "DIRECTORATE" and self.lifecycle_status == "PUBLISHED"

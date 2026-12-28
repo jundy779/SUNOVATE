@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { apiRequest, ApiRequestError } from "@/lib/api";
 
 const KNOWLEDGE_PATH = /^\/knowledge\/[0-9a-f-]{36}(\/submit)?$/;
-const REVIEW_PATH = /^\/knowledge\/[0-9a-f-]{36}\/(review-schedule|download-policy)$/;
+const REVIEW_PATH = /^\/knowledge\/[0-9a-f-]{36}\/(review-schedule|download-policy|new-version|archive)$/;
+const SECTIONS_PATH = /^\/knowledge\/[0-9a-f-]{36}\/sections$/;
 const DECISION_PATH = /^\/approvals\/[0-9a-f-]{36}\/decision$/;
 const RELATION_ADD_PATH = /^\/knowledge\/[0-9a-f-]{36}\/relations$/;
 const RELATION_REMOVE_PATH = /^\/knowledge\/[0-9a-f-]{36}\/relations\/[0-9a-f-]{36}$/;
@@ -13,20 +14,21 @@ export async function POST(request: Request) {
   if (blocked) return blocked;
   const payload = (await request.json()) as {
     path?: string;
-    method?: "POST" | "PATCH" | "DELETE";
+    method?: "POST" | "PUT" | "PATCH" | "DELETE";
     body?: unknown;
   };
   const validKnowledgeUpdate = payload.method === "PATCH" && payload.path && KNOWLEDGE_PATH.test(payload.path) && !payload.path.endsWith("/submit");
   const validKnowledgeSubmit = payload.method === "POST" && payload.path && KNOWLEDGE_PATH.test(payload.path) && payload.path.endsWith("/submit");
+  const validSections = payload.method === "PUT" && payload.path && SECTIONS_PATH.test(payload.path);
   const validDecision = payload.method === "POST" && payload.path && DECISION_PATH.test(payload.path);
   const validReview = payload.method === "POST" && payload.path && REVIEW_PATH.test(payload.path);
   const validRelationAdd = payload.method === "POST" && payload.path && RELATION_ADD_PATH.test(payload.path);
   const validRelationRemove = payload.method === "DELETE" && payload.path && RELATION_REMOVE_PATH.test(payload.path);
-  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validDecision && !validReview && !validRelationAdd && !validRelationRemove) {
+  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validSections && !validDecision && !validReview && !validRelationAdd && !validRelationRemove) {
     return NextResponse.json({ message: "Permintaan pengetahuan tidak valid" }, { status: 400 });
   }
   const path = payload.path as string;
-  const method = payload.method as "POST" | "PATCH" | "DELETE";
+  const method = payload.method as "POST" | "PUT" | "PATCH" | "DELETE";
   try {
     const result = await apiRequest(path, {
       method,

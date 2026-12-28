@@ -1,7 +1,7 @@
 # Siklus Hidup Knowledge
 
 **Status:** PROPOSED
-**Last Updated:** 2026-10-06
+**Last Updated:** 2026-12-28
 
 ## Purpose
 
@@ -45,6 +45,7 @@ stateDiagram-v2
     IN_REVIEW --> PUBLISHED: approval disetujui
     PUBLISHED --> SUPERSEDED: diganti versi baru
     PUBLISHED --> ARCHIVED: diarsipkan
+    DRAFT --> ARCHIVED: dibatalkan
     SUPERSEDED --> [*]
     ARCHIVED --> [*]
 ```
@@ -59,9 +60,9 @@ stateDiagram-v2
 
 - **PROPOSED**: Hanya `PUBLISHED` yang masuk pencarian default dan retrieval Hermes (BR-04 di [business-rules](business-rules.md)).
 - **PROPOSED**: Perpindahan ke `PUBLISHED` hanya terjadi melalui `approval_requests` bertipe `KNOWLEDGE_PUBLICATION` yang berstatus `APPROVED` (lihat [review-and-approval](../12-governance/review-and-approval.md)).
-- **PROPOSED**: Setiap perubahan status dicatat di `audit_logs` (`CREATE`, `UPDATE`, `SUBMIT`, `APPROVE`, `REJECT`).
+- **PROPOSED**: Setiap perubahan status dicatat di `audit_logs` (`CREATE`, `UPDATE`, `UPDATE_SECTIONS`, `SUBMIT`, `APPROVE`, `REJECT`, `NEW_VERSION`, `SUPERSEDE`, `ARCHIVE`).
 - **PROPOSED**: Pembaruan memakai `revision`; pembaruan dengan revision lama ditolak 409 `REVISION_CONFLICT`.
-- **PROPOSED**: Transisi `PUBLISHED` ke `SUPERSEDED`/`ARCHIVED` serta endpoint terkait belum tersedia di scaffold. Endpoint yang ada saat ini: `POST /knowledge`, `PATCH /knowledge/{id}`, `POST /knowledge/{id}/submit`, `POST /approvals/{id}/decision`.
+- **PROPOSED (DEC-20261228-01)**: `PUBLISHED` menjadi `SUPERSEDED` hanya ketika versi barunya terbit (`POST /knowledge/{id}/new-version`, lalu dua persetujuan). `PUBLISHED` atau `DRAFT` menjadi `ARCHIVED` lewat `POST /knowledge/{id}/archive` dengan alasan. Keduanya tidak dapat dibatalkan.
 
 ## Pelaku per Tahap
 
@@ -73,7 +74,7 @@ Semua penetapan pelaku di bawah adalah PROPOSED dan berbasis role pengembangan, 
 | Validasi | reviewer, team_lead, knowledge_coordinator (tidak boleh pengaju sendiri). Reviewer per tim menurut jawaban: ketua tim dan PIC |
 | Organisasikan | knowledge_owner, team_lead, knowledge_coordinator. `staff` saat ini juga memiliki `knowledge:update` (belum sesuai jawaban, PD-1) |
 | Temukan / Gunakan | Semua role dengan `search:query` / `hermes:query` sesuai lingkup dan klasifikasi |
-| Pelajari | Pengguna Hermes (feedback), knowledge_coordinator (kualitas data, arsip) |
+| Pelajari | Pengguna Hermes (feedback), knowledge_coordinator (kualitas data, arsip), team_lead (arsip di timnya), knowledge_owner (versi baru) |
 
 - **CONFIRMED (mentor, DEC-20261223-01)**: Publikasi memerlukan persetujuan ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP.
 - **CONFIRMED (knowledge owner, deck v1_ slide 24)**: Knowledge owner dan reviewer per tim adalah ketua tim dan PIC yang ditunjuk (OQ-09). **OPEN QUESTION**: penunjukan orangnya dan pemetaan ke role sistem (OQ-25).

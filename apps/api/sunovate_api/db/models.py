@@ -194,6 +194,13 @@ class KnowledgeEntry(Base, GovernedMixin):
         CheckConstraint("sharing_scope IN ('TEAM','DIRECTORATE')", name="sharing_scope"),
         CheckConstraint(f"data_origin IN ({DATA_ORIGINS})", name="data_origin"),
         Index("ix_knowledge_entries_search_vector", "search_vector", postgresql_using="gin"),
+        # Revision 0011: one new version at a time per entry.
+        Index(
+            "uq_knowledge_entries_open_version",
+            "replaces_id",
+            unique=True,
+            postgresql_where=text("lifecycle_status IN ('DRAFT','IN_REVIEW')"),
+        ),
     )
     title: Mapped[str] = mapped_column(String(255))
     knowledge_type: Mapped[str] = mapped_column(String(32), index=True)
@@ -212,6 +219,10 @@ class KnowledgeEntry(Base, GovernedMixin):
     )
     source_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     superseded_by_id: Mapped[uuid.UUID | None] = _fk("knowledge_entries.id")
+    replaces_id: Mapped[uuid.UUID | None] = _fk("knowledge_entries.id")
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    archived_by: Mapped[uuid.UUID | None] = _fk("users.id")
+    archive_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     search_vector: Mapped[Any] = mapped_column(
         TSVECTOR,

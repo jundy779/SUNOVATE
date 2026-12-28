@@ -70,7 +70,7 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
         <label>
           <span className="sr-only">Status</span>
           <select name="status" defaultValue={status}>
-            <option value="">Semua status</option>
+            <option value="">Semua status aktif</option>
             {KNOWLEDGE_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {knowledgeStatusLabel(s)}

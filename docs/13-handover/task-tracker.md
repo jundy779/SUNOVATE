@@ -1,7 +1,7 @@
 # Task Tracker SUNOVATE
 
 **Status:** ACTIVE
-**Last Updated:** 2026-10-27
+**Last Updated:** 2026-12-28
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-002 | Dashboard berkonteks Dit. SUN tanpa angka bisnis yang tidak tervalidasi | MVP | DONE | Dashboard memakai jumlah terotorisasi dari API untuk prioritas, fokus kerja, status tugas, persetujuan, tindak lanjut, dan pengetahuan terbaru. Grafik/persentase statis dihapus melalui BUG-023. Yield SUN dan Kepemilikan SBN tetap "Sumber data belum tersedia" dan diblokir OQ-21. |
 | TASK-003 | Fondasi FastAPI, Repository, PostgreSQL, pgvector, Alembic, RBAC, dan audit | MVP | DONE | ADR-002, ADR-003, ADR-015; mode simulated tetap default. |
 | TASK-004 | Monitoring kerja: pembacaan output, tugas, milestone, pending matter, follow-up | MVP | DONE | Endpoint dan halaman baca tersedia. |
-| TASK-005 | CRUD lengkap monitoring kerja dan alur persetujuan | MVP | IN PROGRESS | CRUD API/UI, scope, revision, soft delete, audit, dan test selesai 2026-10-10. Approval tetap NEEDS APPROVAL karena OQ-12/OQ-25. |
+| TASK-005 | CRUD lengkap monitoring kerja dan alur persetujuan | MVP | DONE | CRUD API/UI, scope, revision, soft delete, audit, dan test selesai 2026-10-10. Alur persetujuan publikasi selesai 2026-12-23 (TASK-064, OQ-12 terjawab). Hak staf biasa menulis draf dipantau di OQ-25. |
 | TASK-006 | Knowledge Hub: ingestion, ekstraksi, chunking, FTS dan semantic retrieval | MVP | IN PROGRESS | Ekstraksi Python di memori untuk TXT/MD/PDF/DOCX/XLSX/XLS simulasi, status `PENDING/EXTRACTED/FAILED/QUARANTINED`, review manusia, chunking, draf, FTS PostgreSQL untuk pencarian umum/draf, evaluator pencarian 10 kasus, evaluator ekstraksi 7 kasus, dan runner eksplisit `search:eval:postgres` telah ada. Baseline `extraction:eval` lulus seluruh rasio 1,00 dan forbidden hits 0; mencakup PDF dua halaman, DOCX berjudul dengan tabel berurutan, XLSX/XLS multi-lembar, serta karantina instruksi pada lembar tersembunyi. Rumus Excel tidak dijalankan, berkas sumber tidak disimpan, dan draf tidak masuk pencarian umum/SAVI. Baseline PostgreSQL aktual, persistensi status ingestion produksi, OCR, pemindai malware, FTS untuk retrieval SAVI, dan semantic retrieval belum selesai. |
 | TASK-007 | SAVI AI: RAG bersitasi dengan provider AI yang disetujui | MVP | IN PROGRESS | Provider ekstraktif development, reranker leksikal, evidence gate deterministik, respons bukti tidak cukup, dan retry satu kali untuk lima kelompok variasi ejaan tersedia. Dashboard dan halaman SAVI menjelaskan sumber terkendali, batas domain, sitasi, serta pemeriksaan manusia dengan bahasa awam. Percakapan kini memiliki contoh pertanyaan teruji, jumlah dan daftar rujukan, percakapan baru, serta tindak lanjut berbeda untuk sumber tidak ditemukan dan bukti lemah. Ini belum menjadi LLM produksi: model generatif, reranker model, embedding, dan lokasi pemrosesan tetap menunggu OQ-11/OQ-37 final. |
 | TASK-008 | Guard domain SUN, prompt-injection defense, output guard, dan human approval | MVP | IN PROGRESS | Guard deterministik, filter retrieval, karantina indikasi injeksi pada ekstraksi/simpan draf simulasi, output guard, approval, dan 24 golden cases tersedia. Deteksi ingestion berbasis aturan dan bukan keputusan final; antrean karantina produksi belum ada. Delapan pertanyaan mentor tetap diblokir dari retrieval/jawaban SAVI sambil menunggu validasi. |
@@ -86,6 +86,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-064 | Dua persetujuan sebelum pengetahuan terbit: ketua tim pemilik wajib, lalu Kasi MP atau Kasubdit PMP (DEC-20261223-01) | Ruang kerja | DONE | Penunjukan ketua tiap tim perlu lengkap sebelum uji coba. |
 | TASK-065 | Dokumen disimpan penuh dengan penanda "Tidak bisa diunduh" dari ketua tim pemilik, unduhan Word per pengetahuan, dan contoh Juknis lengkap (DEC-20261223-02) | Knowledge Hub | DONE | Mentor: hanya pengunduhan dokumen tertentu yang dilarang; penyalinan teks tidak diminta dicegah. |
 | TASK-066 | Revisi materi contoh: SUN ritel, metadata regulasi, daftar periksa SOP, tiga entri materi SUN baru, dan umpan uji dipindahkan dari data contoh (DEC-20261223-03) | Knowledge Hub, SAVI AI | DONE | Isi K11 sampai K13 perlu divalidasi penanggung jawab materi. |
+| TASK-067 | Memperbaiki dan menarik pengetahuan terbit: versi baru, ubah isi per bagian pada draf, pergantian otomatis setelah dua persetujuan, dan arsip dengan alasan (migrasi 0011, DEC-20261228-01); catatan repo yang usang diperbarui | Knowledge Hub | DONE | Perlu dikonfirmasi mentor: ketua tim boleh mengarsipkan tanpa persetujuan kedua. |
 
 ## Urutan Eksekusi Terdekat
 

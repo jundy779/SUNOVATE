@@ -1,7 +1,7 @@
 # Kebutuhan Fungsional
 
 **Status:** PROPOSED
-**Last Updated:** 2026-10-06
+**Last Updated:** 2026-12-28
 
 ## Purpose
 
@@ -34,12 +34,12 @@ Kata "harus" berarti wajib untuk prioritas tersebut. Semua endpoint berprefiks `
 |---|---|---|---|---|---|
 | FR-10 | Pengguna dengan `knowledge:create` harus dapat membuat knowledge entry berstatus DRAFT dengan tipe dari daftar 14 tipe knowledge. Himpunan pemegang `knowledge:create` tunduk pada FR-50. | P0 | PROPOSED | US-05, US-35 | Ya |
 | FR-11 | Pembaruan knowledge harus menyertakan `revision`; revision basi menghasilkan 409 `REVISION_CONFLICT`. | P0 | PROPOSED (ADR-011) | US-06 | Ya |
-| FR-12 | Lifecycle: DRAFT ke IN_REVIEW ke PUBLISHED ke SUPERSEDED/ARCHIVED; IN_REVIEW kembali ke DRAFT bila perubahan diminta. | P0 | PROPOSED | US-07 | **Sebagian**: DRAFT, pengajuan, pemeriksaan, pengembalian ke DRAFT, dan PUBLISHED tersedia pada API serta halaman detail; SUPERSEDED/ARCHIVED belum memiliki alur pengguna |
+| FR-12 | Lifecycle: DRAFT ke IN_REVIEW ke PUBLISHED ke SUPERSEDED/ARCHIVED; IN_REVIEW kembali ke DRAFT bila perubahan diminta. | P0 | PROPOSED | US-07 | Ya: pengajuan, pengembalian, dan penerbitan; SUPERSEDED lewat versi baru dan ARCHIVED lewat arsip dengan alasan (FR-66, DEC-20261228-01) |
 | FR-13 | Publikasi hanya melalui approval request `KNOWLEDGE_PUBLICATION` dengan dua persetujuan: ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP; pengaju tidak boleh memutuskan permintaannya sendiri. | P0 | CONFIRMED (mentor, DEC-20261223-01) | US-08 | **Ya**: backend dan basis data menegakkan urutan dan pemisahan orang; halaman detail menampilkan kedua tahap dan hanya memberi tombol kepada yang gilirannya |
 | FR-14 | Hanya knowledge PUBLISHED yang masuk pencarian default dan retrieval Hermes. | P0 | PROPOSED | US-12, US-15 | Ya |
 | FR-15 | `sharing_scope` TEAM membatasi ke tim pemilik; DIRECTORATE membuka ke semua tim hanya bila PUBLISHED. | P0 | PROPOSED; kebijakan OQ-14 | US-04 | Ya |
 | FR-16 | Relasi antarperaturan AMENDS, REVOKES, IMPLEMENTS, REFERENCES, SUPERSEDES dapat dicatat dan ditampilkan, termasuk cakupan Pasal/ayat untuk pencabutan sebagian. Relasi tidak mengubah status siklus hidup maupun status hukum entri (BR-40, BR-42). | P1 | CONFIRMED (project lead) untuk dikerjakan; tampilan status hukum tetap PROPOSED (OQ-26, OQ-29) | US-10 | Ya: `POST`/`DELETE /knowledge/{id}/relations`, panel "Keterkaitan peraturan", migrasi `0008` (DEC-20261221-02) |
-| FR-17 | Template knowledge capture SME, Close Out Note, dan playbook. | P1 | NEEDS MENTOR VALIDATION | US-11 | Belum |
+| FR-17 | Template knowledge capture SME, Close Out Note, dan playbook. | P1 | NEEDS MENTOR VALIDATION | US-11 | **Sebagian**: SAVI menyiapkan draf close out note satu lembar (FR-61); formatnya menunggu contoh dari mentor. Template tangkapan SME dan playbook belum ada |
 
 ## 4. Referensi Dokumen dan Versi
 
@@ -81,14 +81,14 @@ Kata "harus" berarti wajib untuk prioritas tersebut. Semua endpoint berprefiks `
 | FR-36 | Pembaruan tugas memakai kontrol revision; status tugas: NOT_STARTED, IN_PROGRESS, WAITING_INTERNAL, WAITING_EXTERNAL, ON_HOLD, COMPLETED, CANCELLED. | P0 | PROPOSED | US-21 | Ya |
 | FR-37 | Daftar pending matters dan follow-up. | P0 | PROPOSED | US-22 | Ya (baca) |
 | FR-38 | Status tenggat SAFE, DUE_SOON, DUE_TODAY, OVERDUE, COMPLETED hanya dihitung backend dengan `DEADLINE_DUE_SOON_DAYS` (default 7). | P0 | PROPOSED; ambang OQ-15 | US-23 | Ya |
-| FR-39 | Pembuatan work output dan tugas melalui UI dan API. Apakah "mengubah data" pada jawaban knowledge owner (OQ-05) mencakup data kerja ini adalah OPEN QUESTION (OQ-25); role `staff` saat ini memiliki `work:create` dan `work:update`. | P0 | PROPOSED | US-20 | Belum |
+| FR-39 | Pembuatan work output dan tugas melalui UI dan API. Apakah "mengubah data" pada jawaban knowledge owner (OQ-05) mencakup data kerja ini adalah OPEN QUESTION (OQ-25); role `staff` saat ini memiliki `work:create` dan `work:update`. | P0 | PROPOSED | US-20 | Ya: output, tugas, milestone, dan tindak lanjut dapat dibuat, diubah, dan dihapus lunak di Monitoring Kerja dan lewat API |
 
 ## 8. Dashboard
 
 | ID | Kebutuhan | Prioritas | Label | Story | Scaffold |
 |---|---|---|---|---|---|
 | FR-40 | `GET /dashboard/summary` hanya mengagregasi record yang boleh dibaca. | P0 | PROPOSED | US-24 | Ya |
-| FR-41 | Reporting dan ekspor. | P1 | OPEN QUESTION (OQ-10 PARTIAL: dua indikator diminta, format laporan belum; lihat FR-54) | US-25 | Belum |
+| FR-41 | Reporting dan ekspor. | P1 | OPEN QUESTION (OQ-10 PARTIAL: dua indikator diminta, format laporan belum; lihat FR-54) | US-25 | **Sebagian**: unduhan Excel (FR-59), laporan pekerjaan dari SAVI yang dapat diunduh sebagai Word (FR-61, FR-62), dan Word per pengetahuan (FR-65). Format laporan resmi belum ditetapkan |
 
 ## 9. Audit dan Approval
 
@@ -120,7 +120,7 @@ Slide 11 (prioritas P0/P1/P2), 12 (alur dokumen), 15 (model data), dan 20 (bug d
 
 | ID | Kebutuhan | Prioritas | Label | Story | Scaffold |
 |---|---|---|---|---|---|
-| FR-50 | Hak mengubah dan mengunggah data (membuat, mengubah, dan mengajukan knowledge; mendaftarkan referensi dan versi dokumen) hanya dimiliki ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk. Role lain, termasuk `staff`, ditolak dengan 403 `PERMISSION_DENIED` dan tercatat sebagai `ACCESS_DENIED`. Tetap berlaku bersama team scope dan klasifikasi. | P0 | Siapa yang berwenang: CONFIRMED (knowledge owner, deck v1_ slide 24, OQ-05). Pemetaan ke role (`team_lead` = ketua tim, `knowledge_owner` = PIC, `knowledge_coordinator` = tingkat PMP) dan penegakannya: PROPOSED (OQ-25, PD-1). Apakah staf biasa boleh menyusun draf tanpa hak unggah: OPEN QUESTION (OQ-25) | US-35 | **Belum sesuai**: `staff` masih memiliki `knowledge:create`, `knowledge:update`, `knowledge:submit`, dan `document:create` (`authz/catalog.py`, himpunan `_AUTHOR`). Belum ada endpoint yang memakai `document:create`, dan `staff` tidak memiliki `document:version`, sehingga tidak ada jalur registrasi versi dokumen bagi `staff`; jalur knowledge terbuka (lihat AC-17 di [acceptance-criteria.md](acceptance-criteria.md)) |
+| FR-50 | Hak mengubah dan mengunggah data (membuat, mengubah, dan mengajukan knowledge; mendaftarkan referensi dan versi dokumen) hanya dimiliki ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk. Role lain, termasuk `staff`, ditolak dengan 403 `PERMISSION_DENIED` dan tercatat sebagai `ACCESS_DENIED`. Tetap berlaku bersama team scope dan klasifikasi. | P0 | Siapa yang berwenang: CONFIRMED (knowledge owner, deck v1_ slide 24, OQ-05). Pemetaan ke role (`team_lead` = ketua tim, `knowledge_owner` = PIC, `knowledge_coordinator` = tingkat PMP) dan penegakannya: PROPOSED (OQ-25, PD-1). Apakah staf biasa boleh menyusun draf tanpa hak unggah: OPEN QUESTION (OQ-25) | US-35 | **Belum sesuai**: `staff` masih memiliki `knowledge:create`, `knowledge:update`, `knowledge:submit`, dan `document:create` (`authz/catalog.py`, himpunan `_AUTHOR`). `staff` tidak memiliki `document:version`, sehingga tidak dapat mendaftarkan versi dokumen, menulis isi per bagian, atau membuat versi baru dari pengetahuan terbit (DEC-20261228-01); jalur draf judul dan ringkasan masih terbuka (lihat AC-17 di [acceptance-criteria.md](acceptance-criteria.md)) |
 | FR-51 | Setiap tim memiliki ketua tim dan PIC yang ditunjuk sebagai knowledge owner dan reviewer. Penunjukan dicatat (siapa, untuk tim mana, sejak kapan, ditetapkan oleh siapa) dan berlaku hanya untuk tim tersebut. | P0 | Peran knowledge owner dan reviewer: CONFIRMED (knowledge owner, deck v1_ slide 24, OQ-09). Penunjukan orang tidak dicatat (OPEN QUESTION). Mekanisme pencatatan: PROPOSED (opsi di [logical-data-model.md](../04-data/logical-data-model.md)) | US-36 | **Sebagian**: setiap record governed memiliki `owner_user_id` dan `owner_team_id`, dan kolom `user_roles.team_id` ada, tetapi resolusi permission menggabungkan semua `user_roles` pengguna tanpa memeriksa `team_id` (role berlaku global). Tidak ada entitas penunjukan ketua tim atau PIC per tim |
 | FR-52 | Pilot mencakup tujuh tim: enam tim pada brief ditambah MONEV (DEC-20261020-01). Data pilot terisolasi per tim melalui team scope; tim di luar tujuh tim tidak dibuat sampai nama resmi dan tim tambahan dikonfirmasi. | P0 | "6 tim": CONFIRMED (knowledge owner, deck v1_ slide 24, OQ-03). Bahwa yang dimaksud adalah PPSUN, AKPSUN, PSUN, PPPSUN, DHTV, SUN Tematik: PROPOSED (OQ-02). Proses pilot dan perilaku SUN Tematik: OPEN QUESTION (OQ-03, OQ-01) | US-37 | **Ya** untuk tujuh tim `SIMULATED_DATA` (`GET /teams` mengembalikan tujuh kode termasuk MONEV dan isolasi tim diuji); SUN Tematik dan MONEV tanpa data atau perilaku |
 | FR-53 | Dokumen yang boleh masuk repository dan RAG adalah "semua dokumen yang diusulkan tim kerja". Dokumen asli hanya boleh masuk setelah klasifikasi ditetapkan (OQ-05) dan persetujuan eksplisit ada; konten `CONFIDENTIAL` tidak diproses Hermes. Sampai itu, hanya `SIMULATED_DATA` yang dimuat. | P0 | Cakupan: CONFIRMED (knowledge owner, deck v1_ slide 24, OQ-04). Syarat klasifikasi dan persetujuan: PROPOSED (AGENTS.md, DEC-20261002-02). Skema klasifikasi resmi: OPEN QUESTION (OQ-05) | US-38 | **Sebagian**: ekstraksi Python di memori menerima TXT/MD/PDF/DOCX/XLSX/XLS simulasi yang dibatasi dan hasilnya wajib diperiksa manusia sebelum menjadi draf. Berkas asli tidak disimpan, rumus Excel tidak dijalankan, draf tidak masuk retrieval, dan ingestion dokumen resmi/produksi tetap belum tersedia (KL-07) |
@@ -136,6 +136,7 @@ Slide 11 (prioritas P0/P1/P2), 12 (alur dokumen), 15 (model data), dan 20 (bug d
 | FR-63 | Pengetahuan yang sudah tervalidasi ditinjau ulang secara berkala agar yang usang diperbarui atau diarsipkan. Setiap entri dapat diberi tanggal tinjau ulang berikutnya; entri yang lewat jadwal atau segera jatuh jadwal ditandai di Basis Pengetahuan, dapat disaring, dan dihitung di Ringkasan "Fokus saat ini" sebatas entri yang boleh dibaca. Pemilik dalam cakupan tim mencatat jadwal baru atau "sudah ditinjau", dan tindakannya tercatat di audit. | P1 | CONFIRMED (permintaan rapat 2026-10-06); periode tinjau baku dan jendela peringatan 30 hari PROPOSED (DEC-20261208-01) | - | Ya: `POST /knowledge/{id}/review-schedule`, filter `review`, metrik `knowledgeReviewDue` |
 | FR-64 | Dokumen yang isinya tidak boleh disimpan dapat dicatat hanya sebagai sampul dan metadata: judul, nomor, pemilik, klasifikasi, dan referensi halaman sampul. Isinya tidak disimpan, tidak ditampilkan, dan tidak pernah menjadi sumber SAVI AI; Pencarian menemukannya lewat judul saja dan menandainya "Hanya sampul". Hak baca tetap mengikuti tim dan klasifikasi. | P1 | CONFIRMED (permintaan rapat 2026-10-06); daftar jenis dokumen dan pihak berwenang PROPOSED (DEC-20261221-01) | - | Ya: `metadataOnly` di `POST /knowledge`, migrasi `0007`, data contoh K9; formulir antarmuka belum |
 | FR-65 | Dokumen disimpan penuh, tetapi ketua tim pemilik dapat menandainya tidak bisa diunduh. Isinya tetap terbaca di SUNOVATE dan oleh SAVI AI bagi yang berhak; server menolak unduhan dan mencatatnya. Bahan terbit lain dapat diunduh sebagai Word. | P0 | CONFIRMED (mentor, DEC-20261223-02) | US-05 | Ya |
+| FR-66 | Pengetahuan yang sudah terbit tidak diubah di tempat. Perbaikan dibuat sebagai versi baru berisi salinan isinya; versi lama tetap berlaku sampai versi baru mendapat dua persetujuan, lalu berstatus Digantikan. Ketua tim pemilik, Kasi MP, atau Kasubdit PMP dapat mengarsipkan bahan dengan alasan yang tercatat; bahan yang digantikan atau diarsipkan tidak muncul di pencarian dan jawaban SAVI AI, tetapi tetap tersimpan. | P0 | PROPOSED (project lead, DEC-20261228-01) | US-07 | Ya: `POST /knowledge/{id}/new-version`, `PUT /knowledge/{id}/sections`, `POST /knowledge/{id}/archive` |
 
 Hosting pilot pada satu komputer khusus sebagai server (OQ-07, OQ-23) menghasilkan NFR-39 sampai NFR-44 di [non-functional-requirements.md](non-functional-requirements.md), bukan FR.
 
@@ -151,4 +152,4 @@ OQ-04, OQ-05, OQ-07, OQ-10, OQ-11, OQ-12, OQ-14, OQ-15, OQ-16, OQ-21, OQ-23, OQ-
 
 ## Last Updated
 
-2026-10-15
+2026-12-28

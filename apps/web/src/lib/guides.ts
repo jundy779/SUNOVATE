@@ -33,6 +33,19 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: "versi",
+    title: "Memperbaiki atau mengarsipkan pengetahuan",
+    summary: "Buat versi baru bila isinya berubah, atau arsipkan bila tidak dipakai lagi.",
+    anyOf: ["document:version"],
+    href: "/knowledge",
+    linkLabel: "Buka Basis Pengetahuan",
+    steps: [
+      { title: "Buat versi baru", detail: "Buka pengetahuan yang sudah terbit, lalu tekan Buat versi baru. Versi lama tetap tampil bagi pembaca selama versi baru disusun." },
+      { title: "Ubah isinya, lalu ajukan", detail: "Tekan Ubah isi pada Isi per bagian, simpan, lalu tekan Ajukan pemeriksaan. Setelah dua persetujuan, versi baru otomatis menggantikan versi lama." },
+      { title: "Arsipkan bila tidak dipakai lagi", detail: "Ketua tim, Kasi MP, atau Kasubdit PMP menekan Arsipkan dan menulis alasannya. Bahan itu hilang dari pencarian dan jawaban SAVI AI, tetapi riwayatnya tetap tersimpan." },
+    ],
+  },
+  {
     id: "savi",
     title: "Bertanya kepada SAVI AI",
     summary: "Ajukan pertanyaan tentang SUN dan dapatkan jawaban yang menyebutkan sumbernya.",

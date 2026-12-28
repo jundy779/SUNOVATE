@@ -17,6 +17,8 @@ import { KnowledgeWorkflow } from "./knowledge-workflow";
 import { DownloadPolicy } from "./download-policy";
 import { KnowledgeRelations } from "./relations";
 import { ReviewSchedule } from "./review-schedule";
+import { SectionEditor } from "./section-editor";
+import { KnowledgeVersions } from "./versions";
 
 export default async function KnowledgeDetailPage({
   params,
@@ -98,6 +100,7 @@ export default async function KnowledgeDetailPage({
         </div>
       </dl>
 
+      <KnowledgeVersions entry={entry} principal={principal} />
       <KnowledgeWorkflow entry={entry} principal={principal} approval={approval} />
       <DownloadPolicy entry={entry} principal={principal} />
       <ReviewSchedule entry={entry} principal={principal} />
@@ -112,6 +115,7 @@ export default async function KnowledgeDetailPage({
         </Panel>
       ) : (
         <Panel title="Isi per bagian" eyebrow="Teks hasil pembacaan dokumen (contoh)">
+          <SectionEditor entry={entry} principal={principal} />
           {entry.sections?.length ? (
             <ol className="sections">
               {entry.sections.map((section) => (
