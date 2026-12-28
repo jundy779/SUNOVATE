@@ -399,6 +399,34 @@ test("folding and unfolding a foldable phone keeps the page and what was typed",
   await expect(page.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: "Dokumen Rahasia" })).toBeInViewport();
 });
 
+test("on a phone the menu opens from one button and closes after choosing a page", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openAs(page, "sim.coordinator@sunovate.local", "/dashboard");
+  const nav = page.getByRole("navigation", { name: "Navigasi utama" });
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(nav).toBeHidden();
+  // The slim header leaves most of the first screen to the page itself.
+  expect((await page.locator("#main-content").boundingBox())?.y).toBeLessThan(160);
+
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(nav.getByRole("link")).toHaveCount(9);
+  await expect(nav.getByRole("link", { name: "Administrasi" })).toBeInViewport();
+  expect(await nav.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await nav.getByRole("link", { name: "Basis Pengetahuan" }).click();
+  await page.waitForURL(/\/knowledge$/);
+  await expect(nav).toBeHidden();
+  for (const path of ["/work-monitoring", "/panduan"]) {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(nav.getByRole("link", { name: "Basis Pengetahuan" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeHidden();
+});
+
 test("pages use a per-request script nonce and never allow inline scripts", async ({ request }) => {
   const first = await request.get("/login");
   const second = await request.get("/login");

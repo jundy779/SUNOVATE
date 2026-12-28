@@ -145,14 +145,32 @@ a.pagination-step:hover { border-color: var(--navy); background: var(--paper); }
 }
 
 @media (max-width: 767px) {
-  .brand-wordmark { font-size: 1.35rem; }
+  .sidebar-inner { flex-flow: row wrap; align-items: center; justify-content: space-between; }
+  .brand { min-height: 64px; flex-direction: row; align-items: center; gap: .7rem; padding: .5rem 1rem; border-bottom: 0; }
+  .brand img { width: 82px; margin: 0; }
+  .brand-wordmark { font-size: 1.25rem; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-right: 1rem; padding: .45rem .8rem; border: 1px solid rgb(216 221 227 / 45%); border-radius: var(--radius); background: transparent; color: var(--white); font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .nav-toggle svg { width: 20px; height: 20px; }
+  .sidebar nav { display: none; flex: 0 0 100%; gap: .2rem; padding: .6rem .75rem .9rem; border-top: 1px solid rgb(216 221 227 / 22%); }
+  .sidebar nav[data-open="true"] { display: grid; }
   .sidebar nav a[aria-current="page"] { box-shadow: none; }
+  /* Search and the account icons share one row. */
+  .topbar { flex-wrap: nowrap; gap: .75rem; min-height: 64px; padding-block: .6rem; }
+  .global-search { flex: 1 1 0; width: auto; min-width: 0; order: 0; margin-right: 0; }
+  .global-search input { text-overflow: ellipsis; }
+  .topbar-account { min-width: 0; }
+  .topbar-account > div:not(.user-avatar), .account-chevron { display: none; }
+  .notification-button { border-left: 0; padding-left: 0; }
+  .account-popover-name { display: block; color: var(--navy); font-size: .85rem; }
+  .account-popover .text-button { display: inline-flex; align-items: center; min-height: 36px; }
+  .work-tabs { flex-wrap: wrap; overflow-x: visible; }
 }
 
 @media (max-width: 560px) {
   .db-ledger { grid-template-columns: minmax(0, 1fr); }
   .db-ledger-item:nth-child(n) { border-left: 1px solid var(--line); }
   .login-context-card { gap: 1.5rem; padding: 1.5rem; }
+  .guide-section > .ed-head-split { flex-wrap: wrap; gap: .6rem 1.5rem; }
   .db-block-wide .db-table { margin-inline: -1.25rem; }
   .db-table th:first-child, .db-table td:first-child { padding-left: 1.25rem; }
   .db-table td:last-child, .db-table th:last-child { padding-right: 1.25rem; }

@@ -304,6 +304,18 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261228-02
+
+- **Open question:** Tidak ada nomor OQ (tampilan menu di ponsel)
+- **Tanggal jawaban:** 2026-12-28
+- **Sumber:** Keluhan project lead dengan tangkapan layar pada sesi kerja 2026-12-28.
+- **Jawaban:** Menu yang harus digeser ke samping di ponsel tidak layak dipakai.
+- **Keputusan:** Pada lebar 767px ke bawah, menu utama dilipat di balik tombol "Menu" dan membuka ke bawah berisi semua menu yang boleh dilihat. Kolom cari dan ikon akun menjadi satu baris. Tampilan 768px ke atas tidak berubah, termasuk layar dalam ponsel lipat.
+- **Status:** CONFIRMED (project lead)
+- **Dampak:** `workspace-nav.tsx`, `app-shell.tsx`, `globals.css`, `wireframe.css`, `responsive-design.md`
+- **ADR/BR terkait:** Tidak ada
+- **Tindak lanjut:** Tidak ada.
+
 ### DEC-20261228-01
 
 - **Open question:** Tidak ada nomor OQ (perbaikan dan penarikan pengetahuan terbit); OQ-13 (retensi) tetap terbuka

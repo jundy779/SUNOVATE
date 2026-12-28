@@ -87,6 +87,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-065 | Dokumen disimpan penuh dengan penanda "Tidak bisa diunduh" dari ketua tim pemilik, unduhan Word per pengetahuan, dan contoh Juknis lengkap (DEC-20261223-02) | Knowledge Hub | DONE | Mentor: hanya pengunduhan dokumen tertentu yang dilarang; penyalinan teks tidak diminta dicegah. |
 | TASK-066 | Revisi materi contoh: SUN ritel, metadata regulasi, daftar periksa SOP, tiga entri materi SUN baru, dan umpan uji dipindahkan dari data contoh (DEC-20261223-03) | Knowledge Hub, SAVI AI | DONE | Isi K11 sampai K13 perlu divalidasi penanggung jawab materi. |
 | TASK-067 | Memperbaiki dan menarik pengetahuan terbit: versi baru, ubah isi per bagian pada draf, pergantian otomatis setelah dua persetujuan, dan arsip dengan alasan (migrasi 0011, DEC-20261228-01); catatan repo yang usang diperbarui | Knowledge Hub | DONE | Perlu dikonfirmasi mentor: ketua tim boleh mengarsipkan tanpa persetujuan kedua. |
+| TASK-068 | Menu ponsel: tombol "Menu" menggantikan baris yang digeser ke samping, kepala halaman lebih ringkas, tab Monitoring Kerja dan halaman Panduan tidak lagi melebar (DEC-20261228-02) | Ruang kerja | DONE | Hanya tampilan; tidak ada perubahan API atau hak akses. |
 
 ## Urutan Eksekusi Terdekat
 

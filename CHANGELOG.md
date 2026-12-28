@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28 — Menu ponsel lebih rapi
+
+- Perbaikan tampilan (TASK-068, DEC-20261228-02) untuk layar 767 px ke bawah:
+  - Menu utama tidak lagi berupa baris yang harus digeser ke samping. Tombol "Menu" membuka semua menu ke bawah, dan menu menutup sendiri setelah halaman dipilih atau Escape ditekan.
+  - Bilah atas lebih ringkas: kolom cari, panduan, lonceng, dan akun dalam satu baris, sehingga isi halaman mulai di bawah 160 px. Nama akun tampil di menu akun.
+  - Tab Monitoring Kerja turun ke baris berikutnya, tidak perlu digeser. Halaman Panduan tidak lagi melebar di layar 320 px.
+- Menu akun kini tersusun ke bawah di semua ukuran layar. Selebihnya tampilan 768 px ke atas tidak berubah.
+- Validasi aktual (Linux): `pnpm validate` lulus (frontend 76 di 19 berkas; backend 640 lulus, 42 dilewati); `pnpm e2e` 27 lulus (1 test baru). Tidak ada migrasi, jadi `pnpm db:test` tidak diulang.
+
 ## 2026-12-28 — Versi baru dan arsip pengetahuan
 
 - Pengetahuan yang sudah terbit kini dapat diperbaiki dan ditarik (TASK-067, DEC-20261228-01):

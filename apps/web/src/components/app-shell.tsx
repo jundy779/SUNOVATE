@@ -51,6 +51,8 @@ export function AppShell({ principal, children }: { principal: Principal; childr
               <UiIcon className="account-chevron" name="chevron" />
             </summary>
             <div className="account-popover">
+              {/* Phones hide the name in the top bar, so it is shown here instead. */}
+              <strong className="account-popover-name">{principal.displayName}</strong>
               <span>Akun simulasi</span>
               <Link className="text-button" href="/panduan">Panduan singkat</Link>
               <form action={logoutAction}>

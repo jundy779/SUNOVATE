@@ -74,6 +74,7 @@ textarea { width: 100%; resize: vertical; }
 .sidebar nav a { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .65rem .8rem; border-radius: var(--radius); color: var(--paper); transition: background-color 150ms ease, color 150ms ease, transform 150ms ease; }
 .sidebar nav a:hover { background: rgb(255 255 255 / 7%); }
 .sidebar nav a[aria-current="page"] { background: rgb(255 255 255 / 10%); color: var(--white); font-weight: 700; transform: translateX(2px); }
+.nav-toggle { display: none; }
 .nav-marker { width: 3px; height: 18px; background: transparent; }
 .sidebar nav a[aria-current="page"] .nav-marker { background: var(--gold); }
 .nav-icon { width: 20px; height: 20px; flex: 0 0 auto; color: var(--line); }
@@ -110,7 +111,8 @@ textarea { width: 100%; resize: vertical; }
 .topbar-account > div:not(.user-avatar) { display: grid; }
 .topbar-account span { color: var(--muted); font-size: .72rem; }
 .account-chevron { width: 18px; height: 18px; margin-left: auto; color: var(--muted); }
-.account-popover { position: absolute; z-index: 20; top: calc(100% + .85rem); right: 0; width: 190px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); padding: .65rem .75rem; box-shadow: 0 10px 24px rgb(9 31 66 / 12%); }
+.account-popover { position: absolute; z-index: 20; top: calc(100% + .85rem); right: 0; width: max-content; min-width: 200px; max-width: calc(100vw - 2rem); display: grid; gap: .3rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); padding: .85rem 1rem; box-shadow: 0 10px 24px rgb(9 31 66 / 12%); }
+.account-popover-name { display: none; }
 .account-popover > span { color: var(--muted); font-size: .72rem; }
 .user-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: var(--white); font-weight: 700; }
 main:not(.site, .login, .auth-page) { max-width: 1440px; margin: auto; padding: 2.25rem clamp(1rem, 3vw, 2.25rem) 4rem; }
@@ -478,16 +480,13 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
   .sidebar nav a { gap: .55rem; padding: .6rem .6rem; font-size: .88rem; }
 }
 
-/* Phones and the outer (cover) screen of foldables: the menu moves to a scrollable top bar. */
+/* Phones and the outer (cover) screen of foldables: the menu folds behind a "Menu"
+   button in a slim top bar (rules in wireframe.css, which loads last). */
 @media (max-width: 767px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar, .sidebar-inner { min-width: 0; }
   .sidebar { min-height: auto; }
   .sidebar-inner { position: static; min-height: auto; }
-  .brand { min-height: 96px; flex-direction: row; align-items: center; gap: 1rem; }
-  .brand img { width: 116px; margin: 0; }
-  .sidebar nav { display: flex; overflow-x: auto; padding: .65rem; }
-  .sidebar nav a { flex: 0 0 auto; }
   .sidebar-note { display: none; }
 }
 

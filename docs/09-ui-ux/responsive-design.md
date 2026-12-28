@@ -1,7 +1,7 @@
 # Responsive Design
 
 **Status:** DRAFT
-**Last Updated:** 2026-10-01
+**Last Updated:** 2026-12-28
 
 ## Purpose
 
@@ -9,7 +9,7 @@ Menjelaskan breakpoint yang dipakai di CSS SUNOVATE, perilaku tata letak di seti
 
 ## Status
 
-- **CONFIRMED:** Breakpoint `max-width: 900px` dan `max-width: 520px` didefinisikan di `apps/web/src/app/globals.css`.
+- **CONFIRMED:** Breakpoint utama `max-width: 767px` (ponsel dan layar luar ponsel lipat), 768px sampai 1000px (tablet dan layar dalam ponsel lipat), 900px, dan 560px didefinisikan di `apps/web/src/app/globals.css` dan `wireframe.css`.
 - **PROPOSED:** Perangkat utama adalah desktop atau laptop kantor; tampilan tablet dan ponsel harus tetap dapat dipakai untuk membaca dan pencarian.
 - **OPEN QUESTION:** Apakah penggunaan dari perangkat seluler diizinkan dan pada jaringan apa (terkait OQ-07).
 
@@ -17,15 +17,16 @@ Menjelaskan breakpoint yang dipakai di CSS SUNOVATE, perilaku tata letak di seti
 
 | Rentang | Perilaku (sumber: `globals.css`) |
 |---|---|
-| Di atas 900px | Shell dua kolom: sidebar 248px sticky dan area kerja fleksibel. Konten utama maksimal 1280px. Metrik dalam 4 kolom. |
-| 900px ke bawah | Shell satu kolom. Sidebar menjadi statis di atas konten. Navigasi berubah menjadi baris horizontal yang dapat digulir. Catatan lingkungan di sidebar disembunyikan. Metrik menjadi 2 kolom. |
-| 520px ke bawah | Padding horizontal `main` menjadi 1rem. Topbar dan page header menumpuk vertikal. Metrik menjadi 1 kolom. Baris tabel berbasis grid (`.table-row`) dan `.detail-grid` menjadi 1 kolom. Formulir pencarian menumpuk vertikal. |
+| Di atas 1000px | Shell dua kolom: menu samping 248px dan area kerja fleksibel. Metrik dalam 4 kolom. |
+| 768px sampai 1000px | Menu samping tetap terlihat, lebih sempit (208px). Di 900px ke bawah kolom cari pindah ke baris kedua dan metrik menjadi 2 kolom. |
+| 767px ke bawah | Shell satu kolom. Menu dilipat di balik tombol "Menu" pada bilah navy setinggi 64px dan membuka ke bawah (DEC-20261228-02). Kolom cari, panduan, lonceng, dan akun berada dalam satu baris; nama akun tampil di menu akun. Tab Monitoring Kerja turun ke baris berikutnya. |
+| 560px ke bawah | Padding horizontal `main` menjadi 1rem. Kepala halaman menumpuk vertikal. Metrik dan `.detail-grid` menjadi 1 kolom. Formulir pencarian menumpuk vertikal. |
 
 ```mermaid
 flowchart LR
-    A["Lebar di atas 900px"] --> B["Sidebar + konten, metrik 4 kolom"]
-    C["Lebar 521px sampai 900px"] --> D["Satu kolom, nav horizontal, metrik 2 kolom"]
-    E["Lebar 520px ke bawah"] --> F["Header bertumpuk, metrik 1 kolom"]
+    A["Di atas 1000px"] --> B["Menu samping 248px, metrik 4 kolom"]
+    C["768px sampai 1000px"] --> D["Menu samping 208px"]
+    E["767px ke bawah"] --> F["Tombol Menu, satu kolom"]
 ```
 
 ## Tabel
@@ -51,7 +52,7 @@ flowchart LR
 ## Acceptance Criteria
 
 - **PROPOSED:** Test end-to-end Playwright memeriksa route utama pada lebar 1280px, 768px, dan 375px tanpa overflow halaman.
-- **PROPOSED:** Navigasi horizontal pada 900px ke bawah dapat dipakai dengan keyboard dan sentuhan.
+- **CONFIRMED:** Di 767px ke bawah, menu dibuka dan ditutup lewat tombol dengan `aria-expanded`, tombol Escape, atau dengan memilih halaman; tidak ada gulir ke samping pada menu (diuji `pnpm e2e`).
 
 ## Related Documents
 
