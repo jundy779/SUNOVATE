@@ -10,6 +10,7 @@
 - Panduan dalam aplikasi mendapat "Menulis draf pengetahuan".
 - Usulan lama untuk mencabut hak menulis dari staf (PD-1) tidak dilanjutkan; FR-50, BR-33, AC-17, OQ-25, matriks izin, dan dokumen uji disesuaikan.
 - Validasi aktual (Linux): lint, typecheck, dan build lulus; frontend 79 di 20 berkas; backend 648 lulus, 42 dilewati (8 test baru); `pnpm db:test` 690 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 28 lulus (1 test baru), dua kali berturut-turut. Uji daftar pengguna disesuaikan dari 9 menjadi 10 akun contoh.
+- Validasi aktual (Windows 11, 28 Des 2026): seluruh langkah `pnpm validate` lulus, dengan test backend dijalankan paralel dengan langkah lainnya (frontend 79 di 20 berkas; backend 647 lulus, 43 dilewati; build 35 halaman); `pnpm db:test` 689 lulus, 1 dilewati, dijalankan dalam empat bagian paralel; `pnpm e2e` 28 lulus. Tidak ada migrasi baru. Cek manual pada 1366x768 dengan data contoh: `sim.staff.pppsun` menulis, mengubah, dan mengajukan draf; `sim.lead.pppsun` menyetujui, lalu `sim.coordinator` menerbitkan; penulisnya tidak melihat "Buat versi baru" pada bahan yang sudah terbit; `sim.readonly.dhtv` tidak melihat "Tulis draf" dan ditolak saat membuka halamannya langsung.
 
 ## 2026-12-28 — Perapian ponsel dan keterangan versi
 
