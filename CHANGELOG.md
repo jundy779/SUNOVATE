@@ -12,6 +12,7 @@
 - Migrasi `0011_knowledge_versions_archive`. Basis data yang sudah terisi cukup `pnpm db:migrate`; data yang ada tidak berubah.
 - Catatan yang usang diperbarui: FR-12, FR-17, FR-39, FR-41, FR-50, KL-08 sampai KL-11, dan TASK-005. Batas baru dicatat di KL-30.
 - Validasi aktual (Linux): `pnpm validate` lulus (frontend 75 di 18 berkas; backend 640 lulus, 42 dilewati); `pnpm db:check` lulus; `pnpm db:test` 682 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 26 lulus (1 test baru), dua kali berturut-turut.
+- Validasi aktual (Windows 11, 28 Des 2026): `pnpm validate` lulus (frontend 75 di 18 berkas; backend 639 lulus, 43 dilewati; build 34 halaman); `pnpm db:sql` merender sampai `0011_knowledge_versions_archive`; `pnpm db:test` 681 lulus, 1 dilewati (dijalankan dalam empat bagian paralel, masing-masing dengan PostgreSQL sementara sendiri; seluruh 682 test tercakup); `pnpm e2e` 26 lulus. Cek manual 1366x768 dengan data contoh di memori: `sim.lead.psun` membuat versi baru Juknis (draf v2.0, "Tidak bisa diunduh" ikut tersalin) dan mengubah satu bagian, sedangkan v1.0 tetap "Diterbitkan" dengan isi lama; setelah diajukan dan disetujui `sim.coordinator`, v2.0 "Diterbitkan" dan v1.0 "Digantikan" dengan tautan ke v2.0; ketiga rujukan SAVI menunjuk v2.0; setelah diarsipkan dengan alasan, Juknis hilang dari pencarian dan daftar, tetapi muncul pada status "Diarsipkan"; `sim.staff.pppsun` tidak melihat "Buat versi baru" maupun "Arsipkan".
 
 ## 2026-12-23 — Revisi materi contoh SUN
 
