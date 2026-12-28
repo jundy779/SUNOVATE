@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 — Tinjau ulang dan keterkaitan bukan hak staf biasa
+
+- Temuan validasi patch 0079 (TASK-071, DEC-20261228-04): staf biasa masih dapat menandai pengetahuan terbit "sudah ditinjau" dan mencatat keterkaitannya. Mentor hanya mengizinkan staf menulis draf.
+  - Staf kini mengatur jadwal tinjau ulang dan keterkaitan hanya pada draf yang ditulisnya sendiri. Selama diperiksa dan setelah terbit, keduanya diurus ketua tim, PIC, Kasi MP, atau Kasubdit PMP. Server menolak (403) dan mencatatnya di audit; tombolnya juga tidak tampil.
+  - Bila pemilik bahan terbit adalah staf biasa, pengingat tinjau ulang di lonceng sampai ke ketua timnya.
+- Katalog endpoint tidak lagi menyebut arsip, notifikasi dalam aplikasi, dan keterkaitan peraturan sebagai belum ada.
+- Validasi aktual (Linux): `pnpm validate` lulus (frontend 80 di 20 berkas; backend 649 lulus, 42 dilewati); `pnpm db:test` 691 lulus; `pnpm e2e` 28 lulus, dua kali berturut-turut. Tidak ada migrasi.
+
 ## 2026-12-28 — Tulis draf pengetahuan
 
 - Sesuai jawaban mentor (TASK-070, DEC-20261228-03), staf biasa boleh menulis draf pengetahuan; terbitnya tetap lewat dua persetujuan.

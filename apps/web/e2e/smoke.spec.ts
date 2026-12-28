@@ -319,6 +319,12 @@ test("ordinary staff write a draft, submit it, and wait for the team lead", asyn
   await page.getByLabel("Alasan keputusan").fill("Isi sudah sesuai.");
   await page.getByRole("button", { name: "Setujui sebagai ketua tim" }).click();
   await expect(page.getByText(/Disetujui Ketua Tim Simulasi PPPSUN/)).toBeVisible();
+
+  // Under review or published, staff no longer keep the review date or the relations.
+  await openAs(page, "sim.staff.pppsun@sunovate.local", new URL(page.url()).pathname);
+  await expect(page.getByRole("heading", { name: "Tinjau ulang berkala" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tandai sudah ditinjau" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Catat keterkaitan" })).toHaveCount(0);
 });
 
 test("a published entry is corrected through a new version and then archived", async ({ page, request }) => {

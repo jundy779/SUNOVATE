@@ -293,12 +293,14 @@ def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -
 
 
 def check_draft_author(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -> None:
-    """Ordinary staff change and submit only the drafts they wrote (DEC-20261228-03).
+    """Ordinary staff change only the drafts they wrote (DEC-20261228-03, DEC-20261228-04).
 
-    The team lead, the PIC, the Kasi MP and the Kasubdit PMP hold ``document:version`` and may
-    also correct a colleague's draft within their scope.
+    The team lead, the PIC, the Kasi MP and the Kasubdit PMP hold ``document:version``. They may
+    also correct a colleague's draft, and keep the review date and the relations of an entry that
+    is under review or published.
     """
-    if entry.owner_user_id == principal.user_id or principal.has("document:version"):
+    own_draft = entry.owner_user_id == principal.user_id and entry.lifecycle_status == "DRAFT"
+    if own_draft or principal.has("document:version"):
         return
     ctx.store.audit_denial(
         actor_user_id=principal.user_id,
@@ -827,6 +829,7 @@ def schedule_review(
             ctx.authz.deny_write(principal, entry, "knowledge_entry")
         if entry.lifecycle_status not in _REVIEWABLE:
             raise invalid_state("Pengetahuan yang sudah diganti atau diarsipkan tidak dijadwalkan")
+        check_draft_author(ctx, principal, entry)
         previous = entry.next_review_date
         updated = ctx.store.update_revisioned(
             KnowledgeEntry,
@@ -945,6 +948,7 @@ def _writable_source(ctx: AppContext, principal: Principal, entry_id: UUID) -> K
         raise invalid_state(
             "Pengetahuan yang sudah diganti atau diarsipkan tidak diberi keterkaitan"
         )
+    check_draft_author(ctx, principal, entry)
     return entry
 
 

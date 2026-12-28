@@ -30,7 +30,7 @@ const OWNER = {
   email: "owner@example.test",
   displayName: "Pemilik",
   roles: ["knowledge_owner"],
-  permissions: ["knowledge:read", "knowledge:update"],
+  permissions: ["knowledge:read", "knowledge:update", "document:version"],
   teams: [{ id: "t-ppsun", code: "PPSUN" }], allTeams: false, clearanceCode: "INTERNAL",
 } satisfies Principal;
 
@@ -48,6 +48,17 @@ describe("ReviewSchedule", () => {
     render(<ReviewSchedule entry={ENTRY} principal={{ ...OWNER, teams: [{ id: "t-x", code: "PPPSUN" }] }} />);
     expect(screen.getByText("Lewat jadwal tinjau")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Simpan jadwal" })).not.toBeInTheDocument();
+  });
+
+  it("memberi staf biasa tombolnya hanya pada draf yang ditulisnya sendiri", () => {
+    const staff = { ...OWNER, roles: ["staff"], permissions: ["knowledge:read", "knowledge:update"] };
+    const button = () => screen.queryByRole("button", { name: "Tandai sudah ditinjau" });
+    const view = render(<ReviewSchedule entry={ENTRY} principal={staff} />);
+    expect(button()).not.toBeInTheDocument();
+    view.rerender(<ReviewSchedule entry={{ ...ENTRY, lifecycleStatus: "DRAFT" }} principal={staff} />);
+    expect(button()).toBeInTheDocument();
+    view.rerender(<ReviewSchedule entry={{ ...ENTRY, lifecycleStatus: "DRAFT", ownerUserId: "lain" }} principal={staff} />);
+    expect(button()).not.toBeInTheDocument();
   });
 
   it("tidak tampil untuk pengetahuan yang sudah diarsipkan", () => {

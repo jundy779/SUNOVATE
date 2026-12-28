@@ -126,13 +126,13 @@ Semua path relatif terhadap prefix `/api/v1`.
 | POST | `/knowledge` | `knowledge:create`; dengan `sections` juga `document:create` |
 | PATCH | `/knowledge/{id}` | `knowledge:update`; draf orang lain memerlukan `document:version` (DEC-20261228-03) |
 | POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request`; draf orang lain memerlukan `document:version` (DEC-20261228-03) |
-| POST | `/knowledge/{id}/review-schedule` | `knowledge:update` + tim pemilik dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT (DEC-20261208-01) |
+| POST | `/knowledge/{id}/review-schedule` | `knowledge:update` + tim pemilik dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT (DEC-20261208-01); bagi pengguna tanpa `document:version` hanya untuk drafnya sendiri (DEC-20261228-04) |
 | POST | `/knowledge/{id}/download-policy` | `approval:decide` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:publish`; tim pemilik dalam cakupan tulis (DEC-20261223-02) |
 | POST | `/knowledge/{id}/new-version` | `knowledge:create` + `document:create` + `document:version`; tim pemilik dalam cakupan tulis (DEC-20261228-01) |
 | PUT | `/knowledge/{id}/sections` | `knowledge:update` + `document:create`; draf orang lain memerlukan `document:version`; tim pemilik dalam cakupan tulis; status DRAF (DEC-20261228-01, DEC-20261228-03) |
 | POST | `/knowledge/{id}/archive` | `knowledge:update` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:archive`; pemilik hanya untuk drafnya sendiri (DEC-20261228-01) |
-| POST | `/knowledge/{id}/relations` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT; entri tujuan harus dapat dibaca (DEC-20261221-02) |
-| DELETE | `/knowledge/{id}/relations/{relationId}` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; hanya keterkaitan yang dicatat dari entri itu (DEC-20261221-02) |
+| POST | `/knowledge/{id}/relations` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT; entri tujuan harus dapat dibaca (DEC-20261221-02); bagi pengguna tanpa `document:version` hanya untuk drafnya sendiri (DEC-20261228-04) |
+| DELETE | `/knowledge/{id}/relations/{relationId}` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; hanya keterkaitan yang dicatat dari entri itu (DEC-20261221-02); bagi pengguna tanpa `document:version` hanya untuk drafnya sendiri (DEC-20261228-04) |
 | GET | `/documents` | `document:read` |
 | GET | `/documents/{id}` | `document:read` |
 | GET | `/documents/{id}/versions` | `document:read` |
@@ -189,7 +189,7 @@ Catatan:
 
 - **CONFIRMED (knowledge owner, deck v1_ slide 24)** Yang dapat mengunggah dan mengubah data adalah ketua tim, Kasubdit PMP, Kasi MP, dan PIC yang ditunjuk (OQ-05, DEC-20261002-03).
 - **CONFIRMED (mentor, DEC-20261228-03)** Staf biasa boleh menulis draf pengetahuan; penerbitan tetap memerlukan dua persetujuan. Usulan PD-1, yang mencabut hak menulis dari `staff`, tidak dilanjutkan.
-- Pembeda di kode adalah `document:version`, yang tidak dimiliki `staff`. Tanpa izin itu, pengguna hanya dapat mengubah dan mengajukan draf yang ditulisnya sendiri, serta tidak dapat membuat versi baru dari pengetahuan terbit atau mendaftarkan versi dokumen.
+- Pembeda di kode adalah `document:version`, yang tidak dimiliki `staff`. Tanpa izin itu, pengguna hanya dapat mengubah dan mengajukan draf yang ditulisnya sendiri, serta tidak dapat membuat versi baru, mengatur jadwal tinjau ulang, atau mencatat keterkaitan pada pengetahuan yang sedang diperiksa atau sudah terbit (DEC-20261228-04), dan tidak dapat mendaftarkan versi dokumen.
 
 | Sebutan | Role sistem (PROPOSED) | Catatan |
 |---|---|---|

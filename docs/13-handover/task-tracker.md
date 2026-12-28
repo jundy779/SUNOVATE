@@ -90,6 +90,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-068 | Menu ponsel: tombol "Menu" menggantikan baris yang digeser ke samping, kepala halaman lebih ringkas, tab Monitoring Kerja dan halaman Panduan tidak lagi melebar (DEC-20261228-02) | Ruang kerja | DONE | Hanya tampilan; tidak ada perubahan API atau hak akses. |
 | TASK-069 | Temuan validasi patch 0076 dan 0077: keterangan "Menggantikan" pada versi yang pernah terbit, ruang kosong di bawah kolom cari pada ponsel, dan lebar kolom judul tabel di ponsel | Ruang kerja | DONE | Hanya tampilan; tidak ada perubahan API atau hak akses. |
 | TASK-070 | Halaman "Tulis draf" untuk staf biasa, PIC, ketua tim, dan koordinator; staf hanya mengubah drafnya sendiri; akun contoh ketua tim PPPSUN (DEC-20261228-03) | Knowledge Hub | DONE | Tidak ada migrasi. Basis data yang sudah terisi perlu `pnpm db:seed` untuk akun baru. |
+| TASK-071 | Jadwal tinjau ulang dan keterkaitan pada pengetahuan terbit tidak lagi terbuka bagi staf biasa; pengingatnya sampai ke ketua tim (DEC-20261228-04) | Knowledge Hub | DONE | Temuan validasi patch 0079. Tidak ada migrasi. |
 
 ## Urutan Eksekusi Terdekat
 

@@ -304,6 +304,20 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261228-04
+
+- **Open question:** OQ-25 (sebagian: batas hak staf biasa)
+- **Tanggal jawaban:** 2026-12-28
+- **Sumber:** Temuan validasi patch 0079: staf masih dapat menandai pengetahuan terbit "sudah ditinjau" dan mencatat keterkaitannya.
+- **Jawaban:** Mentor mengizinkan staf menulis draf (DEC-20261228-03); mengurus bahan yang sudah terbit tidak termasuk.
+- **Keputusan:**
+  - Tanpa `document:version`, jadwal tinjau ulang dan keterkaitan hanya dapat diubah pada draf yang ditulis sendiri. Selama diperiksa dan setelah terbit, keduanya diurus ketua tim, PIC, Kasi MP, atau Kasubdit PMP.
+  - Bila pemilik bahan terbit adalah staf biasa, pengingat tinjau ulang sampai ke ketua tim pemilik, bukan ke staf yang tidak dapat menindaklanjutinya.
+- **Status:** PROPOSED (tafsiran pengembang atas jawaban mentor)
+- **Dampak:** `modules/knowledge.py`, `modules/notifications.py`, `knowledge-access.ts`, FR-63, matriks permission
+- **ADR/BR terkait:** BR-33
+- **Tindak lanjut:** Tidak ada.
+
 ### DEC-20261228-03
 
 - **Open question:** OQ-25 (sebagian: apakah staf biasa boleh menyusun draf)

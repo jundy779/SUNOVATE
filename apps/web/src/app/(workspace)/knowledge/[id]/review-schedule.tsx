@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { KnowledgeEntry, Principal } from "@sunovate/contracts";
 import { ReviewTag } from "@/components/page-elements";
 import { formatDate } from "@/lib/format";
+import { canMaintain } from "@/lib/knowledge-access";
 
 const REVIEWABLE = new Set(["DRAFT", "IN_REVIEW", "PUBLISHED"]);
 
@@ -13,8 +14,7 @@ export function ReviewSchedule({ entry, principal }: { entry: KnowledgeEntry; pr
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const inTeam = principal.allTeams || principal.teams.some((team) => team.code === entry.ownerTeamCode);
-  const canSchedule = REVIEWABLE.has(entry.lifecycleStatus) && inTeam && principal.permissions.includes("knowledge:update");
+  const canSchedule = REVIEWABLE.has(entry.lifecycleStatus) && canMaintain(entry, principal);
   if (!REVIEWABLE.has(entry.lifecycleStatus)) return null;
 
   async function save(event: FormEvent<HTMLFormElement>) {

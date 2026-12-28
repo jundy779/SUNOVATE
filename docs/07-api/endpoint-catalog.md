@@ -124,7 +124,7 @@ Nilai `decision` lain: `INSUFFICIENT_EVIDENCE`, `REFUSED_OUT_OF_SCOPE`, `REFUSED
 
 ## Belum diimplementasikan (PROPOSED)
 
-CRUD pengguna/tim/role, approval khusus monitoring kerja, arsip knowledge, upload/ekstraksi dokumen produksi, notifikasi, eksekusi aksi setelah approval, regulation relations, document automation. Endpoint ekstraksi simulasi bukan upload produksi dan tidak menyimpan file.
+CRUD pengguna/tim/role, approval khusus monitoring kerja, upload/ekstraksi dokumen produksi, notifikasi di luar aplikasi, eksekusi aksi Hermes setelah approval, template resmi naskah dinas. Endpoint ekstraksi simulasi bukan upload produksi dan tidak menyimpan file.
 
 Draft Workspace FR-56 juga belum diimplementasikan. Kontrak kandidat mencakup `/work-attachments`, versi draft, submit, return, publish, revisions, withdraw, dan `/access-grants`. Endpoint tersebut tidak boleh ditambahkan ke OpenAPI aktif sebelum OQ-35 disetujui. Spesifikasi lengkap: [work-file-draft-workspace.md](../02-business/work-file-draft-workspace.md).
 

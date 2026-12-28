@@ -2,8 +2,8 @@
 
 Computed on every request from records the caller may read, so a notification disappears by
 itself once the work is done and nothing is stored or sent elsewhere. Only the caller's own items
-count: work assigned to them, knowledge they own, publication requests awaiting their decision,
-and recent decisions on their own requests.
+count: work assigned to them, knowledge whose review date they keep, publication
+requests awaiting their decision, and recent decisions on their own requests.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from ..authz.principal import Principal
 from ..context import AppContext
 from ..domain import deadline_state
 from ..store.records import ApprovalRequest, FollowUp, KnowledgeEntry, Task
-from .approvals import awaits
+from .approvals import awaits, is_team_lead_of
 from .knowledge import review_state
 
 router = APIRouter(tags=["notifications"])
@@ -72,16 +72,28 @@ def _deadline_items(ctx: AppContext, principal: Principal) -> list[dict[str, Any
     return items
 
 
+def _keeps_review_date(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -> bool:
+    """Whether the reminder goes to this person: someone who can act on it (DEC-20261228-04).
+
+    That is the owner, or the team lead when the owner is ordinary staff who wrote the draft but
+    may not keep the review date of the published entry.
+    """
+    if entry.owner_user_id == principal.user_id:
+        return principal.has("document:version") or entry.lifecycle_status == "DRAFT"
+    if entry.lifecycle_status == "DRAFT" or not is_team_lead_of(principal, entry.owner_team_id):
+        return False
+    owner = ctx.store.principal_facts(entry.owner_user_id) if entry.owner_user_id else None
+    return owner is None or "document:version" not in owner.permission_codes
+
+
 def _review_items(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
     if not principal.has("knowledge:read"):
         return []
     today = ctx.clock()
     items: list[dict[str, Any]] = []
     for entry in ctx.authz.list_readable(principal, KnowledgeEntry):
-        if entry.owner_user_id != principal.user_id:
-            continue
         state = review_state(entry, today)
-        if state not in {"OVERDUE", "DUE_SOON"}:
+        if state not in {"OVERDUE", "DUE_SOON"} or not _keeps_review_date(ctx, principal, entry):
             continue
         items.append(
             {

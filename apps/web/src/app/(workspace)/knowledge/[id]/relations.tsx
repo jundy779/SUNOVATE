@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { KnowledgeEntry, Principal } from "@sunovate/contracts";
+import { canMaintain } from "@/lib/knowledge-access";
 import { RELATION_TYPE_OPTIONS, relationLabel } from "@/lib/ui-labels";
 
 const RELATABLE = new Set(["DRAFT", "IN_REVIEW", "PUBLISHED"]);
@@ -27,8 +28,7 @@ export function KnowledgeRelations({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const relations = entry.relations ?? [];
-  const inTeam = principal.allTeams || principal.teams.some((team) => team.code === entry.ownerTeamCode);
-  const canEdit = RELATABLE.has(entry.lifecycleStatus) && inTeam && principal.permissions.includes("knowledge:update");
+  const canEdit = RELATABLE.has(entry.lifecycleStatus) && canMaintain(entry, principal);
   const targets = options.filter((option) => option.id !== entry.id);
 
   async function send(path: string, method: "POST" | "DELETE", body: unknown, done: string) {
