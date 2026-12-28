@@ -16,7 +16,7 @@ describe("quick guides", () => {
 
   it("shows the new-version guide only to those who may write document text", () => {
     expect(visibleGuides(["document:version"]).map((g) => g.id)).toEqual(["versi"]);
-    expect(visibleGuides(["knowledge:create", "knowledge:update"]).map((g) => g.id)).toEqual([]);
+    expect(visibleGuides(["knowledge:create", "knowledge:update"]).map((g) => g.id)).toEqual(["menulis"]);
   });
 
   it("keeps every guide short, linked, and free of technical terms", () => {

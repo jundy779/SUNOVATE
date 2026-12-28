@@ -88,13 +88,15 @@ erDiagram
 
 ### Dampak PD-1 pada `role_permissions` dan seed
 
+> PD-1 tidak dilanjutkan (DEC-20261228-03); bagian ini hanya catatan riwayat.
+
 - Katalog saat ini (`authz/catalog.py`) memberi `staff` 15 permission dari total 119 baris `role_permissions` pada 8 role. PD-1 mencabut `knowledge:create`, `knowledge:update`, `knowledge:submit`, dan `document:create` dari `staff`, sehingga `staff` menjadi 11 permission dan total 115 baris. Nasib `approval:request` untuk `staff` masih OPEN QUESTION (OQ-25), sehingga angka bisa menjadi 10 dan 114.
 - Seed (`db/seed.py`) memakai `INSERT ... ON CONFLICT DO NOTHING`: ia hanya menambah baris. Mengubah katalog **tidak** menghapus baris `role_permissions` yang sudah ada pada database yang sudah di-seed, termasuk database server pilot. Penerapan PD-1 pada database yang berjalan memerlukan langkah data eksplisit (revisi Alembic data atau SQL terdokumentasi) selain mengubah katalog. Pada `pnpm db:test`, reset per test (TRUNCATE lalu seed) tidak terpengaruh.
 - Uji `test_permission_matrix_matches_role_catalog` membandingkan respons `/roles` dengan `ROLE_PERMISSIONS`, sehingga akan tetap lulus setelah katalog berubah; uji 403 untuk `staff` harus ditambah (lihat [security-testing.md](../10-testing/security-testing.md), SEC-40).
 
 ### Pengguna simulasi tambahan yang akan dibutuhkan uji (PROPOSED)
 
-Semua fiktif, berdomain `@sunovate.local`, dan hanya memakai sebutan generik (`SIMULATED_DATA`). Saat ini ada 9 pengguna simulasi.
+Semua fiktif, berdomain `@sunovate.local`, dan hanya memakai sebutan generik (`SIMULATED_DATA`). Saat ini ada 10 pengguna simulasi; `sim.lead.ppsun` (2026-12-23) dan `sim.lead.pppsun` (2026-12-28) sudah ditambahkan.
 
 | Pengguna simulasi (usulan) | Role | Tim | Tujuan uji |
 |---|---|---|---|
@@ -105,7 +107,7 @@ Semua fiktif, berdomain `@sunovate.local`, dan hanya memakai sebutan generik (`S
 | `sim.owner.expired.psun` | `knowledge_owner` | PSUN | Penunjukan kedaluwarsa (hanya bila Opsi B dipilih) |
 | `sim.readonly.suntematik` | `read_only` | SUN_TEMATIK | Isolasi keanggotaan tim keenam tanpa menambah perilaku atau data (OQ-01) |
 
-- **PROPOSED**: Menambah pengguna mengubah hitungan di [simulated-data-policy.md](simulated-data-policy.md) (9 pengguna) dan daftar `USERS` pada `tests/security/test_access_control.py`; keduanya diperbarui saat implementasi.
+- **PROPOSED**: Menambah pengguna mengubah hitungan di [simulated-data-policy.md](simulated-data-policy.md) (10 pengguna) dan daftar `USERS` pada `tests/security/test_access_control.py`; keduanya diperbarui saat implementasi.
 
 ### Indikator yield dan kepemilikan SBN: tidak dimodelkan
 

@@ -304,6 +304,23 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261228-03
+
+- **Open question:** OQ-25 (sebagian: apakah staf biasa boleh menyusun draf)
+- **Tanggal jawaban:** 2026-12-28
+- **Sumber:** Jawaban mentor ("bisa") lewat pesan, diteruskan project lead pada sesi kerja 2026-12-28, atas pertanyaan apakah staf biasa boleh menulis draf asalkan terbitnya tetap lewat dua persetujuan.
+- **Jawaban:** Staf biasa boleh menulis draf pengetahuan.
+- **Keputusan:**
+  - Halaman "Tulis draf" (`/knowledge/new`) untuk semua yang berwenang menulis, termasuk `staff`. Judul, ringkasan, dan isi per bagian disimpan sekaligus.
+  - Staf mengubah dan mengajukan hanya draf yang ditulisnya sendiri. Ketua tim, PIC, Kasi MP, dan Kasubdit PMP (`document:version`) juga dapat memperbaiki draf rekan dalam cakupannya.
+  - Versi baru dari pengetahuan terbit, pemeriksaan isi dokumen, dan pendaftaran versi dokumen tetap bukan hak staf, karena itu tidak ditanyakan.
+  - Usulan PD-1 (mencabut hak menulis dari `staff`) tidak dilanjutkan.
+  - Akun contoh `sim.lead.pppsun` ditambahkan supaya draf `sim.staff.pppsun` dapat disetujui ketua timnya.
+- **Status:** CONFIRMED (mentor) untuk hak menulis draf; PROPOSED untuk rincian di atas
+- **Dampak:** `modules/knowledge.py`, `modules/knowledge_versions.py`, `modules/knowledge_text.py`, data contoh, halaman `/knowledge/new`, panduan dalam aplikasi, FR-50, FR-67, BR-33, AC-17, OQ-25, R-17, matriks permission
+- **ADR/BR terkait:** BR-05, BR-18, BR-33
+- **Tindak lanjut:** Jawaban mentor tentang siapa yang boleh mengarsipkan pengetahuan terbit (DEC-20261228-01).
+
 ### DEC-20261228-02
 
 - **Open question:** Tidak ada nomor OQ (tampilan menu di ponsel)

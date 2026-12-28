@@ -33,6 +33,19 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: "menulis",
+    title: "Menulis draf pengetahuan",
+    summary: "Catat panduan, pelajaran, atau bahan kerja agar dapat dipakai tim.",
+    anyOf: ["knowledge:create"],
+    href: "/knowledge/new",
+    linkLabel: "Tulis draf",
+    steps: [
+      { title: "Tulis draf", detail: "Di Basis Pengetahuan, tekan Tulis draf. Isi judul, ringkasan, dan isi per bagian, lalu simpan. Selama masa pengembangan, pakai data contoh saja." },
+      { title: "Periksa, lalu ajukan", detail: "Buka drafnya, tekan Ubah isi bila ada yang perlu diperbaiki, lalu tekan Ajukan pemeriksaan." },
+      { title: "Tunggu dua persetujuan", detail: "Ketua tim memeriksa lebih dulu, lalu Kasi MP atau Kasubdit PMP. Bila dikembalikan, alasannya tampil di halaman draf dan Anda dapat memperbaikinya." },
+    ],
+  },
+  {
     id: "versi",
     title: "Memperbaiki atau mengarsipkan pengetahuan",
     summary: "Buat versi baru bila isinya berubah, atau arsipkan bila tidak dipakai lagi.",

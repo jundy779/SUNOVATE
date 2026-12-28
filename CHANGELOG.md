@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28 — Tulis draf pengetahuan
+
+- Sesuai jawaban mentor (TASK-070, DEC-20261228-03), staf biasa boleh menulis draf pengetahuan; terbitnya tetap lewat dua persetujuan.
+  - Tombol "Tulis draf" di Basis Pengetahuan untuk staf, PIC, ketua tim, dan koordinator. Judul, ringkasan, dan isi per bagian disimpan sekaligus. Halamannya mengingatkan agar hanya memakai data contoh.
+  - Staf dapat mengubah isi dan mengajukan hanya draf yang ditulisnya sendiri. Sebelumnya API mengizinkan staf mengubah dan mengajukan draf rekan satu tim; sekarang ditolak (403) dan dicatat di audit.
+  - "Buat versi baru" dari pengetahuan terbit dan "Periksa isi dokumen" tetap bukan hak staf.
+- Akun contoh baru `sim.lead.pppsun` (ketua tim PPPSUN), supaya draf dari `sim.staff.pppsun` dapat disetujui. Basis data yang sudah terisi perlu `pnpm db:seed`; data yang ada tidak ditimpa.
+- Panduan dalam aplikasi mendapat "Menulis draf pengetahuan".
+- Usulan lama untuk mencabut hak menulis dari staf (PD-1) tidak dilanjutkan; FR-50, BR-33, AC-17, OQ-25, matriks izin, dan dokumen uji disesuaikan.
+- Validasi aktual (Linux): lint, typecheck, dan build lulus; frontend 79 di 20 berkas; backend 648 lulus, 42 dilewati (8 test baru); `pnpm db:test` 690 lulus; `search:eval`, `savi:eval`, `extraction:eval`, dan `demo:smoke` lulus; `pnpm e2e` 28 lulus (1 test baru), dua kali berturut-turut. Uji daftar pengguna disesuaikan dari 9 menjadi 10 akun contoh.
+
 ## 2026-12-28 — Perapian ponsel dan keterangan versi
 
 - Temuan saat validasi patch 0076 dan 0077 (TASK-069):

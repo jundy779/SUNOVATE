@@ -70,15 +70,15 @@ Semua penetapan pelaku di bawah adalah PROPOSED dan berbasis role pengembangan, 
 
 | Tahap | Role pengembangan yang dapat bertindak |
 |---|---|
-| Tangkap | Menurut jawaban knowledge owner: knowledge_owner (PIC), team_lead (ketua tim), knowledge_coordinator (tingkat PMP). Pada matriks saat ini `staff` juga dapat (belum sesuai jawaban, PD-1) |
+| Tangkap | Menurut jawaban knowledge owner: knowledge_owner (PIC), team_lead (ketua tim), knowledge_coordinator (tingkat PMP). `staff` menulis drafnya sendiri (mentor, DEC-20261228-03) |
 | Validasi | reviewer, team_lead, knowledge_coordinator (tidak boleh pengaju sendiri). Reviewer per tim menurut jawaban: ketua tim dan PIC |
-| Organisasikan | knowledge_owner, team_lead, knowledge_coordinator. `staff` saat ini juga memiliki `knowledge:update` (belum sesuai jawaban, PD-1) |
+| Organisasikan | knowledge_owner, team_lead, knowledge_coordinator. `staff` hanya untuk drafnya sendiri |
 | Temukan / Gunakan | Semua role dengan `search:query` / `hermes:query` sesuai lingkup dan klasifikasi |
 | Pelajari | Pengguna Hermes (feedback), knowledge_coordinator (kualitas data, arsip), team_lead (arsip di timnya), knowledge_owner (versi baru) |
 
 - **CONFIRMED (mentor, DEC-20261223-01)**: Publikasi memerlukan persetujuan ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP.
 - **CONFIRMED (knowledge owner, deck v1_ slide 24)**: Knowledge owner dan reviewer per tim adalah ketua tim dan PIC yang ditunjuk (OQ-09). **OPEN QUESTION**: penunjukan orangnya dan pemetaan ke role sistem (OQ-25).
-- **CONFIRMED (knowledge owner, deck v1_ slide 24)**: Yang dapat mengubah data atau mengunggah adalah ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk (OQ-05). Tahap Tangkap, Organisasikan, dan pengajuan review pada tabel di atas hanya dilakukan oleh pihak-pihak ini (BR-33). **Belum sesuai** pada kode: `staff` masih dapat membuat, mengubah, dan mengajukan knowledge (FR-50, PD-1); belum diterapkan.
+- **CONFIRMED (knowledge owner, deck v1_ slide 24)**: Yang dapat mengubah data atau mengunggah adalah ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk (OQ-05). Mentor menambahkan bahwa staf biasa boleh menulis dan mengajukan drafnya sendiri (DEC-20261228-03, BR-33).
 - **PROPOSED**: Bila pengaju adalah ketua tim atau PIC, reviewer tim adalah orang lain di antara keduanya; approver tidak pernah sama dengan pengaju (BR-06). Aturan untuk tim yang hanya memiliki satu penunjuk adalah OPEN QUESTION (OQ-12).
 - **CONFIRMED**: Slide 6 (enam tahap siklus) dan slide 12 tidak berubah pada deck `v1_`; yang berubah hanya pelaku.
 - **OPEN QUESTION (OQ-13)**: Retensi knowledge yang `SUPERSEDED` atau `ARCHIVED`.

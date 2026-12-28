@@ -122,6 +122,7 @@ main:not(.site, .login, .auth-page) { max-width: 1440px; margin: auto; padding: 
 .page-header .lede, .db-masthead .db-standfirst { max-width: 72ch; margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.6; }
 .page-header .eyebrow, .db-masthead .kicker { margin: 0; color: var(--navy); font-size: .8rem; font-weight: 700; letter-spacing: .01em; }
 .page-actions { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; justify-content: flex-end; }
+@media (min-width: 1100px) { .page-header .page-actions { flex: none; } }
 h1 { margin: .4rem 0 .5rem; font-size: clamp(1.7rem, 2.4vw, 2.1rem); letter-spacing: -.02em; }
 h2 { font-size: 1rem; }
 .lede { max-width: 78ch; margin: 0; color: var(--muted); }
@@ -333,19 +334,26 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
 .section-editor { padding: 1rem 1.1rem 0; }
 .section-editor > .workflow-feedback { margin-top: .8rem; border: 1px solid var(--line); border-left: 3px solid var(--navy); }
 .section-editor form { display: grid; gap: 1rem; margin-top: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-.section-editor fieldset { display: grid; gap: .8rem; min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--line); background: var(--paper); }
-.section-editor legend { padding: 0 .4rem; color: var(--navy); font-size: .76rem; font-weight: 700; }
-.section-editor label { display: grid; gap: .4rem; color: var(--navy); font-size: .7rem; font-weight: 700; }
-.section-editor input, .section-editor textarea { width: 100%; border-color: var(--line); border-radius: 3px; font-size: .77rem; }
-.section-editor textarea { min-height: 130px; font-weight: 400; line-height: 1.5; }
-.section-editor fieldset > .button { justify-self: end; }
+.section-fields fieldset { display: grid; gap: .8rem; min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--line); background: var(--paper); }
+.section-fields legend { padding: 0 .4rem; color: var(--navy); font-size: .76rem; font-weight: 700; }
+.section-fields label, .draft-form-fields label { display: grid; gap: .4rem; color: var(--navy); font-size: .7rem; font-weight: 700; }
+.section-fields input, .section-fields textarea, .draft-form-fields input, .draft-form-fields select, .draft-form-fields textarea { width: 100%; border-color: var(--line); border-radius: 3px; font-size: .77rem; }
+.section-fields textarea { min-height: 130px; font-weight: 400; line-height: 1.5; }
+.section-fields fieldset > .button { justify-self: end; }
+.section-fields { display: grid; gap: 1rem; }
+.section-add { justify-self: start; }
+.draft-form { display: grid; gap: 1.1rem; margin-top: 1.5rem; padding: 1.25rem; border: 1px solid var(--line); border-top: 3px solid var(--navy); background: var(--white); }
+.draft-form h2 { margin: .4rem 0 0; color: var(--navy); font-size: 1rem; }
+.draft-form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.draft-form-fields textarea { font-weight: 400; line-height: 1.5; }
+.draft-form-error { border: 1px solid var(--line); border-left: 3px solid var(--risk); }
 .approval-steps { list-style: none; margin: 0; padding: .9rem 1.1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; border-bottom: 1px solid var(--line); }
 .approval-steps li { display: grid; gap: .15rem; align-content: start; padding-left: .8rem; border-left: 3px solid var(--line); font-size: .76rem; }
 .approval-steps li[data-state="done"] { border-left-color: var(--success); }
 .approval-steps li[data-state="current"] { border-left-color: var(--gold); }
 .approval-steps strong { color: var(--navy); }
 .approval-steps small { font-size: .72rem; overflow-wrap: anywhere; }
-@media (max-width: 640px) { .approval-steps, .workflow-decision { grid-template-columns: minmax(0, 1fr); } .download-policy, .knowledge-versions-main { flex-direction: column; align-items: stretch; } }
+@media (max-width: 640px) { .approval-steps, .workflow-decision, .draft-form-fields { grid-template-columns: minmax(0, 1fr); } .download-policy, .knowledge-versions-main { flex-direction: column; align-items: stretch; } }
 .review-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
 .review-inline .status { white-space: nowrap; }
 .review-schedule { margin-top: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--gold); background: var(--white); box-shadow: var(--shadow); }
@@ -531,6 +539,7 @@ code { font-size: .8rem; background: var(--paper); padding: 0 .25rem; }
   .mentor-decision-actions p { margin: 0 0 .25rem; }
   main:not(.site, .login, .auth-page) { padding-inline: 1rem; }
   .metrics { grid-template-columns: 1fr; }
+  .page-header .page-actions { justify-content: flex-start; }
   .toolbar { align-items: stretch; flex-direction: column; }
   /* In a column the 20rem basis would become a height. */
   .toolbar label:has(input) { flex: none; }

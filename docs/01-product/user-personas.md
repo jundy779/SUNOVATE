@@ -38,7 +38,7 @@ Pengguna simulasi berdomain `@sunovate.local` dan seluruhnya fiktif (`SIMULATED_
 - **Kebutuhan:** pencarian yang memahami istilah domain SUN, Hermes dengan sitasi, daftar tugas dengan tenggat.
 - **Hambatan dugaan:** tidak tahu dokumen mana versi terbaru; tidak tahu tim mana pemilik dokumen.
 - **Hak contoh (matriks saat ini):** membuat dan mengajukan knowledge, memperbarui tugas, bertanya ke Hermes.
-- **Catatan jawaban knowledge owner:** hak mengubah/mengunggah data hanya untuk ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk. Perubahan yang diusulkan: persona ini hanya membaca, mencari, bertanya ke Hermes, dan memperbarui tugas sendiri. Belum diimplementasikan; menunggu konfirmasi peran (OQ-25, [permission-matrix.md](../06-security/permission-matrix.md)).
+- **Catatan:** mentor mengizinkan staf menulis dan mengajukan drafnya sendiri; penerbitan tetap lewat dua persetujuan (DEC-20261228-03). Mengunggah dokumen dan membuat versi baru tetap untuk ketua tim, Kasubdit PMP, Kasi MP, dan PIC.
 
 ## P-03 PIC Knowledge Tim (SME / Pemilik Knowledge)
 

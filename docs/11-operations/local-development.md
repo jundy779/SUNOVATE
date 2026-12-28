@@ -127,6 +127,7 @@ Pengguna simulasi (semua fiktif, domain `@sunovate.local`):
 | `sim.coordinator@sunovate.local` | knowledge_coordinator | Semua tim | RESTRICTED |
 | `sim.lead.psun@sunovate.local` | team_lead | PSUN | RESTRICTED |
 | `sim.lead.ppsun@sunovate.local` | team_lead | PPSUN | INTERNAL |
+| `sim.lead.pppsun@sunovate.local` | team_lead | PPPSUN | INTERNAL |
 | `sim.owner.ppsun@sunovate.local` | knowledge_owner | PPSUN | INTERNAL |
 | `sim.reviewer.akpsun@sunovate.local` | reviewer | AKPSUN | INTERNAL |
 | `sim.staff.pppsun@sunovate.local` | staff | PPPSUN | INTERNAL |

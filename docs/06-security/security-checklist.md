@@ -50,7 +50,7 @@ Daftar periksa keamanan yang dijalankan sebelum merge dan sebelum rilis (termasu
 - [ ] Integrasi produksi tetap nonaktif kecuali sudah divalidasi.
 
 ### Hak ubah/unggah dan intake (jawaban knowledge owner, PROPOSED)
-- [ ] Endpoint tulis baru (membuat, mengubah, mengajukan, mendaftarkan dokumen atau versi) hanya mensyaratkan permission yang dimiliki ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk; role `staff` tidak diberi permission tulis knowledge atau dokumen (BR-33; status matriks saat ini: belum sesuai, PD-1).
+- [x] Endpoint tulis pengetahuan mengikuti BR-33: `staff` hanya menulis, mengubah, dan mengajukan drafnya sendiri; mendaftarkan versi dokumen dan membuat versi baru memerlukan `document:version` (DEC-20261228-03, `test_staff_drafts.py`).
 - [ ] Perubahan katalog permission disertai langkah data untuk database yang sudah di-seed (seed hanya menambah baris) dan uji 403 untuk role yang kehilangan izin.
 - [ ] Penunjukan ketua tim dan PIC berlaku per tim; penulisan di tim lain tetap ditolak.
 - [ ] Tidak ada dokumen asli, data pribadi, atau angka SUN asli yang dimuat tanpa klasifikasi resmi dan persetujuan eksplisit; `CONFIDENTIAL` tidak diproses Hermes (BR-35).

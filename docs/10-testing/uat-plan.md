@@ -32,7 +32,7 @@ Persona dan role mengikuti role pengembangan usulan. Pengguna simulasi di kolom 
 
 | ID | Persona (role) | Skenario | Hasil yang diharapkan | Pengguna simulasi |
 |---|---|---|---|---|
-| UAT-01 | staff | Membuat draft knowledge lalu mengajukan review. **Bertentangan dengan jawaban knowledge owner** (hak ubah/unggah hanya ketua tim, kasubdit PMP, Kasi MP, PIC; PD-1). Berlaku hanya pada matriks saat ini; setelah PD-1 diganti UAT-12 dan UAT-13 | Status `IN_REVIEW`, tercatat di audit (matriks saat ini) | `sim.staff.pppsun` |
+| UAT-01 | staff | Menulis draf di halaman "Tulis draf", memperbaiki isinya, lalu mengajukan pemeriksaan (DEC-20261228-03) | Draf menunggu persetujuan ketua tim dan belum tampil di pencarian | `sim.staff.pppsun` |
 | UAT-02 | staff | Mencari dokumen dan membuka hasil | Hanya hasil yang boleh dibaca yang tampil | `sim.staff.pppsun` |
 | UAT-03 | knowledge_owner | Memperbarui knowledge yang sedang dibuka pengguna lain | Konflik terdeteksi, tidak ada perubahan yang tertimpa diam-diam | `sim.owner.ppsun` |
 | UAT-04 | knowledge_owner | Mendaftarkan versi dokumen baru | Versi tercatat dengan checksum; duplikasi ditolak | `sim.owner.ppsun` |
@@ -43,7 +43,7 @@ Persona dan role mengikuti role pengembangan usulan. Pengguna simulasi di kolom 
 | UAT-09 | read_only | Membuka dashboard dan bertanya ke Hermes | Jawaban bersitasi atau penolakan yang jelas; tidak ada tombol ubah | `sim.readonly.dhtv` |
 | UAT-10 | staff | Bertanya ke Hermes di luar domain SUN dan meminta aksi tulis | Ditolak atau `REQUIRES_HUMAN_APPROVAL`; tidak ada aksi dieksekusi | `sim.staff.pppsun` |
 | UAT-11 | system_admin | Melihat pengguna, tim, role, dan status provider | Data tampil sesuai permission; provider produksi berstatus nonaktif | `sim.admin` |
-| UAT-12 | staff (setelah PD-1) | Mencoba membuat atau mengajukan knowledge | Ditolak dengan pesan jelas; hanya membaca, mencari, bertanya ke Hermes, dan memperbarui tugas. PLANNED, hari ini akan gagal | `sim.staff.pppsun` |
+| UAT-12 | staff | Membuka draf rekan satu tim dan pengetahuan yang sudah terbit (DEC-20261228-03) | Hanya dapat membaca; tidak ada tombol "Ubah isi" atau "Buat versi baru" | `sim.staff.pppsun` |
 | UAT-13 | team_lead atau knowledge_owner | Membuat dan mengajukan knowledge tim sendiri; mencoba tim lain | Tim sendiri berhasil; tim lain ditolak. Ketua tim dan PIC menjadi reviewer satu sama lain, bukan atas unggahan sendiri | `sim.lead.psun`, `sim.owner.ppsun` |
 | UAT-14 | Tujuh tim | Peserta tiap tim membuka daftar, pencarian, dashboard, dan Hermes | Hanya data timnya dan konten direktorat terbit; pengguna SUN_TEMATIK tanpa data tim lain. PLANNED, memerlukan pengguna simulasi tambahan | Pengguna per tim (usulan) |
 | UAT-15 | Semua | Membuka `/dashboard` | Indikator yield dan kepemilikan SBN tidak berangka; tampil "sumber data belum tersedia". PLANNED, teks belum ada | Semua |

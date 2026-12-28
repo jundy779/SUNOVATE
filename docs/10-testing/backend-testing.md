@@ -100,7 +100,7 @@ Semua baris **PLANNED** kecuali bila kolom Status menyebut uji yang ada. Rujukan
 
 | Kasus | Contoh pengguna simulasi | Hasil yang diharapkan | Status |
 |---|---|---|---|
-| `staff` membuat, mengubah, mengajukan knowledge (setelah PD-1) | `sim.staff.pppsun` | 403 `PERMISSION_DENIED`, audit `ACCESS_DENIED` (SEC-40, AC-17) | PLANNED; hari ini 201/200/200 |
+| `staff` menulis dan mengajukan draf sendiri; draf orang lain ditolak | `sim.staff.pppsun` | 201/200/200; 403 `PERMISSION_DENIED` dan audit `ACCESS_DENIED` (SEC-40, AC-17) | Ada: `test_staff_drafts.py` |
 | Ketua tim, PIC, tingkat PMP menulis dalam scope | `sim.lead.psun`, `sim.owner.ppsun`, `sim.coordinator` | 201/200 (SEC-41, AC-16) | Ada sebagian di `test_knowledge_workflow.py` |
 | `staff` mendaftarkan versi dokumen | `sim.staff.pppsun` | 403 (SEC-44, AC-18) | PLANNED |
 | Penunjukan per tim dan kedaluwarsa | Pengguna tambahan (usulan) | 403 di luar tim atau setelah berakhir (SEC-42, SEC-43) | SEC-42 ada; SEC-43 PLANNED |

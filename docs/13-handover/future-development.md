@@ -49,7 +49,7 @@ Semua item di bawah berstatus **PROPOSED** dan belum diimplementasikan. Sumber: 
 
 | No | Item | Bergantung pada | Status |
 |---|---|---|---|
-| PD-1 | Batasi hak ubah/unggah: cabut `knowledge:create`, `knowledge:update`, `knowledge:submit`, dan `document:create` dari role `staff`; perbarui matriks, seed, dan uji otorisasi (termasuk uji 403 untuk `staff`). Perubahan kode pada cabang terpisah dan sesuai [permission-matrix](../06-security/permission-matrix.md). | OQ-05, OQ-24, OQ-25 (konfirmasi role ketua tim, kasubdit PMP, Kasi MP, PIC) | PROPOSED, belum diimplementasikan |
+| PD-1 | **Tidak dilanjutkan** (mentor mengizinkan staf menulis draf, DEC-20261228-03). Usulan semula: Batasi hak ubah/unggah: cabut `knowledge:create`, `knowledge:update`, `knowledge:submit`, dan `document:create` dari role `staff`; perbarui matriks, seed, dan uji otorisasi (termasuk uji 403 untuk `staff`). Perubahan kode pada cabang terpisah dan sesuai [permission-matrix](../06-security/permission-matrix.md). | OQ-05, OQ-24, OQ-25 (konfirmasi role ketua tim, kasubdit PMP, Kasi MP, PIC) | PROPOSED, belum diimplementasikan |
 | PD-2 | Rancang deployment server khusus (satu komputer): host, jaringan, OS, backup, patching, TLS, administrator. | OQ-07, OQ-23 | PROPOSED |
 | PD-3 | Tentukan mekanisme login untuk pilot di server khusus; `POST /auth/dev/login` tetap nonaktif di luar development. | OQ-07, OQ-23 | PROPOSED |
 | PD-4 | Klarifikasi "Sandbox server" sebelum memilih document provider pilot. | OQ-06, OQ-22 | PROPOSED |

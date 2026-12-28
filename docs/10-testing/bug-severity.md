@@ -59,7 +59,7 @@ Contoh berikut diturunkan dari jawaban yang berlabel **CONFIRMED (knowledge owne
 | P0 | Konten `CONFIDENTIAL` diambil atau dikutip Hermes karena jawaban "semua dokumen" dianggap izin | Pelanggaran plafon klasifikasi (BR-22) |
 | P0 | Pengguna di luar tim membaca atau menulis data tim pilot lain karena peran berlaku global atau penunjukan salah | Pelanggaran team scope (BR-07, BR-18, T-21) |
 | P0 | API atau PostgreSQL server pilot terjangkau dari jaringan tanpa kontrol, atau dev auth terbuka ke jaringan | Paparan server (NFR-42, T-23) |
-| P1 | `staff` masih dapat membuat, mengubah, atau mengajukan knowledge setelah PD-1 disetujui dan dinyatakan diterapkan (FR-50, BR-33) | Sebelum PD-1 disetujui ini celah persyaratan (lihat [bug-register.md](bug-register.md), REQ-GAP-01), bukan bug fungsional; menjadi P1 bila kontrol otorisasi yang ditetapkan tidak berlaku |
+| P1 | `staff` dapat mengubah atau mengajukan draf orang lain, membuat versi baru, atau menerbitkan (FR-50, BR-33) | Kontrol otorisasi yang ditetapkan mentor (DEC-20261228-03) tidak berlaku |
 | P1 | Ketua tim atau PIC yang berwenang ditolak menulis di timnya sendiri | Fungsi utama gagal untuk pengguna yang berhak |
 | P1 | Perubahan katalog permission tidak sampai ke database yang sudah di-seed sehingga `/roles` berbeda dari dokumentasi | Seed hanya menambah baris (lihat logical-data-model) |
 | P1 | Indikator yield atau kepemilikan SBN tampil dengan angka tanpa sumber otoritatif (FR-54, BR-36) | Angka yang menyesatkan dan melampaui batas ADR-013 |

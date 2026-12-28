@@ -102,10 +102,10 @@ sequenceDiagram
 ## Pelaku Menurut Jawaban Knowledge Owner
 
 - **CONFIRMED (knowledge owner, deck v1_ slide 24)**: Knowledge owner dan reviewer pada setiap tim adalah ketua tim dan PIC yang ditunjuk (OQ-09). Yang dapat mengubah data atau mengunggah adalah ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk (OQ-05). Pengakuan mentor tertunda (OQ-24).
-- **PROPOSED**: Pengaju permintaan `KNOWLEDGE_PUBLICATION` adalah salah satu dari keempat sebutan tersebut (BR-33). Pada kode saat ini `staff` juga dapat mengajukan karena memiliki `knowledge:submit` dan `approval:request`; belum sesuai jawaban (PD-1).
+- **PROPOSED**: Pengaju permintaan `KNOWLEDGE_PUBLICATION` adalah salah satu dari keempat sebutan tersebut (BR-33). Staf biasa juga dapat mengajukan draf yang ditulisnya sendiri (CONFIRMED mentor, DEC-20261228-03).
 - **PROPOSED**: Reviewer tim adalah ketua tim atau PIC yang bukan pengaju. Keputusan menyetujui publikasi tetap mengikuti separation of duties (BR-06).
 - **CONFIRMED (mentor, DEC-20261223-01)**: Publikasi diputuskan ketua tim pemilik, lalu Kasi MP atau Kasubdit PMP. `reviewer` hanya dapat menolak (uji `test_reviewer_can_reject_but_not_approve_publication`).
-- **OPEN QUESTION (OQ-25)**: Kasubdit PMP dan Kasi MP memberi persetujuan kedua dan dipetakan ke `knowledge_coordinator` (lintas tim, PROPOSED). Yang belum dijawab: hak menyusun draf bagi staf dan penunjukan PIC.
+- **OPEN QUESTION (OQ-25)**: Kasubdit PMP dan Kasi MP memberi persetujuan kedua dan dipetakan ke `knowledge_coordinator` (lintas tim, PROPOSED). Yang belum dijawab: penunjukan PIC.
 - **PROPOSED**: Penunjukan ketua tim dan PIC per tim perlu dicatat agar antrean review dan pemeriksaan "bukan pengaju" dapat dikaitkan ke tim yang benar; belum ada entitas penunjukan (FR-51).
 
 | Peristiwa | Pelaku menurut jawaban | Keadaan kode |

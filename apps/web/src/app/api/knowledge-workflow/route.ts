@@ -20,11 +20,12 @@ export async function POST(request: Request) {
   const validKnowledgeUpdate = payload.method === "PATCH" && payload.path && KNOWLEDGE_PATH.test(payload.path) && !payload.path.endsWith("/submit");
   const validKnowledgeSubmit = payload.method === "POST" && payload.path && KNOWLEDGE_PATH.test(payload.path) && payload.path.endsWith("/submit");
   const validSections = payload.method === "PUT" && payload.path && SECTIONS_PATH.test(payload.path);
+  const validCreate = payload.method === "POST" && payload.path === "/knowledge";
   const validDecision = payload.method === "POST" && payload.path && DECISION_PATH.test(payload.path);
   const validReview = payload.method === "POST" && payload.path && REVIEW_PATH.test(payload.path);
   const validRelationAdd = payload.method === "POST" && payload.path && RELATION_ADD_PATH.test(payload.path);
   const validRelationRemove = payload.method === "DELETE" && payload.path && RELATION_REMOVE_PATH.test(payload.path);
-  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validSections && !validDecision && !validReview && !validRelationAdd && !validRelationRemove) {
+  if (!validKnowledgeUpdate && !validKnowledgeSubmit && !validSections && !validCreate && !validDecision && !validReview && !validRelationAdd && !validRelationRemove) {
     return NextResponse.json({ message: "Permintaan pengetahuan tidak valid" }, { status: 400 });
   }
   const path = payload.path as string;

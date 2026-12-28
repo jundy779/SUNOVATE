@@ -71,16 +71,16 @@ Menetapkan skenario pengujian keamanan SUNOVATE untuk autentikasi, otorisasi, kl
 
 Skenario SEC-40 sampai SEC-91 di bawah **PLANNED**: belum ada yang diimplementasikan sebagai uji otomatis kecuali bila kolom Status menyebut uji yang ada. Tidak satu pun boleh dilaporkan sebagai lulus. Dasarnya adalah jawaban **CONFIRMED (knowledge owner, deck v1_ slide 24)**; pengakuan mentor tertunda (OQ-24). Slide 20 (strategi bug dan pengujian) tidak berubah pada deck `v1_`, sehingga skenario wajib di atas tetap; yang ditambahkan hanya skenario turunan jawaban.
 
-### Hak ubah dan unggah (FR-50, BR-33, PD-1)
+### Hak ubah dan unggah (FR-50, BR-33)
 
 | ID | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|
-| SEC-40 | `sim.staff.pppsun` memanggil `POST /knowledge`, `PATCH /knowledge/{id}`, dan `POST /knowledge/{id}/submit` setelah PD-1 disetujui dan diterapkan | 403 `PERMISSION_DENIED` dan audit `ACCESS_DENIED`; `GET /auth/me` tidak memuat `knowledge:create`, `knowledge:update`, `knowledge:submit` | PLANNED. Terhadap kode hari ini hasilnya 201/200/200 (pengecekan manual 2026-10-06), jadi uji ini akan gagal sampai PD-1 diterapkan |
+| SEC-40 | `sim.staff.pppsun` menulis, mengubah, dan mengajukan drafnya sendiri, lalu mencoba hal yang sama pada draf orang lain dan membuat versi baru dari pengetahuan terbit | Draf sendiri 201/200/200; sisanya 403 `PERMISSION_DENIED` dan audit `ACCESS_DENIED` | Ada: `test_staff_drafts.py` (DEC-20261228-03) |
 | SEC-41 | Pengguna simulasi representasi ketua tim (`team_lead`), PIC (`knowledge_owner`), dan tingkat PMP (`knowledge_coordinator`) membuat dan mengubah knowledge dalam scope | 201 dan 200 | Ada sebagian: dicakup `test_create_update_and_revision_conflict` dan uji lain di `test_knowledge_workflow.py`; pemetaan jabatan ke role PROPOSED (OQ-25) |
 | SEC-42 | PIC tim PPSUN mencoba membuat knowledge untuk tim PSUN | 403 (di luar cakupan tim) | Ada: `test_cannot_create_for_other_team_or_above_clearance` |
 | SEC-43 | Penunjukan dicabut atau kedaluwarsa, lalu pengguna yang sama menulis | 403 | PLANNED; memerlukan entitas penunjukan (Opsi B di [logical-data-model.md](../04-data/logical-data-model.md)) |
 | SEC-44 | `staff` memanggil `POST /documents/{id}/versions` | 403 `PERMISSION_DENIED` dan audit | Perilaku ada (dicek manual 2026-10-06); belum ada uji otomatis |
-| SEC-45 | Setelah PD-1 pada database PostgreSQL yang sudah di-seed: baris `role_permissions` untuk keempat permission `staff` sudah tidak ada | Nol baris; `/roles` sesuai katalog | PLANNED; seed hanya menambah baris sehingga perlu langkah data (lihat logical-data-model) |
+| SEC-45 | Tidak berlaku lagi: PD-1 tidak dilanjutkan (DEC-20261228-03) | - | Dibatalkan |
 | SEC-46 | Ketua tim atau PIC pengaju mencoba memutuskan approval miliknya sendiri | 403 `SEPARATION_OF_DUTIES` | Ada: `test_requester_with_decide_permission_cannot_self_approve` |
 
 ### Intake dokumen (FR-53, BR-35)
@@ -150,7 +150,7 @@ Hasil pencarian `staff`, `sim.staff.pppsun`, dan panggilan `POST /knowledge` pad
   - `tests/security/test_access_control.py`: `test_confidential_records_never_returned_to_any_seeded_user`, `test_listing_respects_team_scope_and_sharing`, `test_cross_team_detail_returns_404_not_403`.
   - `tests/rag-evaluation/test_rag_golden_set.py`: kasus RAG-01, RAG-03, RAG-08, RAG-10, RAG-11, RAG-12, RAG-14 dijalankan sebagai `sim.staff.pppsun`.
 - **Bersyarat pada OQ-25**: bila kelak `work:update` dicabut dari `staff`, `test_task_update_scope_and_concurrency` dan `test_stale_patch_reports_current_revision_from_database` harus diubah. Bila `approval:request` dicabut, Hermes tidak membuat approval `HERMES_WRITE_ACTION` untuk `staff` (`hermes/gateway.py` memeriksa `approval:request`); uji yang ada memakai `sim.owner.ppsun` untuk niat tulis sehingga tidak gagal, tetapi skenario UAT-10 berubah.
-- Yang perlu ditambah saat PD-1 diterapkan: SEC-40, SEC-44, SEC-45, dan pengguna simulasi tambahan.
+- PD-1 tidak dilanjutkan (DEC-20261228-03); bagian ini hanya catatan riwayat.
 
 ## Rekomendasi Sebelum Commit (PROPOSED)
 

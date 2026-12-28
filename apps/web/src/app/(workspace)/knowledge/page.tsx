@@ -38,6 +38,8 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
     apiGet<Principal>("/auth/me"),
   ]);
 
+  const canReview = me.permissions.includes("knowledge:review");
+  const canWrite = me.permissions.includes("knowledge:create") && me.permissions.includes("document:create");
   const total = meta.total ?? data.length;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (page > lastPage) {
@@ -53,12 +55,15 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Se
         eyebrow="Basis Pengetahuan"
         title="Pengetahuan institusional"
         description="Informasi dan ringkasan pengetahuan yang boleh Anda akses. Berkas resmi tetap berada pada tempat penyimpanan yang telah disetujui."
-        action={me.permissions.includes("knowledge:review") || me.roles.includes("knowledge_owner") ? (
+        action={canWrite || canReview || me.roles.includes("knowledge_owner") ? (
           <div className="page-actions">
-            <Link className="button secondary" href="/knowledge/drafts">Cari draf</Link>
-            {me.permissions.includes("knowledge:review") ? (
-              <Link className="button" href="/knowledge/ingestion-preview">Periksa isi dokumen</Link>
+            {canReview || me.roles.includes("knowledge_owner") ? (
+              <Link className="button secondary" href="/knowledge/drafts">Cari draf</Link>
             ) : null}
+            {canReview ? (
+              <Link className="button secondary" href="/knowledge/ingestion-preview">Periksa isi dokumen</Link>
+            ) : null}
+            {canWrite ? <Link className="button" href="/knowledge/new">Tulis draf</Link> : null}
           </div>
         ) : <SimulatedLabel />}
       />

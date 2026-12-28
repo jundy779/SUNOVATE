@@ -35,6 +35,7 @@ from ..store.records import (
 )
 from ._common import governed_view, readable_or_404
 from .approvals import is_team_lead_of
+from .knowledge_text import MAX_SECTIONS, KnowledgeSection, joined_text, save_sections
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge entries"])
 
@@ -99,6 +100,7 @@ class KnowledgeCreate(ApiModel):
         default_factory=list, max_length=20
     )
     metadata_only: bool = False
+    sections: list[KnowledgeSection] = Field(default_factory=list, max_length=MAX_SECTIONS)
 
     @field_validator("tags", mode="after")
     @classmethod
@@ -108,6 +110,8 @@ class KnowledgeCreate(ApiModel):
     @model_validator(mode="after")
     def _short_cover_note(self) -> KnowledgeCreate:
         _check_cover_note(self.metadata_only, self.summary)
+        if self.metadata_only and self.sections:
+            raise ValueError("Dokumen yang hanya dicatat sampulnya tidak menyimpan isi")
         return self
 
 
@@ -286,6 +290,24 @@ def _detail_view(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -
         ]
     )
     return view
+
+
+def check_draft_author(ctx: AppContext, principal: Principal, entry: KnowledgeEntry) -> None:
+    """Ordinary staff change and submit only the drafts they wrote (DEC-20261228-03).
+
+    The team lead, the PIC, the Kasi MP and the Kasubdit PMP hold ``document:version`` and may
+    also correct a colleague's draft within their scope.
+    """
+    if entry.owner_user_id == principal.user_id or principal.has("document:version"):
+        return
+    ctx.store.audit_denial(
+        actor_user_id=principal.user_id,
+        action="ACCESS_DENIED",
+        entity_type="knowledge_entry",
+        entity_id=entry.id,
+        detail={"reason": "not_draft_author"},
+    )
+    raise permission_denied("Anda hanya dapat mengubah draf yang Anda tulis sendiri")
 
 
 def _check_target(
@@ -709,6 +731,9 @@ def create_knowledge(
     _check_target(ctx, principal, body.owner_team_id, body.classification_code)
     if body.next_review_date is not None:
         _check_review_date(ctx, body.next_review_date)
+    if body.sections:
+        ctx.authz.require(principal, "document:create", resource="knowledge")
+        reject_instruction_like(ctx, principal, joined_text(body.sections))
     entry = KnowledgeEntry(
         title=body.title,
         knowledge_type=body.knowledge_type,
@@ -726,12 +751,18 @@ def create_knowledge(
     )
     with ctx.store.transaction():
         ctx.store.insert(entry)
+        if body.sections:
+            save_sections(ctx, principal, entry, body.sections)
         ctx.store.audit(
             actor_user_id=principal.user_id,
             action="CREATE",
             entity_type="knowledge_entry",
             entity_id=entry.id,
-            detail={"metadataOnly": True} if entry.metadata_only else None,
+            detail={"metadataOnly": True}
+            if entry.metadata_only
+            else {"sectionCount": len(body.sections)}
+            if body.sections
+            else None,
         )
     return envelope(_view(ctx, entry))
 
@@ -749,6 +780,7 @@ def update_knowledge(
             ctx.authz.deny_write(principal, entry, "knowledge_entry")
         if entry.lifecycle_status != "DRAFT":
             raise invalid_state("Hanya pengetahuan berstatus draf yang dapat diubah")
+        check_draft_author(ctx, principal, entry)
         if body.classification_code:
             _check_target(ctx, principal, entry.owner_team_id, body.classification_code)
         if body.summary is not None:
@@ -1011,6 +1043,7 @@ def submit_knowledge(
             ctx.authz.deny_write(principal, entry, "knowledge_entry")
         if entry.lifecycle_status != "DRAFT":
             raise invalid_state("Hanya pengetahuan berstatus draf yang dapat diajukan")
+        check_draft_author(ctx, principal, entry)
         updated = ctx.store.update_revisioned(
             KnowledgeEntry,
             entry.id,

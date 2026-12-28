@@ -29,6 +29,9 @@ const KNOWLEDGE_TYPE_LABELS: Record<string, string> = {
   ARCHIVE: "Arsip",
 };
 
+/** Choices for the type of a new draft. */
+export const KNOWLEDGE_TYPE_OPTIONS = Object.entries(KNOWLEDGE_TYPE_LABELS);
+
 const ROLE_LABELS: Record<string, string> = {
   system_admin: "Pengelola sistem",
   knowledge_coordinator: "Koordinator pengetahuan",

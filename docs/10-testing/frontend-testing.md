@@ -60,7 +60,7 @@ Menjelaskan cara menguji aplikasi web `apps/web` (Next.js App Router), mencakup 
 ## Tambahan dari Jawaban Knowledge Owner (PLANNED)
 
 - **PLANNED**: Unit test atau e2e memastikan `/dashboard` tidak memuat angka yield atau kepemilikan SBN dan menampilkan "sumber data belum tersedia" untuk kedua indikator (FR-54, AC-22). Teks itu belum ada di UI, sehingga uji ini akan gagal sampai diimplementasikan.
-- **PROPOSED**: Frontend saat ini tidak memiliki formulir pembuatan atau pengubahan knowledge (pencarian `knowledge:create` pada `apps/web/src` tidak menemukan hasil), sehingga pembatasan hak ubah/unggah (FR-50) tidak dapat diuji dari UI; pengujiannya di API (SEC-40). Bila formulir dibuat, menu tetap hanya kosmetik dan e2e tidak menggantikan uji API (ADR-006).
+- **CONFIRMED**: Formulir menulis draf ada di `/knowledge/new` (FR-67, DEC-20261228-03) dan diuji di `draft-form.test.tsx` serta `pnpm e2e`. Tombolnya hanya kosmetik; batas kewenangan diuji di API (SEC-40, ADR-006).
 - **PLANNED**: Tidak ada tombol atau rute kanal Telegram/WhatsApp (FR-55).
 - **OPEN QUESTION**: Pengujian aksesibilitas manual pada server pilot belum terjadwal (OQ-20).
 

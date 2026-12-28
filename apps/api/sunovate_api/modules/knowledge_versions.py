@@ -2,15 +2,13 @@
 
 A published entry is never edited in place: a correction is a new draft that points at the
 entry it replaces. The old entry stays published until the new one has both approvals
-(``approvals.decide``). Drafting a new version and changing draft text need ``document:version``,
-which ordinary staff do not have.
+(``approvals.decide``). Drafting a new version needs ``document:version``, which ordinary staff do
+not have; they write and correct their own drafts (DEC-20261228-03).
 """
 
 from __future__ import annotations
 
-import json
 import re
-from hashlib import sha256
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -20,10 +18,9 @@ from pydantic import Field, field_validator
 from ..authz.dependencies import Ctx, require
 from ..authz.principal import Principal
 from ..context import AppContext
-from ..core.errors import invalid_state, permission_denied
+from ..core.errors import invalid_state
 from ..core.responses import ApiModel, envelope
 from ..store.records import (
-    DocumentChunk,
     DocumentReference,
     DocumentVersion,
     KnowledgeEntry,
@@ -32,15 +29,19 @@ from ..store.records import (
 )
 from ._common import readable_or_404
 from .approvals import is_team_lead_of
-from .knowledge import _detail_view, open_version, reject_instruction_like
+from .knowledge import _detail_view, check_draft_author, open_version, reject_instruction_like
+from .knowledge_text import (
+    MAX_SECTIONS,
+    KnowledgeSection,
+    add_version,
+    all_documents,
+    joined_text,
+    save_sections,
+)
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge entries"])
 
-MAX_SECTIONS = 80
-MAX_SECTION_LENGTH = 8_000
 _VERSION_LABEL = re.compile(r"^v(\d+)(?:\.\d+)?$")
-
-ShortText = Annotated[str, Field(min_length=1, max_length=255)]
 
 
 def next_version_label(label: str) -> str:
@@ -54,60 +55,6 @@ def _writable(ctx: AppContext, principal: Principal, entry_id: UUID) -> Knowledg
     if not ctx.authz.can_write(principal, entry):
         ctx.authz.deny_write(principal, entry, "knowledge_entry")
     return entry
-
-
-def _all_documents(
-    ctx: AppContext, principal: Principal, entry: KnowledgeEntry
-) -> list[DocumentReference]:
-    """Every document of the entry, refused when one is above the caller's clearance.
-
-    Copying or rewriting only the visible part would silently drop the rest.
-    """
-    docs = ctx.store.list_governed(
-        DocumentReference, where={"knowledge_entry_id": entry.id, "deleted_at": None}
-    )
-    if not all(
-        ctx.authz.classification_allowed(principal.clearance_code, d.classification_code)
-        for d in docs
-    ):
-        raise permission_denied("Sebagian dokumennya berada di atas batas akses informasi Anda")
-    return docs
-
-
-def _add_version(
-    ctx: AppContext,
-    principal: Principal,
-    document: DocumentReference,
-    version: DocumentVersion,
-    sections: list[tuple[int, str, str]],
-) -> None:
-    """Store a document version with its text and make it the current one."""
-    assert document.knowledge_entry_id is not None
-    ctx.store.insert(version)
-    for index, label, content in sections:
-        ctx.store.insert(
-            DocumentChunk(
-                document_version_id=version.id,
-                knowledge_entry_id=document.knowledge_entry_id,
-                chunk_index=index,
-                section_label=label,
-                content=content,
-                data_origin="USER_ENTERED",
-            )
-        )
-    _set_current(ctx, principal, document, version.id)
-
-
-def _set_current(
-    ctx: AppContext, principal: Principal, document: DocumentReference, version_id: UUID
-) -> None:
-    ctx.store.update_revisioned(
-        DocumentReference,
-        document.id,
-        expected_revision=document.revision,
-        changes={"current_version_id": version_id},
-        actor_id=principal.user_id,
-    )
 
 
 @router.post("/{entry_id}/new-version", status_code=201)
@@ -133,7 +80,7 @@ def create_new_version(
             raise invalid_state("Versi baru hanya dapat dibuat dari pengetahuan yang sudah terbit")
         if open_version(ctx, old) is not None:
             raise invalid_state("Versi baru untuk pengetahuan ini sedang disusun")
-        documents = _all_documents(ctx, principal, old)
+        documents = all_documents(ctx, principal, old)
         actor = principal.user_id
         entry = KnowledgeEntry(
             title=old.title,
@@ -179,7 +126,7 @@ def create_new_version(
             )
             if current is None:
                 continue
-            _add_version(
+            add_version(
                 ctx,
                 principal,
                 document,
@@ -223,18 +170,6 @@ def create_new_version(
     return envelope(view)
 
 
-class KnowledgeSection(ApiModel):
-    section_label: ShortText
-    content: str = Field(min_length=1, max_length=MAX_SECTION_LENGTH)
-
-    @field_validator("section_label", "content")
-    @classmethod
-    def _not_blank(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("Judul dan isi bagian tidak boleh kosong")
-        return value.strip()
-
-
 class KnowledgeSectionsUpdate(ApiModel):
     revision: int = Field(ge=1)
     sections: list[KnowledgeSection] = Field(min_length=1, max_length=MAX_SECTIONS)
@@ -247,85 +182,35 @@ def update_sections(
     ctx: Ctx,
     principal: Annotated[
         Principal,
-        Depends(
-            require(
-                "knowledge:update",
-                "document:create",
-                "document:version",
-                resource="knowledge_entry",
-            )
-        ),
+        Depends(require("knowledge:update", "document:create", resource="knowledge_entry")),
     ],
 ) -> dict[str, Any]:
     """Replace the text of a draft. Each save is a new document version; earlier text is kept."""
-    sections = [(s.section_label, s.content) for s in body.sections]
-    checksum = sha256(json.dumps(sections, ensure_ascii=False).encode("utf-8")).hexdigest()
-    actor = principal.user_id
     # Checked before the transaction, so that the audit row survives the refusal.
     checked = _writable(ctx, principal, entry_id)
+    check_draft_author(ctx, principal, checked)
     if checked.metadata_only:
         raise invalid_state("Dokumen ini hanya mencatat sampul; isinya tidak disimpan")
-    reject_instruction_like(ctx, principal, "\n".join(f"{a}\n{b}" for a, b in sections))
+    reject_instruction_like(ctx, principal, joined_text(body.sections))
     with ctx.store.transaction():
         entry = _writable(ctx, principal, entry_id)
         if entry.lifecycle_status != "DRAFT":
             raise invalid_state("Hanya pengetahuan berstatus draf yang dapat diubah")
-        documents = _all_documents(ctx, principal, entry)
-        if len(documents) > 1:
-            raise invalid_state("Isi yang berasal dari beberapa dokumen tidak dapat diubah di sini")
         updated = ctx.store.update_revisioned(
             KnowledgeEntry,
             entry.id,
             expected_revision=body.revision,
             changes={},
-            actor_id=actor,
+            actor_id=principal.user_id,
             expected_state={"lifecycle_status": "DRAFT"},
         )
-        typed_location = f"local://simulated/drafts/{entry.id}.txt"
-        if documents:
-            document = documents[0]
-        else:
-            document = DocumentReference(
-                knowledge_entry_id=entry.id,
-                title=entry.title,
-                provider_location=typed_location,
-                mime_type="text/plain",
-                owner_team_id=entry.owner_team_id,
-                owner_user_id=actor,
-                classification_code=entry.classification_code,
-                created_by=actor,
-                updated_by=actor,
-                data_origin="USER_ENTERED",
-            )
-            ctx.store.insert(document)
-        same = next(
-            (v for v in ctx.store.versions_of(document.id) if v.checksum_sha256 == checksum), None
-        )
-        if same is not None:  # back to a text that was saved before
-            _set_current(ctx, principal, document, same.id)
-        else:
-            _add_version(
-                ctx,
-                principal,
-                document,
-                DocumentVersion(
-                    document_reference_id=document.id,
-                    version_label=entry.version_label,
-                    checksum_sha256=checksum,
-                    size_bytes=sum(len(b.encode("utf-8")) for _, b in sections),
-                    # The text was typed here, so it no longer comes from the original file.
-                    provider_location=typed_location,
-                    created_by=actor,
-                    data_origin="USER_ENTERED",
-                ),
-                [(index, label, content) for index, (label, content) in enumerate(sections)],
-            )
+        save_sections(ctx, principal, updated, body.sections)
         ctx.store.audit(
-            actor_user_id=actor,
+            actor_user_id=principal.user_id,
             action="UPDATE_SECTIONS",
             entity_type="knowledge_entry",
             entity_id=entry.id,
-            detail={"sectionCount": len(sections)},
+            detail={"sectionCount": len(body.sections)},
         )
         view = _detail_view(ctx, principal, updated)
     return envelope(view)

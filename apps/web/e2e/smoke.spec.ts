@@ -295,6 +295,32 @@ test("an entry is published only after the team lead and then the coordinator ap
   expect((await published.json()).data.lifecycleStatus).toBe("PUBLISHED");
 });
 
+test("ordinary staff write a draft, submit it, and wait for the team lead", async ({ page }) => {
+  await openAs(page, "sim.staff.pppsun@sunovate.local", "/knowledge");
+  await page.getByRole("link", { name: "Tulis draf" }).click();
+  await page.waitForURL(/\/knowledge\/new$/);
+  const title = `Data contoh - Draf staf ${Date.now()}`;
+  await page.getByLabel("Judul", { exact: true }).fill(title);
+  await page.getByLabel("Ringkasan").fill("Bahan contoh yang ditulis staf.");
+  await page.getByLabel("Judul bagian").fill("Tujuan");
+  await page.getByLabel("Isi", { exact: true }).fill("Isi contoh dari staf.");
+  await page.getByRole("button", { name: "Simpan draf" }).click();
+  await page.waitForURL(/\/knowledge\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.locator("ol.sections").getByText("Isi contoh dari staf.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Buat versi baru" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Ajukan pemeriksaan" }).click();
+  await expect(page.getByText("Draf sedang menunggu persetujuan ketua tim pemilik.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ubah isi", exact: true })).toHaveCount(0);
+
+  await openAs(page, "sim.lead.pppsun@sunovate.local", new URL(page.url()).pathname);
+  await expect(page.locator("ol.sections").getByText("Isi contoh dari staf.")).toBeVisible();
+  await page.getByLabel("Alasan keputusan").fill("Isi sudah sesuai.");
+  await page.getByRole("button", { name: "Setujui sebagai ketua tim" }).click();
+  await expect(page.getByText(/Disetujui Ketua Tim Simulasi PPPSUN/)).toBeVisible();
+});
+
 test("a published entry is corrected through a new version and then archived", async ({ page, request }) => {
   const lead = await bearer(request, "sim.lead.ppsun@sunovate.local");
   const coordinator = await bearer(request, "sim.coordinator@sunovate.local");

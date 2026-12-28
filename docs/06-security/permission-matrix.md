@@ -123,13 +123,13 @@ Semua path relatif terhadap prefix `/api/v1`.
 | POST | `/knowledge/chunk-preview`, `/knowledge/extract-preview` | `knowledge:review` |
 | POST | `/knowledge/chunk-drafts` | `knowledge:review` + `knowledge:create` + `document:create` + `document:version` |
 | GET | `/knowledge/{id}` | `knowledge:read` |
-| POST | `/knowledge` | `knowledge:create` |
-| PATCH | `/knowledge/{id}` | `knowledge:update` |
-| POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request` |
+| POST | `/knowledge` | `knowledge:create`; dengan `sections` juga `document:create` |
+| PATCH | `/knowledge/{id}` | `knowledge:update`; draf orang lain memerlukan `document:version` (DEC-20261228-03) |
+| POST | `/knowledge/{id}/submit` | `knowledge:submit` + `approval:request`; draf orang lain memerlukan `document:version` (DEC-20261228-03) |
 | POST | `/knowledge/{id}/review-schedule` | `knowledge:update` + tim pemilik dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT (DEC-20261208-01) |
 | POST | `/knowledge/{id}/download-policy` | `approval:decide` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:publish`; tim pemilik dalam cakupan tulis (DEC-20261223-02) |
 | POST | `/knowledge/{id}/new-version` | `knowledge:create` + `document:create` + `document:version`; tim pemilik dalam cakupan tulis (DEC-20261228-01) |
-| PUT | `/knowledge/{id}/sections` | `knowledge:update` + `document:create` + `document:version`; tim pemilik dalam cakupan tulis; status DRAF (DEC-20261228-01) |
+| PUT | `/knowledge/{id}/sections` | `knowledge:update` + `document:create`; draf orang lain memerlukan `document:version`; tim pemilik dalam cakupan tulis; status DRAF (DEC-20261228-01, DEC-20261228-03) |
 | POST | `/knowledge/{id}/archive` | `knowledge:update` + ketua tim pemilik (`knowledge:endorse`) atau `knowledge:archive`; pemilik hanya untuk drafnya sendiri (DEC-20261228-01) |
 | POST | `/knowledge/{id}/relations` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; status DRAF, DITINJAU, atau TERBIT; entri tujuan harus dapat dibaca (DEC-20261221-02) |
 | DELETE | `/knowledge/{id}/relations/{relationId}` | `knowledge:update` + tim pemilik entri sumber dalam cakupan tulis; hanya keterkaitan yang dicatat dari entri itu (DEC-20261221-02) |
@@ -185,51 +185,18 @@ Catatan:
 - **CONFIRMED (mentor, DEC-20261223-01)**: `KNOWLEDGE_PUBLICATION` memerlukan dua persetujuan. Pertama `team_lead` tim pemilik (`knowledge:endorse`), lalu `knowledge_coordinator` yang mewakili Kasi MP atau Kasubdit PMP (`knowledge:publish`). `reviewer` hanya dapat mengembalikan.
 - Permission `user:manage`, `team:manage`, `role:manage`, `document:update`, dan `data_quality:manage` sudah didefinisikan tetapi belum dipakai endpoint. `work:create` dan `pending:manage` dipakai endpoint monitoring sejak 2026-10-10.
 
-## Usulan Perubahan: Pembatasan Hak Ubah/Unggah (PROPOSED, belum diimplementasikan)
+## Hak Menulis dan Mengunggah
 
-Status: **PROPOSED**. Bagian ini tidak mengubah katalog role, matriks di atas, kode, seed, atau uji. Semua tabel di atas tetap menggambarkan keadaan scaffold saat ini.
+- **CONFIRMED (knowledge owner, deck v1_ slide 24)** Yang dapat mengunggah dan mengubah data adalah ketua tim, Kasubdit PMP, Kasi MP, dan PIC yang ditunjuk (OQ-05, DEC-20261002-03).
+- **CONFIRMED (mentor, DEC-20261228-03)** Staf biasa boleh menulis draf pengetahuan; penerbitan tetap memerlukan dua persetujuan. Usulan PD-1, yang mencabut hak menulis dari `staff`, tidak dilanjutkan.
+- Pembeda di kode adalah `document:version`, yang tidak dimiliki `staff`. Tanpa izin itu, pengguna hanya dapat mengubah dan mengajukan draf yang ditulisnya sendiri, serta tidak dapat membuat versi baru dari pengetahuan terbit atau mendaftarkan versi dokumen.
 
-### Dasar
-
-- **CONFIRMED (knowledge owner, deck v1_ slide 24)** Yang dapat mengubah data atau mengunggah adalah ketua tim, kasubdit PMP, Kasi MP, dan PIC yang ditunjuk (OQ-05, DEC-20261002-03). Pengakuan mentor masih tertunda (OQ-24).
-- **CONFIRMED (fakta matriks saat ini)** Role `staff` memiliki `knowledge:create`, `knowledge:update`, `knowledge:submit`, dan `document:create` (lihat matriks di atas). Ini lebih luas daripada jawaban knowledge owner, yang tidak menyebut staf biasa.
-- **OPEN QUESTION (OQ-25)** Jabatan "kasubdit PMP" dan "Kasi MP" belum dipetakan ke role sistem, kepanjangan "PMP" tidak dijelaskan di deck, dan belum diketahui apakah kedua jabatan itu bekerja lintas tim atau hanya pada tim tertentu. Tidak ada `scope:all_teams` yang diasumsikan untuk keduanya.
-
-### Pemetaan yang diusulkan
-
-| Disebut knowledge owner | Role sistem (PROPOSED) | Catatan |
+| Sebutan | Role sistem (PROPOSED) | Catatan |
 |---|---|---|
-| Ketua tim | `team_lead` | Sudah memiliki `knowledge:create/update/submit`, `document:create/update/version` |
-| PIC yang ditunjuk | `knowledge_owner` | Sudah memiliki izin yang sama; penunjukan orang dicatat lewat `owner_user_id` |
-| Kasubdit PMP, Kasi MP | `knowledge_coordinator` | Sudah memiliki izin yang sama dan `scope:all_teams`; padanan jabatan ke role perlu konfirmasi |
-
-### Efek yang diusulkan pada role `staff`
-
-| Permission | Matriks saat ini | Usulan |
-|---|---|---|
-| `knowledge:create` | Y | dicabut |
-| `knowledge:update` | Y | dicabut |
-| `knowledge:submit` | Y | dicabut |
-| `document:create` | Y | dicabut |
-| `knowledge:read`, `document:read`, `search:query`, `hermes:query`, `hermes:feedback`, `work:read`, `work:create`, `work:update`, `pending:read`, `team:read` | Y | tidak berubah |
-| `approval:request` | Y | perlu diputuskan: dipakai `POST /knowledge/{id}/submit` bersama `knowledge:submit`; bila `knowledge:submit` dicabut, `approval:request` untuk `staff` menjadi tidak terpakai (OPEN QUESTION) |
-
-Permission `document:update` dan `document:version` tidak dimiliki `staff` pada matriks saat ini sehingga tidak berubah. Role `reviewer`, `auditor`, `read_only`, dan `system_admin` tidak memiliki `knowledge:create/update/submit` maupun `document:create` dan juga tidak berubah.
-
-### Konsekuensi bila diterapkan (PROPOSED)
-
-- Endpoint `POST /knowledge`, `PATCH /knowledge/{id}`, dan `POST /knowledge/{id}/submit` memberi 403 untuk `staff`.
-- Persona P-02 di [user-personas](../01-product/user-personas.md) hanya membaca, mencari, bertanya ke Hermes, dan memperbarui tugas.
-- Pencarian `staff` di `apps/api/tests` menunjukkan uji saat ini memakai `sim.staff.pppsun` untuk membaca, mencari, Hermes, dan memperbarui tugas, bukan untuk membuat atau mengubah knowledge; uji 403 untuk `staff` akan perlu ditambahkan bila perubahan diterapkan.
-- Pembatasan tetap berlaku bersama team scope dan klasifikasi (permission AND team scope AND klasifikasi).
-
-### Syarat sebelum diterapkan
-
-1. Mentor atau knowledge owner mengonfirmasi role yang tepat untuk ketiga sebutan di atas dan apakah staf boleh menyusun draf (OQ-25).
-2. Mentor mengakui jawaban knowledge owner (OQ-24).
-3. Perubahan matriks, seed, dan uji otorisasi dilakukan pada cabang kode terpisah; catatan ada di [future-development](../13-handover/future-development.md).
-
-**Belum diimplementasikan.** Kode, seed, dan uji di repositori ini tidak berubah oleh pembaruan dokumentasi ini.
+| Ketua tim | `team_lead` | Di timnya sendiri |
+| PIC yang ditunjuk | `knowledge_owner` | Penunjukan orang dicatat lewat `owner_user_id` |
+| Kasubdit PMP, Kasi MP | `knowledge_coordinator` | `scope:all_teams`; padanan jabatan ke role perlu konfirmasi (OQ-25) |
+| Staf biasa | `staff` | Hanya draf sendiri |
 
 ## Usulan Permission Draft Workspace (PROPOSED, belum diimplementasikan)
 

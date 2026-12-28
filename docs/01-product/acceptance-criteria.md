@@ -169,15 +169,14 @@ AC-16 sampai AC-25 diturunkan dari jawaban knowledge owner (**CONFIRMED (knowled
 
 Status terhadap kode saat ini: lulus (diuji di `apps/api/tests/test_knowledge_workflow.py`, mis. `test_create_update_and_revision_conflict`). Pemetaan role ke sebutan jabatan adalah PROPOSED (OQ-25). Terkait: FR-50, US-35.
 
-## AC-17 Staff tidak dapat membuat, mengubah, atau mengajukan knowledge
+## AC-17 Staff menulis draf sendiri, tetapi tidak menerbitkan atau mengubah draf orang lain
 
-- **Given** `sim.staff.pppsun` (role `staff`, tim PPPSUN, clearance INTERNAL) dan PD-1 sudah disetujui serta diterapkan
-- **When** ia memanggil `POST /knowledge` (tim PPPSUN, klasifikasi INTERNAL), `PATCH /knowledge/{id}`, atau `POST /knowledge/{id}/submit`
-- **Then** API mengembalikan 403 dengan `code` = `PERMISSION_DENIED`
-- **And** entri audit `ACCESS_DENIED` tercatat dengan `requestId` yang sama
-- **And** `GET /auth/me` untuk `staff` tidak memuat `knowledge:create`, `knowledge:update`, maupun `knowledge:submit`.
+- **Given** `sim.staff.pppsun` (role `staff`, tim PPPSUN, clearance INTERNAL)
+- **When** ia menulis draf untuk timnya lewat `POST /knowledge`, mengubah isinya, lalu mengajukannya
+- **Then** draf tersimpan dan pengajuannya menunggu ketua tim PPPSUN
+- **And** ia ditolak 403 `PERMISSION_DENIED` saat mengubah, mengajukan, atau mengarsipkan draf orang lain, membuat versi baru dari pengetahuan terbit, atau menulis untuk tim lain, dan penolakan itu tercatat sebagai `ACCESS_DENIED`.
 
-Status terhadap kode saat ini: **GAGAL**. Pengecekan manual 2026-10-06 menunjukkan `POST /knowledge` oleh `sim.staff.pppsun` mengembalikan 201, `PATCH` 200, dan `submit` 200, karena `staff` memiliki ketiga permission tersebut. Belum ada uji otomatis. Terkait: FR-50, US-35, PD-1, R-17.
+Status terhadap kode saat ini: lulus (diuji di `apps/api/tests/test_staff_drafts.py`). Menggantikan versi sebelumnya yang melarang staf menulis, sesuai jawaban mentor (DEC-20261228-03). Terkait: FR-50, FR-67, US-35.
 
 ## AC-18 Staff tidak dapat mendaftarkan dokumen atau versi
 
@@ -427,7 +426,7 @@ Status terhadap kode saat ini: **LULUS untuk data simulasi** pada ekstraksi berk
 
 - Kode error untuk pelanggaran separation of duties belum dikunci di dokumentasi API; perlu diselaraskan dengan [error-format.md](../07-api/error-format.md).
 - OQ-12 dijawab pada 2026-12-23: AC-11 berlaku untuk kedua tahap persetujuan (DEC-20261223-01).
-- OQ-25 menentukan role yang menjadi pelaku pada AC-16 sampai AC-19 dan apakah staf biasa boleh menyusun draf; AC-17 berlaku hanya setelah PD-1 disetujui.
+- OQ-25 menentukan role yang menjadi pelaku pada AC-16 sampai AC-19.
 - OQ-21 menentukan kapan AC-22 dapat diganti dengan skenario angka.
 - OQ-23 menentukan lingkungan untuk AC-24 dan AC-25.
 - OQ-35 menentukan pelaku dan kebijakan final AC-26 sampai AC-31.

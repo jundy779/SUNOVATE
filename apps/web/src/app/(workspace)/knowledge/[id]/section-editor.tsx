@@ -1,18 +1,16 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { KnowledgeEntry, Principal } from "@sunovate/contracts";
+import { newSection, SectionFields, sectionPayload, type DraftSection } from "../section-fields";
 
-const REQUIRED = ["knowledge:update", "document:create", "document:version"];
-
-type Section = { key: number; sectionLabel: string; content: string };
+const REQUIRED = ["knowledge:update", "document:create"];
 
 /** Lets the author of a draft change its text, section by section (DEC-20261228-01). */
 export function SectionEditor({ entry, principal }: { entry: KnowledgeEntry; principal: Principal }) {
   const router = useRouter();
-  const nextKey = useRef(0);
-  const [sections, setSections] = useState<Section[] | null>(null);
+  const [sections, setSections] = useState<DraftSection[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const canEdit =
@@ -22,16 +20,10 @@ export function SectionEditor({ entry, principal }: { entry: KnowledgeEntry; pri
     REQUIRED.every((permission) => principal.permissions.includes(permission));
   if (!canEdit) return null;
 
-  const blank = (): Section => ({ key: nextKey.current++, sectionLabel: "", content: "" });
-
   function open() {
-    const current = (entry.sections ?? []).map((s) => ({ key: nextKey.current++, sectionLabel: s.sectionLabel, content: s.content }));
+    const current = (entry.sections ?? []).map((s) => newSection(s.sectionLabel, s.content));
     setMessage(null);
-    setSections(current.length ? current : [blank()]);
-  }
-
-  function change(key: number, field: "sectionLabel" | "content", value: string) {
-    setSections((items) => items?.map((item) => (item.key === key ? { ...item, [field]: value } : item)) ?? null);
+    setSections(current.length ? current : [newSection()]);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -46,7 +38,7 @@ export function SectionEditor({ entry, principal }: { entry: KnowledgeEntry; pri
         body: JSON.stringify({
           path: `/knowledge/${entry.id}/sections`,
           method: "PUT",
-          body: { revision: entry.revision, sections: sections.map(({ sectionLabel, content }) => ({ sectionLabel, content })) },
+          body: { revision: entry.revision, sections: sectionPayload(sections) },
         }),
       });
       const result = (await response.json().catch(() => ({}))) as { message?: string };
@@ -71,20 +63,8 @@ export function SectionEditor({ entry, principal }: { entry: KnowledgeEntry; pri
       {message ? <p className="workflow-feedback" role="status">{message}</p> : null}
       {sections ? (
         <form onSubmit={(event) => void save(event)}>
-          {sections.map((section, index) => (
-            <fieldset key={section.key}>
-              <legend>Bagian {index + 1}</legend>
-              <label>Judul bagian<input value={section.sectionLabel} maxLength={255} required onChange={(event) => change(section.key, "sectionLabel", event.target.value)} /></label>
-              <label>Isi<textarea value={section.content} maxLength={8000} required onChange={(event) => change(section.key, "content", event.target.value)} /></label>
-              {sections.length > 1 ? (
-                <button className="button secondary" type="button" aria-label={`Hapus bagian ${index + 1}`} onClick={() => setSections(sections.filter((item) => item.key !== section.key))}>
-                  Hapus bagian
-                </button>
-              ) : null}
-            </fieldset>
-          ))}
+          <SectionFields sections={sections} onChange={setSections} />
           <div className="workflow-actions">
-            <button className="button secondary" type="button" disabled={sections.length >= 80} onClick={() => setSections([...sections, blank()])}>Tambah bagian</button>
             <button className="button" type="submit" disabled={busy}>{busy ? "Menyimpan…" : "Simpan isi"}</button>
           </div>
         </form>
