@@ -7,6 +7,7 @@
   - Di ponsel, ruang kosong sekitar 290 px di bawah kolom cari hilang, baik di Basis Pengetahuan maupun Pencarian draf.
 - Hasil pemeriksaan semua halaman pada lebar 390 px: kolom pertama tabel lebih lebar sehingga judul tidak terpecah menjadi banyak baris, dan petunjuk di Periksa isi dokumen tidak lagi menyebut "di sebelah kiri".
 - Validasi aktual (Linux): `pnpm validate` lulus (frontend 77 di 19 berkas; backend 640 lulus, 42 dilewati); `pnpm e2e` 27 lulus, dua kali berturut-turut. Uji kolom cari terbukti gagal bila perbaikannya dicabut. Tidak ada migrasi, jadi `pnpm db:test` tidak diulang.
+- Validasi aktual (Windows 11, 28 Des 2026): seluruh langkah `pnpm validate` lulus, dengan test backend dijalankan paralel dengan langkah lainnya (frontend 77 di 19 berkas; backend 639 lulus, 43 dilewati; build 34 halaman); `pnpm e2e` 27 lulus. Tidak ada migrasi, jadi `pnpm db:test` tidak diulang. Cek manual dengan data contoh: pada lebar 390 px sebagai `sim.coordinator`, ruang kosong di bawah kolom cari hilang di Basis Pengetahuan dan Pencarian draf (jarak antarkolom sekitar 12 px); pada 1366x768, Juknis v2.0 yang sudah terbit lalu diarsipkan `sim.lead.psun` tetap tertulis "Menggantikan … (v1.0)", sedangkan saat masih draf tertulis "Disusun untuk menggantikan".
 
 ## 2026-12-28 — Menu ponsel lebih rapi
 
