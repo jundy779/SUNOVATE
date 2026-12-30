@@ -7,6 +7,7 @@
 - `pnpm demo:savi --tambahan` menambah tiga pertanyaan materi SUN, sehingga lima jawaban per model dapat dinilai, bukan dua. `pnpm demo:savi` tanpa pilihan itu tidak berubah.
 - Perkiraan RAM di skrip banding disesuaikan dengan pengukuran di PR342-1.
 - Validasi aktual (Linux): `pnpm validate` lulus (frontend 83; backend 652 lulus, 43 dilewati, 1 test baru; build 35 halaman). `pnpm db:test` dan `pnpm e2e` tidak diulang karena tidak ada perubahan basis data atau halaman. Skrip banding dijalankan utuh di PowerShell 7 dengan Ollama tiruan dan RAM tiruan 7,9 GB: `.env` dilengkapi, SUNOVATE dinyalakan ulang, tiga model diuji, 7B dilewati, dan `savi-uji` dikembalikan. Belum diuji dengan model Qwen3.5 sungguhan.
+- Validasi aktual (Windows 11, 30 Des 2026): seluruh langkah `pnpm validate` lulus, dengan test backend dibagi dua dan dijalankan paralel dengan langkah lainnya (frontend 83 di 21 berkas; backend 651 lulus, 44 dilewati; build 35 halaman). `pnpm demo:savi --tambahan` dengan data contoh dan mesin jawaban bawaan (tanpa model AI): 8 dari 8 sesuai. `bandingkan-model-savi.ps1` dan `pasang-server-uji-savi.ps1` lolos pemeriksaan sintaks PowerShell 5.1; keduanya tidak dijalankan dan tidak ada model yang diunduh. `pnpm db:test` dan `pnpm e2e` tidak diulang.
 
 ## 2026-12-30 — Label permintaan arsip yang ditolak
 
