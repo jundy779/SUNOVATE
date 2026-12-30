@@ -6,6 +6,7 @@
 - `.claude/launch.json`, pengaturan lokal aplikasi Claude, diabaikan Git.
 - Tidak ada perubahan backend dan tidak ada migrasi.
 - Validasi aktual (Linux): `pnpm validate` lulus (frontend 83 di 21 berkas; backend 651 lulus, 43 dilewati; build 35 halaman); `pnpm e2e` 28 lulus. `pnpm db:test` tidak diulang karena backend tidak berubah.
+- Validasi aktual (Windows 11, 30 Des 2026): seluruh langkah `pnpm validate` lulus, dengan test backend dibagi dua dan dijalankan paralel dengan langkah lainnya (frontend 83 di 21 berkas; backend 650 lulus, 44 dilewati; build 35 halaman); `pnpm e2e` 28 lulus; `pnpm db:test` tidak diulang. Cek manual pada 1366x768 dengan data contoh: permintaan arsip Juknis dari `sim.lead.psun` yang ditolak `sim.coordinator` tampil "Ditolak" di Antrean Pemeriksaan dan bahannya tetap terbit; penyaring status berisi "Dikembalikan atau ditolak"; `.claude/launch.json` tidak lagi muncul di `git status`.
 
 ## 2026-12-28 — Arsip pengetahuan terbit lewat dua persetujuan
 
