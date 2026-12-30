@@ -41,3 +41,6 @@ references/source/*
 .DS_Store
 Thumbs.db
 .worktrees/
+
+# Claude desktop app: local preview server settings
+.claude/launch.json

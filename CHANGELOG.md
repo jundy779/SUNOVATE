@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 — Label permintaan arsip yang ditolak
+
+- Antrean Pemeriksaan menampilkan "Ditolak" untuk permintaan arsip yang tidak disetujui; "Dikembalikan" hanya untuk draf yang kembali ke penulisnya (TASK-073). Pilihan penyaring menjadi "Dikembalikan atau ditolak".
+- `.claude/launch.json`, pengaturan lokal aplikasi Claude, diabaikan Git.
+- Tidak ada perubahan backend dan tidak ada migrasi.
+- Validasi aktual (Linux): `pnpm validate` lulus (frontend 83 di 21 berkas; backend 651 lulus, 43 dilewati; build 35 halaman); `pnpm e2e` 28 lulus. `pnpm db:test` tidak diulang karena backend tidak berubah.
+
 ## 2026-12-28 — Arsip pengetahuan terbit lewat dua persetujuan
 
 - Sesuai jawaban mentor (TASK-072, DEC-20261228-05): ketua tim pemilik menekan "Ajukan arsip" dengan alasan, lalu Kasi MP atau Kasubdit PMP menyetujui atau menolak.

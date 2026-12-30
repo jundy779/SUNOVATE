@@ -3,18 +3,12 @@ import Link from "next/link";
 import type { ApprovalRequest, Principal } from "@sunovate/contracts";
 import { ClassificationTag, EmptyState, PageHeader, StatusTag } from "@/components/page-elements";
 import { apiGet } from "@/lib/api";
+import { APPROVAL_STATUS_FILTERS, approvalStatusLabel } from "@/lib/approval-status";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Antrean Pemeriksaan" };
 
 type SearchParams = Promise<{ status?: string; teamCode?: string }>;
-
-const STATUS_LABELS: Record<string, string> = {
-  PENDING: "Menunggu keputusan",
-  APPROVED: "Disetujui",
-  REJECTED: "Dikembalikan",
-  CANCELLED: "Dibatalkan",
-};
 
 const REQUEST_LABELS: Record<string, string> = {
   KNOWLEDGE_PUBLICATION: "Pemeriksaan sebelum penerbitan",
@@ -60,7 +54,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
         <div className="approval-role"><strong>{isReviewer ? "Sebagai pemeriksa" : "Sebagai pengaju"}</strong><span>Tampilan sesuai peran Anda</span></div>
       </div>
       <form className="toolbar" aria-label="Penyaringan antrean">
-        <label><span className="sr-only">Status</span><select name="status" defaultValue={status}><option value="">Semua status</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label><span className="sr-only">Status</span><select name="status" defaultValue={status}><option value="">Semua status</option>{Object.entries(APPROVAL_STATUS_FILTERS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label><span className="sr-only">Tim</span><select name="teamCode" defaultValue={teamCode}><option value="">Semua tim</option>{teams.map((team) => <option key={team.id} value={team.code}>{team.code} · {team.name}</option>)}</select></label>
         <button className="button" type="submit">Terapkan</button>
         {(status || teamCode) ? <Link className="button secondary" href="/approvals">Bersihkan</Link> : null}
@@ -71,7 +65,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
             <td><strong>{item.targetTitle ?? "Bahan tidak tersedia"}</strong><small>{REQUEST_LABELS[item.requestType] ?? "Permintaan tindakan"}</small></td>
             <td>{item.requestedByName ?? "Pengguna tidak tersedia"}{item.requestedBy === principal.id ? <small>Pengajuan saya</small> : null}</td>
             <td>{item.ownerTeamCode ?? "-"}</td>
-            <td><StatusTag tone={tone(item.status)}>{item.stage ? STAGES[item.stage].step : STATUS_LABELS[item.status] ?? "Status belum dikenal"}</StatusTag>{item.stage ? <small>{STAGES[item.stage].waitsFor}</small> : null}</td>
+            <td><StatusTag tone={tone(item.status)}>{item.stage ? STAGES[item.stage].step : approvalStatusLabel(item.status, item.requestType)}</StatusTag>{item.stage ? <small>{STAGES[item.stage].waitsFor}</small> : null}</td>
             <td><ClassificationTag code={item.classificationCode} /></td>
             <td>{formatDateTime(item.createdAt)}</td>
             <td>{item.targetEntityId && item.targetTitle ? <Link className="action-link" href={`/knowledge/${item.targetEntityId}`}>{item.canApprove ? "Periksa bahan" : "Buka detail"}</Link> : "-"}</td>

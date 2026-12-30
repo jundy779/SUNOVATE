@@ -92,6 +92,7 @@ Menjadi sumber status pekerjaan lintas sesi dan lintas AI agent. Setiap perubaha
 | TASK-070 | Halaman "Tulis draf" untuk staf biasa, PIC, ketua tim, dan koordinator; staf hanya mengubah drafnya sendiri; akun contoh ketua tim PPPSUN (DEC-20261228-03) | Knowledge Hub | DONE | Tidak ada migrasi. Basis data yang sudah terisi perlu `pnpm db:seed` untuk akun baru. |
 | TASK-071 | Jadwal tinjau ulang dan keterkaitan pada pengetahuan terbit tidak lagi terbuka bagi staf biasa; pengingatnya sampai ke ketua tim (DEC-20261228-04) | Knowledge Hub | DONE | Temuan validasi patch 0079. Tidak ada migrasi. |
 | TASK-072 | Arsip pengetahuan terbit memerlukan dua persetujuan: ketua tim mengajukan, Kasi MP atau Kasubdit PMP menyetujui atau menolak (migrasi 0012, DEC-20261228-05) | Knowledge Hub | DONE | Draf tetap dapat diarsipkan langsung oleh penulisnya. |
+| TASK-073 | Permintaan arsip yang ditolak tampil sebagai "Ditolak" di Antrean Pemeriksaan, bukan "Dikembalikan"; `.claude/launch.json` diabaikan Git | Knowledge Hub | DONE | Temuan validasi patch 0080. Tidak ada migrasi. |
 
 ## Urutan Eksekusi Terdekat
 
