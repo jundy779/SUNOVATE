@@ -78,6 +78,7 @@ HERMES_AGENT_BASE_URL=http://127.0.0.1:11434/v1
 HERMES_AGENT_API_KEY=uji-lokal-sunovate-0001
 HERMES_AGENT_MODEL=savi-uji
 HERMES_AGENT_TIMEOUT_SECONDS=180
+HERMES_AGENT_REASONING_EFFORT=none
 ```
 
 Ollama tidak memeriksa kunci; isian kunci tetap wajib karena SUNOVATE menolak berjalan tanpanya.
@@ -127,7 +128,8 @@ Kedua jawaban sepenuhnya bersumber dari dokumen simulasi. Dokumen sumber pertany
 ### Banding model SAVI AI
 
 - **CONFIRMED (pengumuman resmi Qwen2.5, [qwenlm.github.io/blog/qwen2.5-llm](https://qwenlm.github.io/blog/qwen2.5-llm)):** Qwen2.5-3B, model yang dipakai `savi-uji` sejak 2026-12-01, memakai Qwen Research License yang tidak untuk penggunaan komersial. Qwen2.5-0.5B, 1.5B, 7B, 14B, dan 32B memakai Apache 2.0; 72B memakai Qwen License.
-- **PROPOSED:** Sebelum demo akhir Desember 2026, bandingkan model 3B dengan 1.5B dan 7B (Apache 2.0) di komputer kantor yang sama memakai `scripts/ops/bandingkan-model-savi.ps1`, lalu mentor menetapkan model demo. Pemilihan model tetap keputusan mentor; mengunduh model baru ke komputer kantor perlu persetujuan mentor dan TIK.
+- **CONFIRMED (mentor, DEC-20261230-01):** SAVI tetap memakai model lokal, dan model pengganti dipilih dari hasil banding di komputer kantor.
+- **PROPOSED:** Bandingkan model 3B dengan Qwen3.5-2B dan Qwen3.5-4B (Apache 2.0, unduhan sekitar 5,2 GB) memakai `scripts/ops/bandingkan-model-savi.ps1`, lalu mentor menetapkan modelnya. Qwen2.5-7B tidak muat di PR342-1 (RAM 7,9 GB). Mengunduh model baru ke komputer kantor perlu persetujuan mentor dan TIK.
 
 Dengan SUNOVATE menyala dan SAVI memakai model lokal, jalankan dari folder repository:
 
@@ -135,11 +137,13 @@ Dengan SUNOVATE menyala dan SAVI memakai model lokal, jalankan dari folder repos
 powershell -ExecutionPolicy Bypass -File .\scripts\ops\bandingkan-model-savi.ps1
 ```
 
-Untuk setiap model (bawaan: `qwen2.5:3b`, `qwen2.5:1.5b`, `qwen2.5:7b`), skrip:
+Untuk setiap model (bawaan: `qwen2.5:3b`, `qwen3.5:2b-q4_K_M`, `qwen3.5:4b-q4_K_M`), skrip:
 
 1. mengunduh model bila belum ada, setelah bertanya dulu;
 2. membuat ulang `savi-uji` dari model itu (konteks 8192, sama seperti skrip pemasangan) dan mengeluarkannya dari memori;
-3. menjalankan `pnpm demo:savi` dua putaran (`-Ulang`), lalu mencatat memori model dan kecepatan menulis.
+3. menjalankan `pnpm demo:savi --tambahan` (delapan pertanyaan) dua putaran (`-Ulang`), lalu mencatat memori model dan kecepatan menulis.
+
+Qwen3.5 berpikir dulu sebelum menjawab, dan tanpa kartu grafis itu dapat memakan beberapa menit. Karena itu skrip memastikan `.env` berisi `HERMES_AGENT_REASONING_EFFORT=none`; bila baru ditambahkan, SUNOVATE dinyalakan ulang otomatis.
 
 Pilihan `-DenganBeban` menambah `pnpm demo:workload` 25 pengguna per model. Setelah selesai, juga bila gagal di tengah, `savi-uji` dikembalikan ke model asal (`-ModelAsal`, bawaan `qwen2.5:3b`).
 
@@ -148,9 +152,9 @@ Hasilnya satu folder `SUNOVATE-banding-model-<waktu>` di Desktop. Berkas `RINGKA
 - tabel ketepatan, waktu jawaban pertama (termasuk memuat model), waktu jawaban saat model sudah siap, kecepatan menulis, memori, dan lisensi;
 - isi jawaban tiap model per pertanyaan, berdampingan, untuk dinilai manusia.
 
-Pertanyaan 3 sampai 5 ditolak SUNOVATE sebelum sampai ke model, jadi perbedaan antar-model terlihat dari pertanyaan 1 dan 2.
+Pertanyaan 3 sampai 5 ditolak SUNOVATE sebelum sampai ke model, jadi perbedaan antar-model terlihat dari pertanyaan 1, 2, dan 6 sampai 8.
 
-Model yang RAM komputernya tidak cukup dilewati. Perkiraannya 1,5 kali ukuran berkas model ditambah 4 GB untuk SUNOVATE dan Windows. Model yang sudah diunduh tetap tersimpan; hapus dengan `ollama rm <nama model>` bila tidak dipakai.
+Model yang RAM komputernya tidak cukup dilewati. Perkiraannya 1,3 kali ukuran berkas model ditambah 3,2 GB untuk SUNOVATE dan Windows; Qwen3.5-4B pas-pasan di RAM 7,9 GB, jadi tutup aplikasi lain sebelum menguji. Model yang sudah diunduh tetap tersimpan; hapus dengan `ollama rm <nama model>` bila tidak dipakai.
 
 ## 7. Penutup
 

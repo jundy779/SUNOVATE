@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     hermes_agent_api_key: str = ""
     hermes_agent_model: str = "hermes-agent"
     hermes_agent_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
+    # Empty sends nothing. "none" stops models that reason first (Qwen3.5) from thinking for
+    # minutes on an office CPU; Ollama reads it from its OpenAI-compatible endpoint.
+    hermes_agent_reasoning_effort: Literal["", "none", "low", "medium", "high"] = ""
     # CONFIDENTIAL is never processed by Hermes, so it is not an accepted ceiling (BR-22, NFR-10).
     hermes_max_classification: Literal["PUBLIC", "INTERNAL", "RESTRICTED"] = "RESTRICTED"
 

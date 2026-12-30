@@ -69,13 +69,21 @@ class HermesAgentClient:
 
     name = "hermes_agent"
 
-    def __init__(self, base_url: str, api_key: str, model: str, timeout_seconds: float) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        model: str,
+        timeout_seconds: float,
+        reasoning_effort: str = "",
+    ) -> None:
         if not is_internal_endpoint(base_url):
             raise ValueError("HERMES_AGENT_BASE_URL must be a loopback or private-network address")
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._api_key = api_key
         self._model = model
         self._timeout = timeout_seconds
+        self._extra = {"reasoning_effort": reasoning_effort} if reasoning_effort else {}
 
     def answer(self, request: GenerationRequest) -> GenerationResult:
         body = json.dumps(
@@ -84,6 +92,7 @@ class HermesAgentClient:
                 "messages": build_messages(request),
                 "temperature": 0,
                 "stream": False,
+                **self._extra,
             }
         ).encode("utf-8")
         # Scheme is limited to http(s) and the host to loopback/private by is_internal_endpoint.

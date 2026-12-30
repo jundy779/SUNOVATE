@@ -85,6 +85,7 @@ def build_providers(settings: Settings, lookup: Callable[[str], User | None]) ->
                 settings.hermes_agent_api_key,
                 settings.hermes_agent_model,
                 settings.hermes_agent_timeout_seconds,
+                settings.hermes_agent_reasoning_effort,
             )
             if settings.hermes_mode == "hermes_agent"
             else DevelopmentHermesClient(ai)

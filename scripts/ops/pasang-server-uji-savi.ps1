@@ -186,6 +186,7 @@ Langkah "SUNOVATE" {
         Atur-Env $envFile "HERMES_AGENT_API_KEY" (Acak 24)
         Atur-Env $envFile "HERMES_AGENT_MODEL" "savi-uji"
         Atur-Env $envFile "HERMES_AGENT_TIMEOUT_SECONDS" "180"
+        Atur-Env $envFile "HERMES_AGENT_REASONING_EFFORT" "none"
     } else {
         Atur-Env $envFile "HERMES_MODE" "development"
     }

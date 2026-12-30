@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30 — Banding model SAVI AI dengan Qwen3.5
+
+- Mentor memilih SAVI tetap memakai model lokal (DEC-20261230-01, TASK-052). `scripts/ops/bandingkan-model-savi.ps1` kini membandingkan Qwen2.5-3B dengan Qwen3.5-2B dan Qwen3.5-4B (Apache 2.0, unduhan sekitar 5,2 GB). Qwen2.5-7B tidak lagi bawaan karena tidak muat di PR342-1 (RAM 7,9 GB).
+- Pengaturan baru `HERMES_AGENT_REASONING_EFFORT` (bawaan kosong, tidak dikirim). Nilai `none` membuat model yang berpikir dulu langsung menjawab. Skrip banding dan skrip pemasangan mengisinya otomatis.
+- `pnpm demo:savi --tambahan` menambah tiga pertanyaan materi SUN, sehingga lima jawaban per model dapat dinilai, bukan dua. `pnpm demo:savi` tanpa pilihan itu tidak berubah.
+- Perkiraan RAM di skrip banding disesuaikan dengan pengukuran di PR342-1.
+- Validasi aktual (Linux): `pnpm validate` lulus (frontend 83; backend 652 lulus, 43 dilewati, 1 test baru; build 35 halaman). `pnpm db:test` dan `pnpm e2e` tidak diulang karena tidak ada perubahan basis data atau halaman. Skrip banding dijalankan utuh di PowerShell 7 dengan Ollama tiruan dan RAM tiruan 7,9 GB: `.env` dilengkapi, SUNOVATE dinyalakan ulang, tiga model diuji, 7B dilewati, dan `savi-uji` dikembalikan. Belum diuji dengan model Qwen3.5 sungguhan.
+
 ## 2026-12-30 — Label permintaan arsip yang ditolak
 
 - Antrean Pemeriksaan menampilkan "Ditolak" untuk permintaan arsip yang tidak disetujui; "Dikembalikan" hanya untuk draf yang kembali ke penulisnya (TASK-073). Pilihan penyaring menjadi "Dikembalikan atau ditolak".

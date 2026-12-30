@@ -82,6 +82,20 @@ def test_sends_only_question_and_passages_with_the_api_key(hermes: tuple[FakeHer
     assert "Pasal 12" in sent["messages"][1]["content"]
     assert fake.headers[0]["authorization"] == f"Bearer {API_KEY}"
     assert "tools" not in sent, "SUNOVATE never offers tools to Hermes"
+    assert "reasoning_effort" not in sent, "only sent when it is configured"
+
+
+def test_configured_reasoning_effort_reaches_the_model(hermes: tuple[FakeHermes, str]) -> None:
+    fake, url = hermes
+    client = make_client(
+        hermes_mode="hermes_agent",
+        hermes_agent_base_url=url,
+        hermes_agent_api_key=API_KEY,
+        hermes_agent_reasoning_effort="none",
+    )
+    question = {"question": "Apa metadata wajib saat mendaftarkan dokumen?"}
+    client.post("/api/v1/hermes/query", json=question, headers=login(client, "sim.staff.pppsun"))
+    assert fake.requests[0]["reasoning_effort"] == "none"
 
 
 def test_refusal_marker_becomes_an_empty_answer(hermes: tuple[FakeHermes, str]) -> None:

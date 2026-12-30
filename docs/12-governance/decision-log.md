@@ -304,6 +304,21 @@ Entri berikut mencatat jawaban knowledge owner atas delapan pertanyaan slide 24 
 - **ADR/BR terkait:** ADR-004
 - **Tindak lanjut:** template resmi nota dinas atau surat dan format notulen yang dipakai Direktorat SUN; pemilihan model AI lokal untuk tiga tugas berbasis teks.
 
+### DEC-20261230-01
+
+- **Open question:** OQ-11 (sebagian: model AI SAVI)
+- **Tanggal jawaban:** 2026-12-30
+- **Sumber:** Jawaban mentor ("A dulu"), diteruskan project lead pada sesi kerja 2026-12-30, atas pilihan A (tetap di komputer kantor dengan model yang lisensinya bebas dipakai, disertai izin mengunduh sekitar 5,7 GB untuk membandingkan) atau B (layanan luar seperti Claude dengan persetujuan TIK).
+- **Jawaban:** SAVI tetap memakai model lokal lebih dulu.
+- **Keputusan:**
+  - Model pengganti Qwen2.5-3B dipilih dari model berlisensi bebas yang dibandingkan di komputer kantor. Layanan AI luar tidak dipakai saat ini.
+  - PR342-1 hanya memiliki RAM 7,9 GB, sehingga Qwen2.5-7B tidak dapat diuji di sana. Kandidat bawaan menjadi Qwen3.5-2B dan Qwen3.5-4B (Apache 2.0), bersama 3B sebagai pembanding; unduhannya sekitar 5,2 GB.
+  - Model yang berpikir dulu dijalankan tanpa tahap berpikir (`HERMES_AGENT_REASONING_EFFORT=none`).
+- **Status:** CONFIRMED (mentor) untuk model lokal; PROPOSED untuk daftar kandidat. Izin TIK untuk mengunduh ke komputer kantor belum tercatat.
+- **Dampak:** `scripts/ops/bandingkan-model-savi.ps1`, `providers/hermes_agent.py`, `core/config.py`, `office-server-trial.md`
+- **ADR/BR terkait:** ADR-004, DEC-20261110-01
+- **Tindak lanjut:** jalankan banding model di PR342-1, lalu mentor menetapkan modelnya dari hasil itu.
+
 ### DEC-20261228-05
 
 - **Open question:** Tidak ada nomor OQ (tindak lanjut DEC-20261228-01)
